@@ -1,6 +1,6 @@
 # Runner dei test del motore in GDScript.
 # Uso:  godot --headless --path godot -s res://tests/run_tests.gd [-- filtro]
-#   filtro (facoltativo) = parte del nome del file o del test, es. `-- equivalence` o `-- duel`.
+#   filtro (facoltativo) = parte del nome del file o del test, es. `-- equivalence` o `-- duel` (più filtri: `-- duel,testa`).
 # Esce con codice 0 se tutti i test passano, 1 se almeno uno fallisce.
 extends SceneTree
 
@@ -12,6 +12,14 @@ const H := preload("harness.gd")
 # e far muovere lo scheletro all'AnimationTree come in partita, tests/test_tiri.gd)
 func _initialize() -> void:
 	_esegui.call_deferred()
+
+
+## filtro: parte del nome del file o del test; più filtri separati da virgola = basta che ne valga uno
+static func _scelto(filt: String, f: String, n: String) -> bool:
+	for x: String in filt.split(","):
+		if x != "" and (f.contains(x) or n.contains(x)):
+			return true
+	return false
 
 
 func _esegui() -> void:
@@ -42,7 +50,7 @@ func _esegui() -> void:
 			if n.begins_with("test_") and not names.has(n):
 				names.append(n)
 		for n in names:
-			if filt != "" and not (f.contains(filt) or n.contains(filt)):
+			if filt != "" and not _scelto(filt, f, n):
 				continue
 			var obj: Object = scr.new()
 			var t1 := Time.get_ticks_msec()

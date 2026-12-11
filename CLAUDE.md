@@ -6,9 +6,12 @@
 - Non dire mai "provato su iPhone": dire cosa è stato verificato e come (test in Node, schermate Puppeteer 390×844), e cosa resta da provare a Luis.
 
 ## Ramo e push
-- Questo gioco vive SOLO sul ramo **`tiro-a-giro`** di `github.com/Luis7717/SETTORE-ZERO`. **Mai toccare `main`** (è Settore Zero, un altro gioco).
+- **Dal 2026-12-11 il gioco si pubblica su `github.com/Luis7717/CURVE`** (repo pubblica creata da Luis, remote `curve`):
+  push `git push curve gioco2:main` → partono le build IPA e APK (workflow su `main` e `tiro-a-giro`). Push solo
+  quando Luis lo dice.
+- Prima viveva sul ramo **`tiro-a-giro`** di `github.com/Luis7717/SETTORE-ZERO` (remote `origin`): lì non si pubblica
+  più. **Mai toccare `main` di SETTORE-ZERO** (è Settore Zero, un altro gioco).
 - In locale si lavora nel worktree `C:\Users\forma\Documents\SETTORE-ZERO-gioco2`, ramo `gioco2`.
-  Push: `git push origin gioco2:tiro-a-giro` → parte la build dell'IPA (release `tiro-a-giro-ipa`).
 
 ## Regole fisse
 - Gioco **offline a più file** (regola cambiata il 2026-11-19: non più file unico, niente limite di 15 MB):
@@ -630,6 +633,15 @@
   (evento `dribble`) di un avversario contro un mio giocatore = tempo a `TS` 0,3 per `DURATA` 0,5 s di partita
   (~1,7 s veri), poi torna normale; la telecamera resta quella di sempre. Nel 1 contro 1 rallenta tutti e due
   (lockstep alla velocità più lenta). Test in `tests/test_acrobazie.gd`.
+- **Pesi delle statistiche** (Luis 2026-12-11, con `rifiniture`; test `tests/test_pesi_statistiche.gd`):
+  **Controllo palla** = velocità col pallone × (`CTL_V0` 0,79 + `ctl` × `CTL_V_K` 0,0023), +10% da 50 a 90 (prima +4%,
+  `ctlSpd` in `sim/motion.gd`); **dribbling** = Dribbling 70% + Agilità 30% (`dribbleSkill`, `DRIB_DRB_K`/`DRIB_AGI_K`
+  in `sim/duel.gd`) contro il Contrasto di chi difende, sia nella riuscita sia nella voglia dell'IA di provarci;
+  **stanchezza su tutto**: oltre alla velocità, tutte le statistiche (tranne velocità, accelerazione e Resistenza)
+  calano con l'energia fino a `FATICA_MAX` 15% in meno all'energia minima 0,2 (`faticaStats`, `p.fatK`, riscalate a
+  passi di `FATICA_PASSO`; azzerate con un cambio). La Potenza di tiro conta poco sui gol (misura
+  `tools/misura_tiri_persona.gd -- N tir pot [distanza in più]`: dentro l'area da 50 a 90 circa +3-9 punti di gol, da
+  fuori area +1-4).
 - **Tiri da lontano della CPU** (Luis 2026-12-09, "l'avversario tira spesso da lontano al posto di cercare di
   avvicinarsi, soprattutto dalle zone centrali", con `rifiniture`, `_lontanoK` in `sim/ai.gd`): oltre `LONG_DA` 20 m
   dalla porta, con campo libero davanti (nessuno entro `LONG_FREE_M` 7 m nel cono verso la porta) la voglia di tirare

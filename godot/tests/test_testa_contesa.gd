@@ -246,12 +246,13 @@ func test_frequenza_in_partita() -> bool:
 				tot[String(e.get("kind", "att"))] += 1
 			elif e.type == "head_give" and e.team == 0:
 				tot.give += 1
-	for sd in range(1, 4):
+	# 9 partite (prima 3): è raro, 0-2 a partita, e cambia molto da seme a seme (2026-12-11, stanchezza sulle statistiche)
+	for sd in range(1, 10):
 		var res := H.playMatch({"seed": sd, "mode": "bot", "halfLen": 150.0, "testa": true, "extra": {"rifiniture": true, "attacco": true}}, conta)
 		res.m.dispose()
-	note("3 partite da 2×150 s: fermatempi in difesa %d, sui passaggi %d, cross %d, salti ceduti all'avversario %d" % [tot.def, tot.pass, tot.att, tot.give])
+	note("9 partite da 2×150 s: fermatempi in difesa %d, sui passaggi %d, cross %d, salti ceduti all'avversario %d" % [tot.def, tot.pass, tot.att, tot.give])
 	check(tot.def + tot.pass >= 1, "il salto conteso capita (%d)" % (tot.def + tot.pass))
-	check(tot.def + tot.pass <= 3 * 8, "ma è un momento speciale, non continuo (%d in 3 partite)" % (tot.def + tot.pass))
+	check(tot.def + tot.pass <= 9 * 8, "ma è un momento speciale, non continuo (%d in 9 partite)" % (tot.def + tot.pass))
 	return done()
 
 

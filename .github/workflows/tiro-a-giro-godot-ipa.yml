@@ -9,7 +9,7 @@ name: Tiro a Giro Godot IPA
 
 on:
   push:
-    branches: [tiro-a-giro]
+    branches: [main, tiro-a-giro]
     paths:
       - 'godot/**'
       - '.github/workflows/tiro-a-giro-godot-ipa.yml'

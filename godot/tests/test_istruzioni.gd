@@ -7,6 +7,7 @@ const SALVA := "user://test_istruzioni.json"
 
 
 func _carriera() -> Carriera:
+	Carriera.nomi_web = false # test_carriera.gd lo accende per i confronti col JS: rosa diversa da quella del gioco
 	var c := Carriera.new()
 	c.percorso = SALVA
 	c.create("Prova", 1, 4321)

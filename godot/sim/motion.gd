@@ -34,6 +34,16 @@ const INT_DIF := 0.008
 const INT_PAS := 0.008
 const INT_MIN := 0.6
 const INT_MAX := 1.35
+# Controllo palla con "rifiniture" (Luis 2026-12-11, "cambia il 4% con il 10%"): velocità col pallone
+# × (CTL_V0 + ctl × CTL_V_K): 0,905 a 50, 0,997 a 90 (prima 0,86 + ctl × 0,001: 0,91 → 0,95)
+const CTL_V0 := 0.79
+const CTL_V_K := 0.0023
+# Stanchezza su tutto con "rifiniture" (Luis 2026-12-11, "la stanchezza deve agire su tutto"): le statistiche calano
+# con l'energia, fino a FATICA_MAX in meno all'energia minima (0,2); velocità e accelerazione no (le frena già vmax con
+# l'energia), Resistenza no (deciderebbe da sola quanto ci si stanca). Ricalcolate a passi di FATICA_PASSO (faticaStats)
+const FATICA_MAX := 0.15
+const FATICA_PASSO := 0.005
+const FATICA_NO := ["vel", "vmax", "acc", "res"]
 const SPRINT_BONUS := 0.22  # velocità in più nello scatto a energia piena (a energia bassa rende meno); era 0,16, poco visibile
 const SPRINT_DRAIN := 3.5   # lo scatto consuma energia questo numero di volte più in fretta della corsa
 # Portiere che guarda il pallone (Luis 2026-12-02: "il portiere è spesso girato di spalle, deve essere girato solo se
@@ -108,6 +118,8 @@ func movePlayers(dt: float) -> void:
 			p.tackleCd -= dt
 		if p.kickAnim > 0.0:
 			p.kickAnim -= dt
+		if rifiniture:
+			faticaStats(p)
 		if p.acro != "" and p.state != "down":
 			p.acro = "" # rimesso in piedi da un'altra parte (ripresa del gioco, ...): niente più caduta a schermo
 		if p.dribCd > 0.0:
@@ -238,12 +250,40 @@ func gkGuardaPalla(p: R.Player, b: R.Ball) -> bool:
 	return v > 0.0 and p.vy * dir < GK_AVANTI_COS * v
 
 
+## velocità col pallone (frazione della massima) secondo il Controllo palla
+func ctlSpd(p: R.Player) -> float:
+	if rifiniture:
+		return CTL_V0 + p.st.sv("ctl") * CTL_V_K
+	return 0.86 + p.st.sv("ctl") * 0.001
+
+
+## stanchezza sulle statistiche: fattore voluto 1 − FATICA_MAX × (1 − energia) / 0,8; quando si scosta di FATICA_PASSO
+## da quello già messo (p.fatK) tutte le statistiche (tranne FATICA_NO) si riscalano (come wearDown)
+func faticaStats(p: R.Player) -> void:
+	var k: float = 1.0 - FATICA_MAX * C.clamp_((1.0 - p.energy) / 0.8, 0.0, 1.0)
+	if absf(k - p.fatK) < FATICA_PASSO and not (k == 1.0 and p.fatK != 1.0):
+		return
+	var r: float = k / p.fatK
+	# chi non ha una sotto-statistica esclusa la leggerebbe dalla sua grande stanca (es. `res` da `fis`): la si fissa al
+	# valore da riposato, così con o senza `sub` la partita resta la stessa
+	for sk: String in FATICA_NO:
+		var g0: String = R.GRANDE_DI.get(sk, "")
+		if g0 != "" and g0 != "vel" and not p.st.sub.has(sk):
+			p.st.sub[sk] = float(p.st.get(g0)) / p.fatK
+	for g: String in ["tir", "pas", "dri", "dif", "fis", "por", "tes"]:
+		p.st.set(g, float(p.st.get(g)) * r)
+	for sk: String in p.st.sub:
+		if not FATICA_NO.has(sk):
+			p.st.sub[sk] = float(p.st.sub[sk]) * r
+	p.fatK = k
+
+
 # corsa verso il punto (tx, ty), orientamento, stanchezza (ramo 'play' di movePlayers)
 func _moveRunning(p: R.Player, dt: float, b: R.Ball) -> void:
 	var dx: float = p.tx - p.x
 	var dy: float = p.ty - p.y
 	var d: float = C.hyp(dx, dy)
-	var vm: float = vmax(p) * ((0.86 + p.st.sv("ctl") * 0.001) if b.owner == p else 1.0) * p.spdF * ((1.0 + SPRINT_BONUS * (0.3 + 0.7 * p.energy)) if p.sprint else 1.0) * (DRIB_BEAT_SPD if p.beat > 0.0 else 1.0) * (BURST_SPD if p.burst > 0.0 else 1.0) # saltato col dribbling: corre piano; Scatto: più veloce
+	var vm: float = vmax(p) * (ctlSpd(p) if b.owner == p else 1.0) * p.spdF * ((1.0 + SPRINT_BONUS * (0.3 + 0.7 * p.energy)) if p.sprint else 1.0) * (DRIB_BEAT_SPD if p.beat > 0.0 else 1.0) * (BURST_SPD if p.burst > 0.0 else 1.0) # saltato col dribbling: corre piano; Scatto: più veloce
 	var sp: float = 0.0 if p.stun > 0.0 else minf(vm, d * 3.2)
 	if d < 0.15:
 		sp = 0.0

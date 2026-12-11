@@ -13,6 +13,11 @@ const DRIB_BASE := 0.5    # probabilità di riuscita a pari dribbling e difesa
 const DRIB_SKILL := 1.2   # quanto pesa la differenza dribbling - difesa (per punto / 100)
 const DRIB_MIN := 0.15    # limiti della probabilità di riuscita
 const DRIB_MAX := 0.85
+# con "rifiniture" (Luis 2026-12-11, "agilità usala anche per i dribbling... deve scontrarsi con il contrasto
+# dell'avversario, miscela bene le 2 cose"): chi dribbla vale Dribbling × DRIB_DRB_K + Agilità × DRIB_AGI_K, contro il
+# Contrasto di chi difende (dribbleSkill)
+const DRIB_DRB_K := 0.7
+const DRIB_AGI_K := 0.3
 const DRIB_STUN := 0.8    # dribbling riuscito: il difensore resta sbilanciato (fermo) per questo tempo da quando il portatore lo raggiunge (s)
 const DRIB_REACH := 1.0   # ... "raggiunto" = portatore arrivato a questa distanza dal difensore (m)
 const DRIB_BEAT := 1.2    # finito lo sbilanciamento, il difensore saltato resta ancora "saltato" per questo tempo (s;
@@ -534,7 +539,14 @@ func dribBookStep(d: R.Duel, dt: float) -> void:
 
 
 func dribbleChance(p: R.Player, o: R.Player) -> float:
-	return C.clamp_(DRIB_BASE + DRIB_SKILL * (p.st.sv("drb") - o.st.sv("ctr")) / 100.0, DRIB_MIN, DRIB_MAX)
+	return C.clamp_(DRIB_BASE + DRIB_SKILL * (dribbleSkill(p) - o.st.sv("ctr")) / 100.0, DRIB_MIN, DRIB_MAX)
+
+
+## bravura nel dribbling di p: Dribbling (senza "rifiniture") o Dribbling + Agilità mescolati (DRIB_DRB_K, DRIB_AGI_K)
+func dribbleSkill(p: R.Player) -> float:
+	if not rifiniture:
+		return p.st.sv("drb")
+	return p.st.sv("drb") * DRIB_DRB_K + p.st.sv("agi") * DRIB_AGI_K
 
 
 # Tentativo di dribbling del portatore p contro o (stessa regola per umano e IA). Ritorna true se riesce.
@@ -1046,7 +1058,7 @@ func aiDribble(p: R.Player) -> bool:
 	var o := frontOpp(p, AI_DRIB_R)
 	if o == null:
 		return false
-	if rnd() >= C.clamp_(AI_DRIB_TRY + (p.st.sv("drb") - o.st.sv("ctr")) / 100.0, 0.05, 0.6):
+	if rnd() >= C.clamp_(AI_DRIB_TRY + (dribbleSkill(p) - o.st.sv("ctr")) / 100.0, 0.05, 0.6):
 		return false
 	dribble(p, o)
 	return true

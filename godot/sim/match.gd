@@ -1510,6 +1510,7 @@ func substitute(tm: int, idx: int, src: Dictionary, fuori: String = "") -> bool:
 	p.st = C.effStats(src, p.pos, p.ruolo)
 	p.energy = startEnergy(src)
 	p.wear = {"dri": 1.0, "tes": 1.0}
+	p.fatK = 1.0 # statistiche nuove: la stanchezza si rimette dal prossimo passo (faticaStats)
 	p.dribCd = 0.0
 	p.yellow = 0
 	p.look = lookFor(src)
@@ -1571,6 +1572,7 @@ func cambiaSquadra(tm: int, srcs: Array, formation: String, stileAtt: Variant = 
 		p.bx = F[i][1]
 		p.by = F[i][2]
 		p.st = C.effStats(p.src, p.pos, p.ruolo)
+		p.fatK = 1.0 # statistiche rifatte: la stanchezza si rimette dal prossimo passo (faticaStats)
 	for c: Dictionary in out:
 		substitute(tm, c.i, srcs[c.i], c.fuori)
 	var td: Dictionary = teams[tm]

@@ -87,6 +87,7 @@ class Player:
 	var kickAnim: float = 0.0
 	var acro: String = "" # colpo acrobatico appena fatto (acrobazie.gd): "rovesciata", "mezza", "" = nessuno
 	var acroT: float = 0.0 # ... tempo passato dal colpo (s), finché resta a terra
+	var fatK: float = 1.0 # stanchezza già messa sulle statistiche (motion.gd faticaStats, con "rifiniture")
 	var energy: float = 1.0
 	var sprint: bool = false
 	var dribCd: float = 0.0

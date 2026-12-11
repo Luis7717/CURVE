@@ -11,7 +11,7 @@ name: Tiro a Giro Godot APK
 
 on:
   push:
-    branches: [tiro-a-giro]
+    branches: [main, tiro-a-giro]
     paths:
       - 'godot/**'
       - 'android/**'

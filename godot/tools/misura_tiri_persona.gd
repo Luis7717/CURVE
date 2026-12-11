@@ -3,7 +3,8 @@
 # (9-17 m, centrale e di lato), difesa parcheggiata, portiere della CPU con le opzioni del gioco (parata, rifiniture).
 # Stampa i gol in % per fascia del punto d'arrivo rispetto al portiere (centrale < 1,5 m = tiro "male", medio,
 # angolo) e per bravura del portiere.
-#   $G --headless --path godot -s res://tools/misura_tiri_persona.gd -- [N] [tir]
+#   $G --headless --path godot -s res://tools/misura_tiri_persona.gd -- [N] [tir] [pot] [distanza in più]
+# (pot = Potenza di tiro diversa dal resto del tiro, la precisione resta `tir`; distanza in più = tiri da più lontano)
 extends SceneTree
 
 const H := preload("res://tests/harness.gd")
@@ -13,12 +14,17 @@ const SimMatchScript := preload("res://sim/match.gd")
 const DT := 1.0 / 60.0
 const POR := [55.0, 65.0, 80.0]
 const FORME := ["dritto", "curvo"]
+static var pot := -1.0
+static var dist0 := 0.0
 
 
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	var n: int = int(args[0]) if args.size() > 0 else 6
 	var tir: float = float(args[1]) if args.size() > 1 else 65.0
+	pot = float(args[2]) if args.size() > 2 else -1.0
+	dist0 = float(args[3]) if args.size() > 3 else 0.0
+	print("pot %s, distanza 9-17 m + %d" % ["= tir" if pot < 0.0 else str(pot), dist0])
 	print("== tiri della persona (tir %d) contro il portiere della CPU: gol %% (tiri in porta) ==" % tir)
 	for forma: String in FORME:
 		for por: float in POR:
@@ -42,7 +48,7 @@ static func misura(forma: String, tir: float, por: float, n: int) -> Dictionary:
 	for sd in range(1, n * txs.size() + 1):
 		var tx: float = txs[sd % txs.size()]
 		var th: float = ths[(sd / txs.size()) % ths.size()] if forma == "curvo" else 0.0
-		var dist: float = 9.0 + float(sd % 3) * 4.0
+		var dist: float = 9.0 + float(sd % 3) * 4.0 + dist0
 		var sx: float = float(sd % 5 - 2) * 3.5
 		var m := tiro(sd, sx, dist, tx, th, tir, por, forma == "curvo")
 		var s: R.Shot = m.ball.shot
@@ -69,6 +75,8 @@ static func tiro(sd: int, sx: float, dist: float, tx: float, th: float, tir: flo
 	k.fx = 0.0
 	k.fy = 1.0
 	k.st.tir = tir
+	if pot >= 0.0:
+		k.st.sub = {"pot": pot}
 	var g := m.gk(1)
 	H.wake(g, 0.0, C.HL - 0.6)
 	g.st.por = por
