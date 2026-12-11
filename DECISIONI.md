@@ -2356,3 +2356,15 @@ Luis: "Per fare i cambi aspetta che la palla esca." (`scripts/partita/cambi_part
   stagione): Terza 3.275 → 3.268, Seconda 6.553 → 6.561, Prima 14.833 → 14.834. Con le carte infinite gli stipendi
   sarebbero cresciuti senza fine con la rosa: ora tenere giocatori in tribuna non costa niente.
   Nei confronti col JS (`Carriera.stipendi` true, `test_carriera.gd`) stipendi e incassi del web.
+
+## 2026-12-11 — tipi di giocatore, 10 squadre, seconde scelte per rarità, prezzi dei pacchetti
+- Luis chiedeva di prendere statistiche e nomi storpiati da un altro gioco: sconsigliato (dati di altri, calciatori
+  riconoscibili, regola "tutto inventato"); scelta sua tra le alternative: tipi di giocatore per ruolo (`Ruoli.TIPI`).
+  Scelte mie: 3-4 tipi per ruolo, spostamenti ±3..9 sopra `PROFILO`, valutazione rimessa uguale (forza e prezzi
+  intatti), seme a parte; portiere, campione e salvataggi vecchi senza tipo.
+- 10 squadre: proposta mia approvata implicitamente col resto (2 promosse, Champions tenuta). I salvataggi a 20
+  escono a fine stagione le squadre col livello più lontano dalla divisione (niente numeri casuali).
+- Seconde scelte: tabella `SECONDE_CARTE` proposta da me e poi le regole di Luis (bronzo 0, argento 1, oro 2,
+  fuoriclasse 3). Solo le carte dei pacchetti; la rosa iniziale e le squadre della CPU restano con una seconda scelta.
+- Prezzi approvati da Luis: Argento 450, Oro 1500, Campioni 4500, Weekend 8000 (Bronzo 120 uguale). Con 18
+  giornate una stagione rende circa metà crediti di prima (ogni partita paga uguale).

@@ -9,6 +9,7 @@ extends "res://tests/test_base.gd"
 const ZoneS := preload("res://sim/zone.gd")
 const Istr := preload("res://sim/istruzioni.gd")
 const Nazioni := preload("res://scripts/carriera/nazioni.gd")
+const Ruoli := preload("res://sim/ruoli.gd")
 
 const JS := preload("res://scripts/carriera/js.gd")
 const FIXTURE := "res://tests/fixtures/carriera_menu.json"
@@ -706,7 +707,7 @@ func test_pacchetti_apri_tieni_scarta() -> bool:
 	var n := _apri("pacchetti")
 	var soldi := int(c.s.money)
 	n._apri("argento")
-	eq(int(c.s.money), soldi - 350, "350 crediti tolti")
+	eq(int(c.s.money), soldi - 450, "450 crediti tolti")
 	check(n.apertura != null and is_instance_valid(n.apertura), "parte l'animazione")
 	var giri := 0
 	while n.apertura != null and giri < 400:
@@ -890,6 +891,80 @@ func test_editor_nazionalita_del_campione() -> bool:
 			ch = p
 	check(ch != null and ch.get("naz") == "Giappone", "salvata nel campione")
 	eq(Nazioni.di(ch), "Giappone", "vale prima del nome")
+	_finisci(n)
+	return done()
+
+
+# tipo del campione (Luis 2026-12-11: "aggiungi quelle tipologie alla scelta del personaggio", es. per l'ATT boa,
+# joker, finalizzatore): nella scheda Nome un tasto per tipo del ruolo; cambiato ruolo torna il primo; va nel campione
+func test_editor_tipo_del_campione() -> bool:
+	var c := Carriera.new()
+	c.percorso = SALVA
+	_inizia(c)
+	var n := _apri("editor", {"flow": "new", "club": "Prova Tipo", "kit": 2})
+	n._conferma()
+	n.tab = "me"
+	n.ridisegna()
+	var lista := n.find_children("TipiCampione", "", true, false)
+	eq(lista.size(), 1, "elenco dei tipi nella scheda Nome")
+	if lista.is_empty():
+		_finisci(n)
+		return done()
+	eq(_bottoni(lista[0]).size(), Ruoli.tipi("ATT").size(), "un tasto per tipo dell'attaccante")
+	eq(n.tipo_scelto(), str(Ruoli.tipi("ATT").keys()[0]), "parte dal primo tipo")
+	var largo := n.get_viewport_rect().size.x
+	check(n.corpo.get_combined_minimum_size().x <= largo, "la scheda resta dentro lo schermo")
+	(n.find_children("Tipo_Prima_punta", "", true, false)[0] as Button).pressed.emit()
+	eq(n.tipo_scelto(), "Prima punta", "scelto Prima punta")
+	n._imposta("ruolo", "DC")
+	eq(n.tipo_scelto(), str(Ruoli.tipi("DC").keys()[0]), "altro ruolo: primo tipo del ruolo")
+	n._imposta("ruolo", "P")
+	eq(n.find_children("TipiCampione", "", true, false).size(), 0, "il portiere non ha tipi")
+	n._imposta("ruolo", "ATT")
+	(n.find_children("Tipo_Prima_punta", "", true, false)[0] as Button).pressed.emit()
+	n._conferma()
+	var ch: Variant = null
+	for p: Dictionary in c.s.squad:
+		if p.get("champ", false):
+			ch = p
+	check(ch != null and Ruoli.tipo_di(ch) == "Prima punta", "il campione è una prima punta")
+	_finisci(n)
+	return done()
+
+
+# ruolo e tipo del campione dal menu Aspetto (Luis 2026-12-11): scheda Ruolo senza il portiere, salvati al Salva
+func test_aspetto_ruolo_e_tipo_del_campione() -> bool:
+	var c := _carriera()
+	_inizia(c)
+	var ch: Variant = null
+	for p: Dictionary in c.s.squad:
+		if p.get("champ", false):
+			ch = p
+	check(ch != null and ch.ruolo != "P", "campione di movimento")
+	if ch == null:
+		return done()
+	var ovr := Carriera.overall(ch)
+	var sub_prima: Dictionary = (ch.sub as Dictionary).duplicate()
+	var n0 := _apri("editor", {"flow": "look", "id": ch.id})
+	eq(n0.tipo_scelto(), "", "campione senza tipo: nessun tipo acceso")
+	n0._conferma() # Salva senza toccare il ruolo
+	var dopo0: Dictionary = n0.carriera().player(ch.id)
+	eq(dopo0.sub, sub_prima, "salvando l'aspetto le statistiche non cambiano")
+	check(not dopo0.has("tipo"), "nessun tipo messo di nascosto")
+	_finisci(n0)
+	var n := _apri("editor", {"flow": "look", "id": ch.id})
+	var schede: Array = n.schede_del_modo().map(func(x: Array) -> String: return str(x[0]))
+	check(schede.has("role"), "c'è la scheda Ruolo (%s)" % [schede])
+	n.tab = "role"
+	n.ridisegna()
+	var por := n.corpo.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "POR")
+	eq(por.size(), 0, "niente portiere tra i ruoli")
+	n._imposta("ruolo", "CC")
+	(n.find_children("Tipo_Regista", "", true, false)[0] as Button).pressed.emit()
+	n._conferma()
+	var dopo: Dictionary = n.carriera().player(ch.id)
+	eq([dopo.ruolo, Ruoli.tipo_di(dopo)], ["CC", "Regista"], "ruolo e tipo salvati")
+	eq(Carriera.overall(dopo), ovr, "stessa valutazione")
 	_finisci(n)
 	return done()
 

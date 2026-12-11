@@ -4965,3 +4965,81 @@ msgstr "posto:"
 
 msgid "posto:%d"
 msgstr "posto:%d"
+
+msgid "Ala goleadora"
+msgstr "득점형 윙어"
+
+msgid "Ala veloce"
+msgstr "스피드형 윙어"
+
+msgid "Bomber d'area"
+msgstr "박스 스트라이커"
+
+msgid "Centrale di regia"
+msgstr "빌드업형 센터백"
+
+msgid "Centrale veloce"
+msgstr "스피드형 센터백"
+
+msgid "Crossatore"
+msgstr "크로서"
+
+msgid "Dribblatore"
+msgstr "드리블러"
+
+msgid "Esterno di corsa"
+msgstr "활동량형 측면 미드필더"
+
+msgid "Esterno di qualità"
+msgstr "기술형 측면 미드필더"
+
+msgid "Fantasista"
+msgstr "판타지스타"
+
+msgid "Incontrista"
+msgstr "볼 위너"
+
+msgid "Marcatore"
+msgstr "대인 마크형 수비수"
+
+msgid "Mediano di copertura"
+msgstr "커버형 수비형 미드필더"
+
+msgid "Mezzala d'inserimento"
+msgstr "침투형 미드필더"
+
+msgid "Prima punta"
+msgstr "타깃맨"
+
+msgid "Punta veloce"
+msgstr "스피드형 스트라이커"
+
+msgid "Rifinitore"
+msgstr "플레이메이커"
+
+msgid "Seconda punta"
+msgstr "세컨드 스트라이커"
+
+msgid "Terzino di costruzione"
+msgstr "인버티드 풀백"
+
+msgid "Terzino di spinta"
+msgstr "공격형 풀백"
+
+msgid "Terzino difensivo"
+msgstr "수비형 풀백"
+
+msgid "Torre difensiva"
+msgstr "공중전형 수비수"
+
+msgid "Trequartista goleador"
+msgstr "득점형 공격형 미드필더"
+
+msgid "Tipo di giocatore"
+msgstr "선수 유형"
+
+msgid "Forte: %s · Debole: %s"
+msgstr "강점: %s · 약점: %s"
+
+msgid "Cambiando ruolo o tipo le statistiche si spostano dove servono: la valutazione resta la stessa."
+msgstr "포지션이나 유형을 바꾸면 능력치가 필요한 곳으로 옮겨집니다. 평점은 그대로입니다."

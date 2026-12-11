@@ -27,6 +27,7 @@ const JS := preload("res://scripts/carriera/js.gd")
 const Asp := preload("res://scripts/carriera/aspetto.gd")
 const Sotto := preload("res://sim/sottostat.gd")
 const Nazioni := preload("res://scripts/carriera/nazioni.gd")
+const Ruoli := preload("res://sim/ruoli.gd")
 
 ## il mercato con le squadre resta nel codice ma non si vede (Luis 2026-12-01): niente casella nell'hub, niente
 ## offerte dopo le partite, nella Rosa "Scarta" al posto di "Cerca acquirenti"
@@ -36,6 +37,9 @@ const MERCATO_VISIBILE := false
 const BRONZO_MAX := 64
 const ARGENTO_MAX := 74
 const ORO_MAX := 84             # da 85 in su: fuoriclasse
+## seconde scelte delle carte per rarità (Luis 2026-12-11: "i bronzo non hanno seconde scelte, gli argento una",
+## oro 2, fuoriclasse 3; Ruoli.SECONDE_CARTE)
+const SECONDE_RARITA := {"bronzo": 0, "argento": 1, "oro": 2, "fuoriclasse": 3}
 const NOMI_RARITA := {"bronzo": "Bronzo", "argento": "Argento", "oro": "Oro", "fuoriclasse": "Fuoriclasse"}
 
 ## crediti dello scarto: SCARTO_BASE × SCARTO_CRESCITA^(valutazione − 50); 50 → 10, 60 → 31, 70 → 96, 80 → 300,
@@ -57,13 +61,13 @@ const TIPI := {
 		"testo": "Gratis, uno solo: 5 giocatori per partire", "assicurato": []},
 	"bronzo": {"nome": "Bronzo", "prezzo": 120, "giocatori": [F_BRONZO, F_BRONZO, F_BRONZO],
 		"testo": "3 giocatori, quasi tutti di bronzo", "assicurato": [[70, 74, 1]]},
-	"argento": {"nome": "Argento", "prezzo": 350, "giocatori": [F_ARGENTO, F_ARGENTO, F_ARGENTO],
+	"argento": {"nome": "Argento", "prezzo": 450, "giocatori": [F_ARGENTO, F_ARGENTO, F_ARGENTO],
 		"testo": "3 giocatori d'argento, a volte un oro", "assicurato": [[75, 79, 1]]},
-	"oro": {"nome": "Oro", "prezzo": 900, "giocatori": [F_ORO, F_ORO, F_ORO],
+	"oro": {"nome": "Oro", "prezzo": 1500, "giocatori": [F_ORO, F_ORO, F_ORO],
 		"testo": "3 giocatori d'oro, raramente un fuoriclasse", "assicurato": [[80, 84, 1]]},
-	"campioni": {"nome": "Campioni", "prezzo": 2500, "giocatori": [F_TOP, F_ORO, F_ORO, F_ORO],
+	"campioni": {"nome": "Campioni", "prezzo": 4500, "giocatori": [F_TOP, F_ORO, F_ORO, F_ORO],
 		"testo": "4 ori, uno sicuro da 80 in su", "assicurato": [[85, 89, 1]]},
-	"speciale": {"nome": "Weekend", "prezzo": 4000, "giocatori": [F_SPECIALE, F_TOP, F_TOP, F_ORO],
+	"speciale": {"nome": "Weekend", "prezzo": 8000, "giocatori": [F_SPECIALE, F_TOP, F_TOP, F_ORO],
 		"testo": "Solo sabato e domenica: 4 giocatori dall'80 in su", "assicurato": [[90, 94, 1]]},
 }
 const ORDINE := ["bronzo", "argento", "oro", "campioni"]
@@ -436,6 +440,8 @@ static func giocatore(c: RefCounted, ovr: int, k: int) -> Dictionary:
 	c._nasce(p, ruolo)
 	_porta_a(c, p, ovr) # il ruolo sposta le statistiche: si rimette la valutazione voluta
 	p["pot"] = maxi(int(p.get("pot", 0)), int(c.overall(p)))
+	var piu: int = SECONDE_RARITA.get(rarita(ovr), 1) # bronzo 0, argento 1, oro 2, fuoriclasse 3 (Luis 2026-12-11)
+	Ruoli.dai_seconde(p, piu, JS.rng32(Asp.hash32("seconde", c.s.get("semeB", 0), ovr, k)))
 	p["cid"] = "%d:%d" % [ovr, k]
 	p["ovrBase"] = int(c.overall(p))
 	p["doppi"] = 0

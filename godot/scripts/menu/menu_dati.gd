@@ -68,7 +68,7 @@ static func ruolo_di(p: Dictionary) -> String:
 
 ## seconda scelta del giocatore ("" se non ce l'ha: portiere, giocatori senza ruolo)
 static func ruolo2_di(p: Dictionary) -> String:
-	return Ruoli.seconda_di(p) if Ruoli.valido(p.get("ruolo")) else ""
+	return "/".join(Ruoli.seconde_di(p)) if Ruoli.valido(p.get("ruolo")) else "" # più seconde: "CDC/TD"
 
 
 ## gruppo (P/D/C/A) di un ruolo o di un gruppo: per i colori
@@ -84,8 +84,15 @@ static func ruolo_nome(r: Variant) -> String:
 ## "DC · 2ª CDC" (sigla del ruolo e della seconda scelta)
 static func ruolo_testo(p: Dictionary) -> String:
 	var t := Lingua.t(pos_name(ruolo_di(p)))
-	var r2 := ruolo2_di(p)
-	return t if r2 == "" else Lingua.t("%s · 2ª %s") % [t, Lingua.t(r2)]
+	var r2 := ruolo2_testo(p)
+	return t if r2 == "" else Lingua.t("%s · 2ª %s") % [t, r2]
+
+
+## seconde scelte tradotte una per una ("CDC/TD"), "" se non ce ne sono
+static func ruolo2_testo(p: Dictionary) -> String:
+	if not Ruoli.valido(p.get("ruolo")):
+		return ""
+	return "/".join(Ruoli.seconde_di(p).map(func(x: String) -> String: return Lingua.t(x)))
 
 
 ## il giocatore nel posto `posto` è fuori ruolo? (no nel suo ruolo e nella seconda scelta)

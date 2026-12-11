@@ -4966,3 +4966,81 @@ msgstr "posto:"
 
 msgid "posto:%d"
 msgstr "posto:%d"
+
+msgid "Ala goleadora"
+msgstr "Ailier buteur"
+
+msgid "Ala veloce"
+msgstr "Ailier rapide"
+
+msgid "Bomber d'area"
+msgstr "Renard des surfaces"
+
+msgid "Centrale di regia"
+msgstr "Défenseur relanceur"
+
+msgid "Centrale veloce"
+msgstr "Défenseur rapide"
+
+msgid "Crossatore"
+msgstr "Centreur"
+
+msgid "Dribblatore"
+msgstr "Dribbleur"
+
+msgid "Esterno di corsa"
+msgstr "Piston"
+
+msgid "Esterno di qualità"
+msgstr "Milieu excentré technique"
+
+msgid "Fantasista"
+msgstr "Fantasista"
+
+msgid "Incontrista"
+msgstr "Récupérateur"
+
+msgid "Marcatore"
+msgstr "Stoppeur"
+
+msgid "Mediano di copertura"
+msgstr "Milieu de couverture"
+
+msgid "Mezzala d'inserimento"
+msgstr "Relayeur offensif"
+
+msgid "Prima punta"
+msgstr "Pivot"
+
+msgid "Punta veloce"
+msgstr "Attaquant rapide"
+
+msgid "Rifinitore"
+msgstr "Meneur de jeu"
+
+msgid "Seconda punta"
+msgstr "Second attaquant"
+
+msgid "Terzino di costruzione"
+msgstr "Latéral constructeur"
+
+msgid "Terzino di spinta"
+msgstr "Latéral offensif"
+
+msgid "Terzino difensivo"
+msgstr "Latéral défensif"
+
+msgid "Torre difensiva"
+msgstr "Défenseur aérien"
+
+msgid "Trequartista goleador"
+msgstr "Meneur buteur"
+
+msgid "Tipo di giocatore"
+msgstr "Type de joueur"
+
+msgid "Forte: %s · Debole: %s"
+msgstr "Fort : %s · Faible : %s"
+
+msgid "Cambiando ruolo o tipo le statistiche si spostano dove servono: la valutazione resta la stessa."
+msgstr "En changeant de poste ou de type, les statistiques vont là où elles servent : la note reste la même."

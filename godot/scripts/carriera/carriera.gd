@@ -105,9 +105,11 @@ var percorso := Salv.PERCORSO
 ## stagione, il campione cresce giocando e non invecchia (crescita_voti.gd, Luis 2026-11-25); i numeri casuali
 ## di _crescita si usano lo stesso
 var crescitaRosa := false
-## squadre per divisione delle carriere nuove (Luis 2026-12-01: 20; il web e i confronti col JS: 10). I salvataggi
-## vecchi a 10 passano a 20 all'inizio della stagione dopo (_allarga_divisioni)
-var nSquadre := 20
+## squadre per divisione (Luis 2026-12-01: 20; Luis 2026-12-11: "riduci il numero di squadre a campionato a 10",
+## come il web). I salvataggi con un altro numero si adattano a fine stagione (_adatta_divisioni)
+var nSquadre := 10
+## Champions per chi chiude la Prima tra le prime 3 (champions.gd); false solo nei confronti col JS (test_carriera.gd)
+var champions := true
 ## solo il campione sale di livello (Luis 2026-12-01, "solo il protagonista da adesso in poi sale di livello dopo le
 ## partite"): a metà stagione la mia rosa non invecchia e non cambia (gli altri migliorano coi doppioni dei
 ## pacchetti, pacchetti.gd); gli avversari cambiano come prima
@@ -503,9 +505,16 @@ func _rosa_nuova() -> void:
 
 
 ## giocatore appena generato della mia rosa: sotto-statistiche, ruolo r, statistiche del ruolo, seconda scelta
-func _nasce(p: Dictionary, r: String, r2: Variant = null) -> void:
+## (tipo di giocatore del ruolo: true = a caso col seme, testo = quello, il campione lo sceglie nell'editor;
+## false / "" = nessuno)
+func _nasce(p: Dictionary, r: String, r2: Variant = null, tipo: Variant = true) -> void:
 	Sotto.crea(p, JS.rng32(Asp.hash32("sub", s.get("semeB", 0), p.id)))
-	Ruoli.modella(p, r, JS.rng32(Asp.hash32("ruolo", s.get("semeB", 0), p.id)))
+	var t: Variant = null
+	if tipo is bool and tipo:
+		t = JS.rng32(Asp.hash32("tipo", s.get("semeB", 0), p.id))
+	elif tipo is String and tipo != "":
+		t = tipo
+	Ruoli.modella(p, r, JS.rng32(Asp.hash32("ruolo", s.get("semeB", 0), p.id)), t)
 	if Ruoli.valido(r2) and r2 != r and r2 != "P" and r != "P":
 		p["ruolo2"] = r2
 		Ruoli.sistema_seconda(p)
@@ -586,7 +595,7 @@ func ricomincia() -> void:
 		s.settings = (prima.settings as Dictionary).duplicate(true)
 	if ch is Dictionary:
 		var p := addChampion({"name": ch.name, "pos": ch.pos, "ruolo": ch.get("ruolo"), "ruolo2": ch.get("ruolo2"),
-			"look": ch.get("look"), "num": ch.get("num")})
+			"look": ch.get("look"), "num": ch.get("num"), "tipo": ch.get("tipo")})
 		for k: String in ["esultanza", "altezza", "corporatura", "naz"]:
 			if ch.has(k):
 				p[k] = ch[k]
@@ -602,7 +611,8 @@ func addChampion(opz: Dictionary) -> Dictionary:
 		pos_ch = Ruoli.gruppo(ruolo_ch)
 	var p := genPlayer(func() -> float: return rnd(), pos_ch, CHAMP_LEVEL, id, true)
 	if ruoli:
-		_nasce(p, ruolo_ch if Ruoli.valido(ruolo_ch) else String(Ruoli.PREDEFINITO.get(pos_ch, "ATT")), opz.get("ruolo2"))
+		_nasce(p, ruolo_ch if Ruoli.valido(ruolo_ch) else String(Ruoli.PREDEFINITO.get(pos_ch, "ATT")), opz.get("ruolo2"),
+			str(opz.get("tipo", "")) if opz.get("tipo") is String else false) # tipo scelto nell'editor (Luis 2026-12-11)
 	var nome: Variant = opz.get("name")
 	var testo := (JS.js_str(nome) if nome != null and nome != "" else "").strip_edges().left(20)
 	if testo != "":
@@ -703,7 +713,7 @@ func myRating() -> int:
 ## prossima partita: {home, opp (squadra), day (1..18), div}; null a stagione finita
 func nextMatch() -> Variant:
 	var d := div()
-	if nSquadre > 10: # turno di Champions se è il suo momento (Luis 2026-12-01, champions.gd)
+	if champions: # turno di Champions se è il suo momento (Luis 2026-12-01, champions.gd)
 		var ch: Variant = Champions.prossima(self)
 		if ch != null:
 			return ch
@@ -1095,7 +1105,7 @@ func livelloPosto(p: Dictionary, r: String) -> int:
 		return 0 if str(p.get("pos", "")) == (Ruoli.gruppo(r) if Ruoli.valido(r) else r) else 3
 	if str(p.ruolo) == r:
 		return 0
-	if Ruoli.seconda_di(p) == r:
+	if Ruoli.e_seconda(p, r):
 		return 1
 	if r in Ruoli.COMPATIBILI.get(str(p.ruolo), []) and not Ruoli.vietato(p, r):
 		return 2
@@ -1472,7 +1482,39 @@ static func promossi(n: int) -> int:
 	return 2 if n <= 10 else 3
 
 
-## salvataggi vecchi a 10 squadre (Luis 2026-12-01: 20 per categoria): a fine stagione ogni divisione si riempie
+## a fine stagione ogni divisione torna a nSquadre: si stringe (salvataggi a 20, Luis 2026-12-11) o si allarga
+func _adatta_divisioni() -> void:
+	_stringi_divisioni()
+	_allarga_divisioni()
+
+
+## salvataggi a 20 squadre (Luis 2026-12-11: 10 per categoria): escono dalla divisione le squadre più lontane dal
+## livello della divisione (a pari distanza le ultime della lista), mai la mia né quelle della mia Champions. Restano
+## in s.teams (storia, Champions e calendari vecchi le trovano ancora). Niente numeri casuali.
+func _stringi_divisioni() -> void:
+	var tieni := {"me": true}
+	var ch: Variant = s.get("champions")
+	if ch is Dictionary:
+		for id: Variant in ch.get("squadre", []):
+			tieni[str(id)] = true
+	for d in 3:
+		var lista: Array = s.divs[d]
+		if lista.size() <= nSquadre:
+			continue
+		var mezzo := (float(divLvl(d)[0]) + float(divLvl(d)[1])) / 2.0
+		var cand: Array = []
+		for i in lista.size():
+			var id: String = lista[i]
+			if not tieni.has(id):
+				cand.append([absf(float(s.teams[id].get("rating", mezzo)) - mezzo), i, id])
+		cand.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] or (a[0] == b[0] and a[1] > b[1]))
+		var via := {}
+		for k in mini(lista.size() - nSquadre, cand.size()):
+			via[cand[k][2]] = true
+		s.divs[d] = lista.filter(func(id: String) -> bool: return not via.has(id))
+
+
+## salvataggi vecchi a 10 squadre (quando erano 20 per categoria): a fine stagione ogni divisione si riempie
 ## di squadre nuove fino a nSquadre (numeri casuali propri, non quelli della carriera)
 func _allarga_divisioni() -> void:
 	var r := JS.rng32(Asp.hash32("allarga", s.get("semeB", 0), int(s.season)))
@@ -1528,12 +1570,12 @@ func endSeason() -> Dictionary:
 	s.money += prize + bonus
 	s.history.append({"season": s.season, "div": d, "pos": pos, "outcome": outcome})
 	s.divs = nd
-	_allarga_divisioni()
-	if nSquadre > 10: # Champions la stagione dopo se ho chiuso la Prima tra le prime 3 (champions.gd)
+	if champions: # Champions la stagione dopo se ho chiuso la Prima tra le prime 3 (champions.gd)
 		if d == 0:
 			Champions.qualifica(self, tabs[0], int(s.season) + 1)
 		else:
 			s["champions"] = null
+	_adatta_divisioni()
 	s.season += 1
 	for p: Dictionary in s.squad:
 		if not crescitaRosa:
@@ -1675,6 +1717,20 @@ func setEsultanza(id: Variant, e: Variant) -> bool:
 
 ## altezza e corporatura del campione (indici di Fisico.ALTEZZE / CORPORATURE; solo lui si sceglie il fisico, gli
 ## altri lo hanno dal seme). Come l'esultanza: lo scrive solo l'editor, addChampion resta identico al JS.
+## ruolo e tipo del campione dal menu Aspetto (Luis 2026-12-11): statistiche spostate col ruolo, valutazione uguale
+## (Ruoli.cambia_ruolo); solo il campione, mai da o verso la porta
+func setRuoloCampione(id: Variant, ruolo: String, tipo: String = "") -> bool:
+	var p: Variant = player(id)
+	if not p is Dictionary or not p.get("champ", false):
+		return false
+	if Ruoli.di(p) == ruolo and Ruoli.tipo_di(p) == tipo:
+		return true
+	if not Ruoli.cambia_ruolo(p, ruolo, tipo):
+		return false
+	save()
+	return true
+
+
 func setFisico(id: Variant, altezza: Variant, corporatura: Variant) -> bool:
 	var p: Variant = player(id)
 	if not p is Dictionary or not p.get("champ", false):
@@ -1754,7 +1810,8 @@ func evolviCpu(t: Dictionary, sq: Dictionary) -> Dictionary:
 		var p: Dictionary = sq.players[i]
 		Sotto.crea(p, JS.rng32(Asp.hash32("subcpu", int(t.seed), int(s.season), i)))
 		if ruoli and i < FR.size() and not p.has("ruolo"): # ruolo del posto e statistiche del ruolo
-			Ruoli.modella(p, FR[i], JS.rng32(Asp.hash32("ruolocpu", int(t.seed), int(s.season), i)))
+			Ruoli.modella(p, FR[i], JS.rng32(Asp.hash32("ruolocpu", int(t.seed), int(s.season), i)),
+				JS.rng32(Asp.hash32("tipocpu", int(t.seed), int(s.season), i)))
 		if media != null:
 			CrescitaVoti.meta_cpu(p, float(media), JS.rng32(Asp.hash32("metacpu", int(t.seed), int(s.season), i)))
 	return sq

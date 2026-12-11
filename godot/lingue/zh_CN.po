@@ -4966,3 +4966,81 @@ msgstr "posto:"
 
 msgid "posto:%d"
 msgstr "posto:%d"
+
+msgid "Ala goleadora"
+msgstr "得分型边锋"
+
+msgid "Ala veloce"
+msgstr "速度型边锋"
+
+msgid "Bomber d'area"
+msgstr "禁区杀手"
+
+msgid "Centrale di regia"
+msgstr "出球型中卫"
+
+msgid "Centrale veloce"
+msgstr "速度型中卫"
+
+msgid "Crossatore"
+msgstr "传中手"
+
+msgid "Dribblatore"
+msgstr "盘带手"
+
+msgid "Esterno di corsa"
+msgstr "奔跑型边前卫"
+
+msgid "Esterno di qualità"
+msgstr "技术型边前卫"
+
+msgid "Fantasista"
+msgstr "天才型球员"
+
+msgid "Incontrista"
+msgstr "抢断型后腰"
+
+msgid "Marcatore"
+msgstr "盯人中卫"
+
+msgid "Mediano di copertura"
+msgstr "保护型后腰"
+
+msgid "Mezzala d'inserimento"
+msgstr "前插型中场"
+
+msgid "Prima punta"
+msgstr "支点前锋"
+
+msgid "Punta veloce"
+msgstr "速度型前锋"
+
+msgid "Rifinitore"
+msgstr "组织者"
+
+msgid "Seconda punta"
+msgstr "影锋"
+
+msgid "Terzino di costruzione"
+msgstr "内收型边后卫"
+
+msgid "Terzino di spinta"
+msgstr "进攻型边后卫"
+
+msgid "Terzino difensivo"
+msgstr "防守型边后卫"
+
+msgid "Torre difensiva"
+msgstr "制空型中卫"
+
+msgid "Trequartista goleador"
+msgstr "得分型前腰"
+
+msgid "Tipo di giocatore"
+msgstr "球员类型"
+
+msgid "Forte: %s · Debole: %s"
+msgstr "强项：%s · 弱项：%s"
+
+msgid "Cambiando ruolo o tipo le statistiche si spostano dove servono: la valutazione resta la stessa."
+msgstr "更换位置或类型时，能力值会移到需要的地方：总评不变。"

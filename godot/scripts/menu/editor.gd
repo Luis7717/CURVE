@@ -18,6 +18,7 @@ const Nazioni := preload("res://scripts/carriera/nazioni.gd")
 const Scelte := preload("res://scripts/menu/rosa_scelte.gd")
 const SCHEDA_ESULTANZA := ["cele", "Esultanza"]
 const SCHEDA_FISICO := ["body", "Fisico"]
+const SCHEDA_RUOLO := ["role", "Ruolo"] # ruolo e tipo del campione nel menu Aspetto (Luis 2026-12-11)
 const KIT_LABELS := {"fit": "Maglia", "sleeves": "Maniche", "collar": "Colletto", "pattern": "Motivo", "shorts": "Pantaloncini", "socks": "Calzettoni"}
 const SCHEDE := {
 	"crest": [["shape", "Forma"], ["pattern", "Motivo"], ["icon", "Simbolo"]],
@@ -96,7 +97,8 @@ func _apri_aspetto(id: Variant) -> bool:
 	tab = "face"
 	var s := stato()
 	d = {"id": id, "kit": s.kit, "crest": c.crest(), "style": c.kitStyle(), "look": D.look_of(p), "name": p.name, "pos": p.pos, "num": p.get("num", 0),
-		"champ": p.get("champ", false), "esultanza": CarrieraScript.esultanza_di(p)}
+		"champ": p.get("champ", false), "esultanza": CarrieraScript.esultanza_di(p),
+		"ruolo": D.Ruoli.di(p), "tipo": D.Ruoli.tipo_di(p), "ruolo0": D.Ruoli.di(p), "tipo0": D.Ruoli.tipo_di(p)}
 	d.merge(Fisico.di(p))
 	return true
 
@@ -176,6 +178,8 @@ func schede_del_modo() -> Array:
 	if mode == "look" and d.get("champ", false):
 		schede.append(SCHEDA_ESULTANZA)
 		schede.append(SCHEDA_FISICO)
+		if str(d.get("ruolo", "P")) != "P": # il portiere resta portiere
+			schede.append(SCHEDA_RUOLO)
 	return schede
 
 
@@ -445,6 +449,9 @@ func _pannello() -> void:
 			_pannello_fisico()
 		"cele":
 			_pannello_esultanza()
+		"role":
+			_pannello_ruolo(false)
+			corpo.add_child(U.paragrafo("Cambiando ruolo o tipo le statistiche si spostano dove servono: la valutazione resta la stessa.", 13.5))
 
 
 func _pannello_stemma() -> void:
@@ -502,9 +509,17 @@ func _pannello_nome() -> void:
 		hn.add_child(ln)
 		tn.add_child(hn)
 		corpo.add_child(tn)
+	_pannello_ruolo(true)
+	_pannello_numero()
+
+
+## ruoli (12, o 11 senza il portiere nel menu Aspetto) e tipo di giocatore
+func _pannello_ruolo(con_portiere: bool) -> void:
 	var f := U.griglia(6, 6, 8) # 12 ruoli specifici: due righe da sei
 	var ruolo_ora: String = d.get("ruolo", D.Ruoli.PREDEFINITO.get(d.pos, "ATT"))
 	for r: String in RUOLI:
+		if r == "P" and not con_portiere:
+			continue
 		var b := U.chip(D.pos_name(r), ruolo_ora == r, _imposta.bind("ruolo", r))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size.x = 0
@@ -512,6 +527,10 @@ func _pannello_nome() -> void:
 		f.add_child(b)
 	_riga("Ruolo", D.ruolo_nome(ruolo_ora))
 	corpo.add_child(f)
+	_pannello_tipo(ruolo_ora)
+
+
+func _pannello_numero() -> void:
 	_riga("Numero di maglia", "")
 	var h := U.hbox(10)
 	var meno := U.bottone("−", "", _numero.bind(-1), 56)
@@ -536,6 +555,61 @@ func _pannello_nome() -> void:
 		q.add_child(b)
 	corpo.add_child(q)
 	corpo.add_child(U.paragrafo(Lingua.t("Il campione entra in rosa come un giovane forte della Terza Divisione (%s), con l'aspetto che hai scelto.") % D.ruolo_nome(d.get("ruolo", d.pos)).to_lower(), 13.5))
+
+
+## tipo di giocatore del campione (Luis 2026-12-11: "aggiungi quelle tipologie alla scelta del personaggio"):
+## un tasto per tipo del ruolo, col nome e i punti forti e deboli (Ruoli.TIPI); il portiere non ne ha
+func _pannello_tipo(ruolo: String) -> void:
+	var tt: Dictionary = D.Ruoli.tipi(ruolo)
+	if tt.is_empty():
+		return
+	var scelto := tipo_scelto()
+	_riga("Tipo di giocatore", Lingua.t(scelto))
+	var lista := U.vbox(8)
+	lista.name = "TipiCampione"
+	for nome: String in tt:
+		var punti: Array = D.Ruoli.punti_tipo(ruolo, nome, 2)
+		var forti := ", ".join(punti[0].map(func(k: String) -> String: return Lingua.t(_nome_stat(k))))
+		var deboli := ", ".join(punti[1].map(func(k: String) -> String: return Lingua.t(_nome_stat(k))))
+		var b := Button.new()
+		b.name = "Tipo_" + nome.replace(" ", "_").replace("'", "")
+		b.theme_type_variation = "ChipOn" if nome == scelto else "Chip"
+		U.premi_effetto(b)
+		b.custom_minimum_size = Vector2(0, 64)
+		b.pressed.connect(_imposta.bind("tipo", nome))
+		var v := U.vbox(2)
+		v.set_anchors_preset(Control.PRESET_FULL_RECT)
+		v.offset_left = 14
+		v.offset_right = -14
+		v.alignment = BoxContainer.ALIGNMENT_CENTER
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var tn := U.testo(nome, 15, T.INK if nome == scelto else T.TXT, T.PESO_NERO) # scelto: tasto giallo, scritte scure
+		tn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(tn)
+		var tp := U.testo(Lingua.t("Forte: %s · Debole: %s") % [forti, deboli], 11.5, Color(T.INK, 0.75) if nome == scelto else T.DIM, T.PESO_MEDIO)
+		tp.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(tp)
+		b.add_child(v)
+		lista.add_child(b)
+	corpo.add_child(lista)
+
+
+static func _nome_stat(k: String) -> String:
+	return str(D.Ruoli.Sotto.NOMI.get(k, k))
+
+
+## tipo scelto per il campione: quello in d se vale per il ruolo, sennò il primo del ruolo ("" per il portiere)
+func tipo_scelto() -> String:
+	var tt: Dictionary = D.Ruoli.tipi(str(d.get("ruolo", "")))
+	if tt.is_empty():
+		return ""
+	var t: Variant = d.get("tipo")
+	if t is String and tt.has(t):
+		return t
+	if d.has("ruolo0") and d.ruolo == d.ruolo0: # menu Aspetto, campione senza tipo e ruolo uguale: resta senza
+		return ""
+	return str(tt.keys()[0])
 
 
 ## tastiera del gioco per il nome; Fatto con un nome vuoto lascia quello di prima
@@ -646,8 +720,9 @@ func _imposta(chiave: String, val: Variant) -> void:
 		d[parti[0]] = o
 	else:
 		d[chiave] = val
-	if chiave == "ruolo": # il gruppo (P/D/C/A) viene dal ruolo
+	if chiave == "ruolo": # il gruppo (P/D/C/A) viene dal ruolo; il tipo torna il primo del ruolo nuovo
 		d["pos"] = D.gruppo(val)
+		d.erase("tipo")
 	elif chiave == "pos": # solo il gruppo: ruolo predefinito del gruppo
 		d["ruolo"] = D.Ruoli.PREDEFINITO.get(str(val), "ATT")
 	if (chiave == "pos" or chiave == "ruolo") and str(val) == "P" and int(d.num) == 9:
@@ -674,6 +749,10 @@ func _casuale() -> void:
 		d.esultanza = ids[seme % ids.size()]
 	elif tab == "body":
 		d.merge(Fisico.daSeme(seme, d.get("pos", "A")), true)
+	elif tab == "role":
+		var tt: Array = D.Ruoli.tipi(str(d.get("ruolo", ""))).keys()
+		if not tt.is_empty():
+			d.tipo = tt[seme % tt.size()]
 	else:
 		# "Casuale" cambia solo la scheda aperta, il resto resta com'è
 		var nuovo := D.look_casuale(seme)
@@ -730,7 +809,8 @@ func _conferma() -> void:
 			c.create(d.club, d.kit)
 			c.setCrest(d.crest)
 			c.setKitStyle(d.style)
-			var champ: Dictionary = c.addChampion({"name": d.name, "pos": d.pos, "ruolo": d.get("ruolo"), "look": d.look, "num": d.num})
+			var champ: Dictionary = c.addChampion({"name": d.name, "pos": d.pos, "ruolo": d.get("ruolo"), "look": d.look, "num": d.num,
+				"tipo": tipo_scelto()})
 			c.setEsultanza(champ.id, d.get("esultanza", Esultanze.PREDEFINITA))
 			c.setFisico(champ.id, d.get("altezza"), d.get("corporatura"))
 			c.setNazione(champ.id, d.get("naz"))
@@ -746,6 +826,8 @@ func _conferma() -> void:
 			if d.get("champ", false):
 				c.setEsultanza(d.id, d.get("esultanza"))
 				c.setFisico(d.id, d.get("altezza"), d.get("corporatura"))
+				if str(d.get("ruolo", "P")) != "P" and (d.ruolo != d.get("ruolo0") or tipo_scelto() != str(d.get("tipo0", ""))):
+					c.setRuoloCampione(d.id, str(d.ruolo), tipo_scelto()) # solo se cambiati: niente tipo messo di nascosto
 			_esci("Aspetto salvato")
 
 

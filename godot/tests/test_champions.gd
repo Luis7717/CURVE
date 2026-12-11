@@ -1,4 +1,4 @@
-# Campionati a 20 squadre e Champions (Luis 2026-12-01: "ogni categoria deve avere 20 squadre non 10"; "alla categoria
+# Campionati (20 squadre dal 2026-12-01, di nuovo 10 dal 2026-12-11) e Champions (Luis 2026-12-01: "ogni categoria deve avere 20 squadre non 10"; "alla categoria
 # numero uno, se la stagione prima si è arrivati tra le prime 3, si gioca la champions: le prime 3 del campionato e il
 # resto squadre inedite con giocatori molto forti"). carriera.gd (nSquadre, giornate, promossi, _allarga_divisioni) e
 # scripts/carriera/champions.gd.
@@ -19,32 +19,62 @@ func _nuova(nome_file: String, seme: int = 31) -> CarrieraScript:
 	return c
 
 
-func test_venti_squadre_e_trentotto_giornate() -> bool:
-	var c := _nuova("venti.json")
+func test_dieci_squadre_e_diciotto_giornate() -> bool:
+	# Luis 2026-12-11: "riduci il numero di squadre a campionato a 10"
+	var c := _nuova("dieci_nuova.json")
 	for d in 3:
-		eq((c.s.divs[d] as Array).size(), 20, "divisione %d: 20 squadre" % d)
-	eq(c.giornate(), 38, "38 giornate")
-	eq((c.s.fix[2] as Array).size(), 38, "calendario di 38 giornate")
-	eq((c.s.fix[2][0] as Array).size(), 10, "10 partite a giornata")
-	var nomi := {}
-	for id: String in c.s.teams:
-		nomi[c.s.teams[id].name] = true
-	eq(nomi.size(), c.s.teams.size(), "nomi delle squadre tutti diversi")
+		eq((c.s.divs[d] as Array).size(), 10, "divisione %d: 10 squadre" % d)
+	eq(c.giornate(), 18, "18 giornate")
+	eq((c.s.fix[2] as Array).size(), 18, "calendario di 18 giornate")
+	eq((c.s.fix[2][0] as Array).size(), 5, "5 partite a giornata")
 	var c2 := CarrieraScript.new()
 	c2.percorso = c.percorso
-	check(c2.load(), "il salvataggio a 20 si ricarica")
-	eq((c2.s.divs[0] as Array).size(), 20, "ricaricato a 20")
-	# una stagione intera: promozione con 3 posti
-	for g in c.giornate():
+	check(c2.load(), "il salvataggio a 10 si ricarica")
+	eq((c2.s.divs[0] as Array).size(), 10, "ricaricato a 10")
+	for g in c.giornate(): # una stagione intera: promozione con 2 posti
 		var res := c.finishMatch(3, 0)
 		if g == c.giornate() - 1:
-			check(res.get("season") is Dictionary, "fine stagione dopo 38 partite")
+			check(res.get("season") is Dictionary, "fine stagione dopo 18 partite")
 			eq(str(res.season.outcome), "up", "vincendo sempre si sale")
 	eq(c.div(), 1, "in Seconda")
 	for d in 3:
-		eq((c.s.divs[d] as Array).size(), 20, "dopo la stagione ancora 20 (divisione %d)" % d)
+		eq((c.s.divs[d] as Array).size(), 10, "dopo la stagione ancora 10 (divisione %d)" % d)
 	eq(CarrieraScript.promossi(20), 3, "3 promossi con 20 squadre")
-	eq(CarrieraScript.promossi(10), 2, "2 con 10 (web)")
+	eq(CarrieraScript.promossi(10), 2, "2 con 10")
+	c.reset()
+	return done()
+
+
+func test_salvataggio_a_venti_si_stringe_a_fine_stagione() -> bool:
+	DirAccess.make_dir_recursive_absolute(DIR)
+	var c := CarrieraScript.new()
+	c.percorso = DIR + "venti.json"
+	Salv.cancella(c.percorso)
+	c.nSquadre = 20 # carriera iniziata quando erano 20
+	c.create("Prova Venti", 3, 8)
+	eq((c.s.divs[2] as Array).size(), 20, "salvataggio a 20")
+	var c2 := CarrieraScript.new() # il gioco di adesso (10) apre il salvataggio
+	c2.percorso = c.percorso
+	check(c2.load(), "il salvataggio a 20 si apre ancora")
+	eq(c2.giornate(), 38, "la stagione in corso resta a 38 giornate")
+	var fine: Dictionary = {}
+	for g in 38:
+		var res := c2.finishMatch(2, 0)
+		if res.has("season"):
+			fine = res.season
+	eq(str(fine.get("outcome", "")), "up", "vincendo si sale (3 posti nella stagione a 20)")
+	var tutte := {}
+	for d in 3:
+		eq((c2.s.divs[d] as Array).size(), 10, "stagione nuova: divisione %d a 10" % d)
+		for id: String in c2.s.divs[d]:
+			check(not tutte.has(id), "%s in una divisione sola" % id)
+			tutte[id] = true
+			check(c2.s.teams.has(id), "%s esiste" % id)
+	check(c2.s.divs[1].has("me"), "io in Seconda")
+	eq(c2.giornate(), 18, "stagione nuova a 18 giornate")
+	eq((c2.s.fix[1] as Array).size(), 18, "calendario a 18")
+	check(c2.nextMatch() != null, "si gioca la giornata 1")
+	c2.finishMatch(1, 0)
 	c.reset()
 	return done()
 
@@ -58,8 +88,9 @@ func test_salvataggio_vecchio_a_dieci_si_allarga_a_fine_stagione() -> bool:
 	c.create("Prova Dieci", 3, 8)
 	eq((c.s.divs[2] as Array).size(), 10, "salvataggio a 10")
 	eq(c.giornate(), 18, "18 giornate")
-	c.nSquadre = 20 # il gioco di adesso apre il salvataggio vecchio
+	c.nSquadre = 20 # una versione a 20 apre il salvataggio vecchio
 	var c2 := CarrieraScript.new()
+	c2.nSquadre = 20
 	c2.percorso = c.percorso
 	check(c2.load(), "il salvataggio a 10 si apre ancora")
 	eq(c2.giornate(), 18, "la stagione in corso resta a 18 giornate")
@@ -128,7 +159,7 @@ func test_champions_dopo_i_primi_tre_in_prima() -> bool:
 			if res.has("season"):
 				break
 	eq(coppa, 8, "7 turni + la finale")
-	eq(lega, 38, "38 giornate di campionato")
+	eq(lega, c.giornate(), "tutte le giornate di campionato (%d)" % c.giornate())
 	check(finale_vinta, "vincendo tutto si vince la Champions")
 	check(int(c.s.money) > soldi_prima, "premi incassati")
 	check(c.s.get("coppe") is Array and (c.s.coppe as Array).size() == 1 and c.s.coppe[0].vinta, "nella storia")

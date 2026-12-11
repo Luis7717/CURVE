@@ -146,6 +146,7 @@ func _scenario(idx: int) -> bool:
 	c.crescitaRosa = true # come il web
 	c.ruoli = false # niente ruoli specifici: giocatori e formazioni come il web
 	c.nSquadre = 10 # campionati a 10 squadre come il web
+	c.champions = false # niente Champions nei confronti col JS
 	c.tempo1min = false # durata di un tempo 2:30 come il web
 	c.stipendi = true # stipendi e incassi del web
 	c.rosaInfinita = false # rosa di 24 al massimo e panchina = tutti i non titolari, come il web

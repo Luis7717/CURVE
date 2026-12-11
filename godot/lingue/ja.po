@@ -4966,3 +4966,81 @@ msgstr "posto:"
 
 msgid "posto:%d"
 msgstr "posto:%d"
+
+msgid "Ala goleadora"
+msgstr "点取り屋ウイング"
+
+msgid "Ala veloce"
+msgstr "スピードウイング"
+
+msgid "Bomber d'area"
+msgstr "ボックスストライカー"
+
+msgid "Centrale di regia"
+msgstr "ビルドアップCB"
+
+msgid "Centrale veloce"
+msgstr "快速CB"
+
+msgid "Crossatore"
+msgstr "クロッサー"
+
+msgid "Dribblatore"
+msgstr "ドリブラー"
+
+msgid "Esterno di corsa"
+msgstr "運動量のサイドハーフ"
+
+msgid "Esterno di qualità"
+msgstr "テクニカルなサイドハーフ"
+
+msgid "Fantasista"
+msgstr "ファンタジスタ"
+
+msgid "Incontrista"
+msgstr "ボール奪取役"
+
+msgid "Marcatore"
+msgstr "マンマーカー"
+
+msgid "Mediano di copertura"
+msgstr "カバーリング型ボランチ"
+
+msgid "Mezzala d'inserimento"
+msgstr "飛び出すインサイドハーフ"
+
+msgid "Prima punta"
+msgstr "ターゲットマン"
+
+msgid "Punta veloce"
+msgstr "スピードストライカー"
+
+msgid "Rifinitore"
+msgstr "チャンスメーカー"
+
+msgid "Seconda punta"
+msgstr "セカンドトップ"
+
+msgid "Terzino di costruzione"
+msgstr "偽SB"
+
+msgid "Terzino di spinta"
+msgstr "攻撃的SB"
+
+msgid "Terzino difensivo"
+msgstr "守備的SB"
+
+msgid "Torre difensiva"
+msgstr "空中戦に強いCB"
+
+msgid "Trequartista goleador"
+msgstr "得点力のあるトップ下"
+
+msgid "Tipo di giocatore"
+msgstr "プレーヤータイプ"
+
+msgid "Forte: %s · Debole: %s"
+msgstr "強み：%s · 弱み：%s"
+
+msgid "Cambiando ruolo o tipo le statistiche si spostano dove servono: la valutazione resta la stessa."
+msgstr "ポジションやタイプを変えると、能力値が必要な所へ移ります。総合値は変わりません。"

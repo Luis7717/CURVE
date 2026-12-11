@@ -178,6 +178,11 @@ func _risolvi(a: Variant) -> Variant:
 		return risultato_prova()
 	if a is String and a == "STATISTICHE":
 		return statistiche_prova(carriera.s if carriera != null else {})
+	if a is Dictionary and a.get("statistiche", false) and carriera != null: # giocatori coi tipi (Ruoli.TIPI)
+		for p: Dictionary in carriera.s.squad:
+			var tt: Dictionary = preload("res://sim/ruoli.gd").tipi(str(p.get("ruolo", "")))
+			if not tt.is_empty() and not p.has("tipo"):
+				p["tipo"] = tt.keys()[int(p.id) % tt.size()]
 	if a is Dictionary:
 		var out := {}
 		for k: String in a:

@@ -1060,7 +1060,7 @@
   più animato. Un po' stile fut", "i giocatori poi si possono solo scartare per crediti, in base al livello"):
   crediti = soldi della carriera (**niente stipendi**, Luis 2026-12-05: incasso di ogni partita × `INCASSO_SENZA_STIPENDI` [0,945, 0,9, 0,78] per Prima/Seconda/Terza, netto a stagione uguale a prima; `Carriera.stipendi` true solo nei confronti col JS; test `test_niente_stipendi_e_incasso_ribilanciato`; `s.money`, a schermo "1.250 crediti" con `MenuDati.fmt_money`; `Carriera.fmtMoney`
   resta quella del web per i confronti). Logica `scripts/carriera/pacchetti.gd`: pacchetti Benvenuto (gratis, uno
-  solo, 5 giocatori), Bronzo 120, Argento 350, Oro 900, Campioni 2500, Weekend 4000 solo sabato e domenica (fasce di valutazione `F_*`); i giocatori
+  solo, 5 giocatori), Bronzo 120, Argento 450, Oro 1500, Campioni 4500, Weekend 8000 solo sabato e domenica (prezzi più distanti, Luis 2026-12-11; prima 350 / 900 / 2500 / 4000) (fasce di valutazione `F_*`); i giocatori
   nascono come quelli della rosa nuova (`genPlayer` + `_nasce`) portati alla valutazione estratta, con seme
   (`semeB` + numero del pacchetto). Rarità bronzo ≤64, argento ≤74, oro ≤84, fuoriclasse 85+. Scarto =
   10 × 1,12^(valutazione − 50) crediti (molto meno del prezzo medio). Salvataggio: chiave nuova `s.pacchetti`
@@ -1117,6 +1117,33 @@
   riserva già presa con Aggiungi il posto vuoto la mette lì. Finché c'è un posto vuoto la Rosa non si lascia
   (`vai` → `_manca_qualcuno`, scritta in alto). Se il gioco si chiude col posto vuoto, al caricamento `fixLineup` lo
   riempie col migliore. Test `tests/test_posto_vuoto.gd`, controllo `test_rosa_alle_riserve_e_posto_vuoto`.
+- **Seconde scelte secondo la rarità** (Luis 2026-12-11, "i bronzo non hanno seconde scelte, gli argento una", "agli oro dai 3 ruoli (uno principale 2 seconda
+  posizione)", "ai campioni [i viola] dai 4 ruoli, in modo sensato... ci sta che un td faccia ed, ad, ts"): le carte
+  dei pacchetti bronzo non hanno seconda scelta (`nSeconde` 0, `sistema_seconda` non ne rimette), argento 1, oro 2,
+  fuoriclasse 3 (`Pacchetti.SECONDE_RARITA`, `Ruoli.SECONDE_CARTE`,
+  `Ruoli.dai_seconde`, seme `"seconde"`): `ruolo2` = la prima, campo nuovo facoltativo `seconde` = le altre.
+  `Ruoli.seconde_di`/`e_seconda` le valgono tutte (malus fisso −2, mai vietate, livello 1 nel posto vuoto e nel
+  mercato); a schermo "DC · 2ª CDC/TD" (`MenuDati.ruolo2_testo`). Test `test_seconde_scelte_secondo_la_rarita`.
+- **Tipi di giocatore** (Luis 2026-12-11, "statistiche più credibili: profili per tipo di giocatore"; niente dati
+  copiati da altri giochi): `Ruoli.TIPI` in `sim/ruoli.gd`, 3-4 tipi per ruolo di movimento (terzino di spinta /
+  difensivo / di costruzione; marcatore, centrale di regia, centrale veloce, torre difensiva; incontrista, regista
+  basso, mediano di copertura; box to box, regista, mezzala d'inserimento; esterno di corsa, crossatore, esterno di
+  qualità; rifinitore, trequartista goleador, fantasista; ala veloce, dribblatore, ala goleadora; bomber d'area, punta
+  veloce, prima punta, seconda punta; fasce sinistre = destre). `modella(p, r, r2, tipo)`: dopo `PROFILO` somma gli
+  spostamenti del tipo (punti forti e deboli netti), poi rimette la valutazione dov'era (con la rifinitura un punto
+  alla volta): forza, valore e prezzi uguali. Tipo scelto con un seme a parte (`"tipo"` in `_nasce`, `"tipocpu"` in
+  `evolviCpu`): le altre sequenze non cambiano. Campo nuovo facoltativo `tipo` del giocatore (`Ruoli.tipo_di`: ""
+  senza tipo o con un altro ruolo); portiere e salvataggi vecchi senza tipo. **Il campione lo sceglie** (Luis
+  2026-12-11, "aggiungi quelle tipologie alla scelta del personaggio", per l'ATT "boa" = Prima punta, "joker" =
+  Seconda punta, "finalizzatore" = Punta veloce): editor, scheda Nome, sotto i ruoli (`_pannello_tipo`,
+  `TipiCampione`, un tasto per tipo con 2 punti forti e 2 deboli, `Ruoli.punti_tipo`; cambiato ruolo torna il primo;
+  `addChampion({tipo})`, Ricomincia da capo lo tiene). **Si cambia dal menu Aspetto** (Luis 2026-12-11, "si
+  aggiungilo"): scheda **Ruolo** (`SCHEDA_RUOLO`, solo campione di movimento, senza il portiere) con ruoli e tipi;
+  al Salva, solo se ruolo o tipo sono cambiati (`ruolo0`/`tipo0`: niente tipo messo di nascosto ai campioni senza),
+  `Carriera.setRuoloCampione` → `Ruoli.cambia_ruolo`: toglie gli spostamenti di ruolo e tipo vecchi (`PROFILO`,
+  `TIPI`, e `GENERICO`/`TES_GRUPPO` se cambia la linea), mette i nuovi, valutazione nel ruolo nuovo uguale a quella
+  di prima, seconda scelta rifatta; mai da o verso la porta. Controllo `test_aspetto_ruolo_e_tipo_del_campione`. Scritto in giallo sotto il ruolo nelle Statistiche
+  (`TipoGiocatore`). Test `tests/test_tipi_giocatore.gd`, controllo `test_editor_tipo_del_campione`.
 - **Scritte in alto dei menu** (Luis 2026-12-11, "in alto e della dimensione del testo, con un contorno giallo,
   rettangolare e con gli angoli belli arrotondati"): `toast()` → `_mostra_flash` in `schermata.gd`: riquadro scuro
   col bordo giallo di 2 px e raggio 16 (variante `Flash` del tema, poi `tools/crea_tema.gd` rigenera
@@ -1180,11 +1207,13 @@
   JS = `DIV_LVL` del web 70-82 / 60-70 / 50-60); squadre inedite della Champions `OSPITI_LVL` 90-95 (prima 84-90).
   Salvataggi vecchi rialzati una volta (`_rialza_livelli` in `novita()`, chiave nuova `s.livelliDiv`: ogni squadra
   tiene il suo posto nella fascia, anche le inedite della Champions in corso). Test `tests/test_livelli_divisioni.gd`.
-- **20 squadre per divisione** (Luis 2026-12-01): `Carriera.nSquadre` 20 (10 solo nei confronti col JS,
-  `test_carriera.gd`), 38 giornate (`giornate()`; `ROUNDS` 18 resta per il web), 3 promosse e 3 retrocesse
-  (`promossi(n)`), obiettivi della dirigenza in scala (`Dirigenza.tipo_per/posto_per`), premi in scala. I
-  salvataggi vecchi a 10 squadre finiscono la stagione così e a fine stagione si allargano (`_allarga_divisioni`,
-  città nuove `TOWN2`). Meteo previsto e calendario in scala. Test `tests/test_champions.gd`.
+- **10 squadre per divisione** (Luis 2026-12-11, "riduci il numero di squadre a campionato a 10"; dal 2026-12-01
+  erano 20): `Carriera.nSquadre` 10, 18 giornate, 2 promosse e 2 retrocesse (`promossi(n)`), obiettivi della
+  dirigenza, premi, meteo e calendario in scala. La Champions non dipende più dal numero di squadre
+  (`Carriera.champions`, false solo nei confronti col JS). I salvataggi a 20 finiscono la stagione così e a fine
+  stagione si stringono (`_adatta_divisioni` → `_stringi_divisioni`: escono le squadre col livello più lontano da
+  quello della divisione, mai la mia né quelle della Champions; restano in `s.teams`); quelli a 10 di prima del
+  2026-12-01 restano a 10 (`_allarga_divisioni` resta per un nSquadre più grande). Test `tests/test_champions.gd`.
 - **Champions** (Luis 2026-12-01, `scripts/carriera/champions.gd`): chi chiude la Prima Divisione tra i primi 3
   gioca la stagione dopo la Champions con le altre due delle prime 3 e 5 squadre inedite forti (84-90): girone di
   sola andata (7 turni sparsi tra le giornate, `dopo()`) e finale tra le prime due (pareggio = rigori simulati).

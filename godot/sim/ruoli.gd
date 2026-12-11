@@ -104,6 +104,54 @@ const PROFILO := {
 	"AD": {"acc": 6, "vmax": 6, "drb": 7, "agi": 6, "cro": 10, "eff": 4, "ctl": 2, "frz": -6, "ele": -5, "tes": -8, "pot": -4, "fin": -5, "lon": -4, "vol": -3},
 	"ATT": {"fin": 3, "tes": 6, "frz": 5, "ele": 4, "pot": 2, "vol": 2, "cro": -5, "agi": -2, "plu": -3, "drb": -1},
 }
+## tipi di giocatore (Luis 2026-12-11, "statistiche più credibili: profili per tipo di giocatore"): ogni giocatore
+## generato prende un tipo del suo ruolo (seme), che si somma a PROFILO con punti forti e deboli netti; poi modella()
+## rimette la valutazione dov'era, quindi forza, valore e prezzi non cambiano. Fasce sinistre = come le destre (SPECCHIO).
+## Il portiere e il campione non hanno tipo. Campo `tipo` del giocatore (nome qui sotto); chi non ce l'ha = nessun tipo.
+const TIPI := {
+	"TD": {
+		"Terzino di spinta": {"cro": 8, "res": 5, "acc": 4, "vmax": 4, "ctr": -6, "int": -5, "tes": -3},
+		"Terzino difensivo": {"ctr": 8, "int": 7, "frz": 4, "cro": -7, "drb": -6, "eff": -4},
+		"Terzino di costruzione": {"pco": 8, "plu": 5, "ctl": 5, "vmax": -5, "cro": -5, "res": -3},
+	},
+	"DC": {
+		"Marcatore": {"ctr": 7, "frz": 6, "agg": 5, "pco": -6, "plu": -4, "ctl": -4},
+		"Centrale di regia": {"pco": 7, "plu": 7, "ctl": 5, "frz": -5, "agg": -4, "ele": -3},
+		"Centrale veloce": {"vmax": 8, "acc": 7, "int": 4, "ele": -5, "tes": -5, "frz": -4},
+		"Torre difensiva": {"tes": 8, "ele": 8, "frz": 5, "vmax": -6, "acc": -6, "agi": -4},
+	},
+	"CDC": {
+		"Incontrista": {"ctr": 6, "agg": 7, "frz": 5, "pco": -5, "plu": -5, "ctl": -4},
+		"Regista basso": {"pco": 8, "plu": 8, "eff": 3, "ctr": -6, "frz": -5, "agg": -4},
+		"Mediano di copertura": {"int": 7, "res": 5, "vmax": 3, "agg": -4, "drb": -5, "lon": -3},
+	},
+	"CC": {
+		"Box to box": {"res": 8, "ctr": 4, "acc": 3, "fin": 3, "eff": -4, "pun": -5, "agi": -3},
+		"Regista": {"pco": 7, "plu": 7, "eff": 5, "pun": 4, "res": -5, "frz": -5, "ctr": -4},
+		"Mezzala d'inserimento": {"fin": 6, "lon": 5, "drb": 4, "int": -5, "ctr": -5, "plu": -4},
+	},
+	"ED": {
+		"Esterno di corsa": {"res": 7, "vmax": 5, "acc": 4, "eff": -4, "lon": -4, "fin": -4},
+		"Crossatore": {"cro": 9, "eff": 6, "pun": 3, "drb": -5, "vmax": -4, "acc": -3},
+		"Esterno di qualità": {"drb": 6, "agi": 5, "ctl": 4, "res": -6, "ctr": -5, "int": -4},
+	},
+	"COC": {
+		"Rifinitore": {"pco": 7, "eff": 6, "plu": 4, "fin": -5, "frz": -4, "pot": -4},
+		"Trequartista goleador": {"fin": 7, "lon": 6, "pot": 4, "pco": -5, "plu": -5, "res": -3},
+		"Fantasista": {"drb": 8, "agi": 6, "ctl": 5, "frz": -6, "res": -5, "ele": -4},
+	},
+	"AD": {
+		"Ala veloce": {"vmax": 9, "acc": 8, "cro": 3, "ctl": -4, "pco": -5, "eff": -4, "fin": -3},
+		"Dribblatore": {"drb": 8, "agi": 7, "ctl": 5, "vmax": -4, "frz": -4, "res": -4},
+		"Ala goleadora": {"fin": 7, "eff": 5, "lon": 5, "cro": -5, "res": -4, "pco": -3},
+	},
+	"ATT": {
+		"Bomber d'area": {"fin": 8, "tes": 5, "vol": 4, "vmax": -6, "acc": -5, "drb": -5},
+		"Punta veloce": {"vmax": 8, "acc": 8, "fin": 5, "tes": -7, "ele": -6, "frz": -6},
+		"Prima punta": {"tes": 9, "ele": 8, "frz": 8, "vmax": -7, "acc": -6, "agi": -6, "drb": -4},
+		"Seconda punta": {"drb": 7, "ctl": 6, "acc": 5, "vmax": 3, "pco": 3, "tes": -7, "frz": -6, "ele": -5},
+	},
+}
 ## scarti delle statistiche grandi di un giocatore generato (Carriera.genPlayer), per gruppo: servono alla taratura
 const GENERICO := {
 	"D": {"dif": 5, "fis": 3, "vel": -2, "pas": -6, "dri": -10, "tir": -18},
@@ -154,12 +202,86 @@ static func seconda_di(p: Dictionary) -> String:
 	return r if valido(r) else ""
 
 
+## tutte le seconde scelte: `ruolo2` e le altre di `seconde` (carte oro e fuoriclasse, Luis 2026-12-11), senza
+## doppioni, senza il suo ruolo e senza la porta
+static func seconde_di(p: Dictionary) -> Array:
+	var out: Array = []
+	var mio := di(p)
+	var tutte: Array = [p.get("ruolo2")]
+	if p.get("seconde") is Array:
+		tutte.append_array(p.seconde)
+	for r: Variant in tutte:
+		if valido(r) and r != mio and r != "P" and not out.has(r):
+			out.append(r)
+	return out
+
+
+static func e_seconda(p: Dictionary, posto: String) -> bool:
+	return seconde_di(p).has(posto)
+
+
+## carte oro: ruolo + 2 seconde scelte, fuoriclasse: ruolo + 3 (Luis 2026-12-11: "agli oro dai 3 ruoli (uno
+## principale 2 seconda posizione)", "ai campioni dai 4 ruoli, in modo sensato... ci sta che un td faccia ed, ad,
+## ts"). Le prime n della lista del ruolo; una voce lista = un lato a caso tra quelli non ancora presi.
+const SECONDE_CARTE := {
+	"TD": ["ED", "TS", "AD"], "TS": ["ES", "TD", "AS"], "DC": ["CDC", ["TD", "TS"], ["TD", "TS"]],
+	"CDC": ["DC", "CC", ["TD", "TS"]], "CC": ["COC", "CDC", ["ED", "ES"]], "COC": ["ATT", "CC", ["AD", "AS"]],
+	"ED": ["TD", "AD", "CC"], "ES": ["TS", "AS", "CC"], "AD": ["ED", "ATT", "AS"], "AS": ["ES", "ATT", "AD"],
+	"ATT": ["COC", ["AD", "AS"], ["AD", "AS"]],
+}
+
+
+## dà al giocatore n seconde scelte da SECONDE_CARTE (ruolo2 = la prima, `seconde` = le altre). r = numeri con seme
+## n = 0: nessuna seconda scelta (carte bronzo), segnato con `nSeconde` 0 perché sistema_seconda non ne rimetta una
+static func dai_seconde(p: Dictionary, n: int, r: Callable) -> void:
+	var lista: Array = SECONDE_CARTE.get(di(p), [])
+	if lista.is_empty():
+		return
+	if n < 1:
+		p.erase("ruolo2")
+		p.erase("seconde")
+		p["nSeconde"] = 0
+		return
+	p.erase("nSeconde")
+	var scelte: Array = []
+	for v: Variant in lista.slice(0, n):
+		var opz: Array = (v if v is Array else [v]).filter(func(x: String) -> bool: return not scelte.has(x))
+		if not opz.is_empty():
+			scelte.append(opz[mini(int(floor(float(r.call()) * opz.size())), opz.size() - 1)])
+	p["ruolo2"] = scelte[0]
+	if scelte.size() > 1:
+		p["seconde"] = scelte.slice(1)
+	else:
+		p.erase("seconde")
+
+
 static func _pesi(r: String) -> Dictionary:
 	return PESI.get(r, PESI.get(SPECCHIO.get(r, ""), {}))
 
 
 static func _profilo(r: String) -> Dictionary:
 	return PROFILO.get(r, PROFILO.get(SPECCHIO.get(r, ""), {}))
+
+
+## tipi del ruolo (nome → spostamenti); le fasce sinistre usano quelli della destra
+static func tipi(r: String) -> Dictionary:
+	return TIPI.get(r, TIPI.get(SPECCHIO.get(r, ""), {}))
+
+
+## punti forti e deboli del tipo (chiavi delle sotto-statistiche e `tes`), i più grandi prima: [forti, deboli]
+static func punti_tipo(r: String, nome: String, quanti: int = 3) -> Array:
+	var sp: Dictionary = tipi(r).get(nome, {})
+	var k: Array = sp.keys()
+	k.sort_custom(func(a: String, b: String) -> bool: return absi(int(sp[a])) > absi(int(sp[b])))
+	var forti: Array = k.filter(func(x: String) -> bool: return int(sp[x]) > 0).slice(0, quanti)
+	var deboli: Array = k.filter(func(x: String) -> bool: return int(sp[x]) < 0).slice(0, quanti)
+	return [forti, deboli]
+
+
+## tipo del giocatore se vale per il suo ruolo, sennò "" (cambiato ruolo, salvataggi vecchi)
+static func tipo_di(p: Dictionary) -> String:
+	var t: Variant = p.get("tipo")
+	return t if t is String and tipi(di(p)).has(t) else ""
 
 
 static func _stat(p: Dictionary, k: String) -> float:
@@ -220,7 +342,7 @@ static func fattore(p: Dictionary, posto: String, portiere: float = F_PORTIERE) 
 		return portiere
 	if vietato(p, posto):
 		return F_LONTANO
-	if seconda_di(p) == posto:
+	if e_seconda(p, posto):
 		return F_SECONDA
 	if (COMPATIBILI.get(r, []) as Array).has(posto):
 		return F_COMPATIBILE
@@ -236,7 +358,7 @@ static func fattore(p: Dictionary, posto: String, portiere: float = F_PORTIERE) 
 ## terzino in un posto da ala o ala in un posto da terzino (VIETATI): la formazione automatica non ce li mette mai.
 ## Se però è la sua seconda scelta non è vietato (Luis 2026-12-01: "mi rimangio" il divieto sulla seconda scelta)
 static func vietato(p: Dictionary, posto: String) -> bool:
-	return (VIETATI.get(di(p), []) as Array).has(posto) and seconda_di(p) != posto
+	return (VIETATI.get(di(p), []) as Array).has(posto) and not e_seconda(p, posto)
 
 
 ## valutazione mostrata nel suo ruolo
@@ -261,7 +383,7 @@ static func meno(p: Dictionary, posto: String) -> float:
 	var r := di(p)
 	if r == posto or r == "" or (r == "P") != (posto == "P") or vietato(p, posto):
 		return 0.0
-	if seconda_di(p) == posto:
+	if e_seconda(p, posto):
 		return MALUS_SECONDA
 	if (COMPATIBILI.get(r, []) as Array).has(posto):
 		return MALUS_COMPATIBILE
@@ -333,6 +455,9 @@ static func sistema_seconda(p: Dictionary) -> void:
 	if r == "P":
 		p.erase("ruolo2")
 		return
+	if int(p.get("nSeconde", -1)) == 0: # carta bronzo dei pacchetti: niente seconda scelta
+		p.erase("ruolo2")
+		return
 	var s: Variant = p.get("ruolo2")
 	if not valido(s) or s == r or s == "P":
 		p["ruolo2"] = seconda(p)
@@ -341,8 +466,10 @@ static func sistema_seconda(p: Dictionary) -> void:
 ## giocatore appena generato (statistiche "generiche" del gruppo, con le sotto-statistiche): gli dà il ruolo r e
 ## statistiche che hanno senso per quel ruolo (PROFILO), poi alza o abbassa insieme quelle che contano per il ruolo
 ## finché la valutazione nuova è uguale a quella vecchia del gruppo: forza delle squadre, valore e prezzi restano.
-## Seconda scelta con r2 (numeri casuali con seme; null = la sceglie seconda()).
-static func modella(p: Dictionary, r: String, r2: Variant = null) -> void:
+## Seconda scelta con r2 (numeri casuali con seme; null = la sceglie seconda()). Con `tipo` (generatore con seme a
+## parte, così le altre sequenze restano uguali) sceglie anche il tipo di giocatore del ruolo (TIPI); `tipo` testo =
+## quel tipo (il campione lo sceglie nell'editor).
+static func modella(p: Dictionary, r: String, r2: Variant = null, tipo: Variant = null) -> void:
 	if not GRUPPO.has(r):
 		return
 	p["ruolo"] = r
@@ -355,6 +482,17 @@ static func modella(p: Dictionary, r: String, r2: Variant = null) -> void:
 		var prof := _profilo(r)
 		for k: String in prof:
 			_sposta(p, k, int(prof[k]))
+		var tt := tipi(r)
+		var nome_t := ""
+		if tipo is String and tt.has(tipo):
+			nome_t = tipo
+		elif tipo is Callable and not tt.is_empty():
+			var nomi: Array = tt.keys()
+			nome_t = nomi[mini(int(floor(float(tipo.call()) * nomi.size())), nomi.size() - 1)]
+		if nome_t != "":
+			p["tipo"] = nome_t
+			for k: String in tt[nome_t]:
+				_sposta(p, k, int(tt[nome_t][k]))
 		var w := _pesi(r)
 		for _giro in 6:
 			var d := meta - overall(p)
@@ -362,6 +500,11 @@ static func modella(p: Dictionary, r: String, r2: Variant = null) -> void:
 				break
 			for k: String in w:
 				_sposta(p, k, d)
+		for giro in 40: # rifinitura: un punto alla volta, a turno sulle statistiche del ruolo (arrotondamenti e limiti)
+			var d := meta - overall(p)
+			if d == 0:
+				break
+			_sposta(p, String(w.keys()[giro % w.size()]), signi(d))
 		Sotto.ricalcola(p)
 	if r2 is Callable:
 		var cand: Array = SECONDE.get(r, [])
@@ -369,6 +512,64 @@ static func modella(p: Dictionary, r: String, r2: Variant = null) -> void:
 		p["ruolo2"] = cand[0] if x < 0.55 else (cand[1] if x < 0.85 else cand[mini(2, cand.size() - 1)])
 	else:
 		sistema_seconda(p)
+
+
+## cambio di ruolo e tipo del campione dal menu Aspetto (Luis 2026-12-11, "si aggiungilo"): toglie gli spostamenti
+## del ruolo e del tipo vecchi (PROFILO, TIPI e, se cambia la linea, GENERICO / TES_GRUPPO), mette quelli nuovi e
+## rimette la valutazione nel ruolo nuovo uguale a quella che aveva nel suo. Mai da o verso la porta. Seconda scelta
+## rifatta (seconda()). Ritorna false se non si può.
+static func cambia_ruolo(p: Dictionary, nuovo: String, tipo: String = "") -> bool:
+	var vecchio := di(p)
+	if not GRUPPO.has(nuovo) or nuovo == "P" or vecchio == "P" or not Sotto.ha(p):
+		return false
+	var meta := overall(p)
+	var t_vecchio := tipo_di(p)
+	var sp := {}
+	var somma := func(tab: Dictionary, segno: int) -> void:
+		for k: String in tab:
+			sp[k] = int(sp.get(k, 0)) + segno * int(tab[k])
+	somma.call(_profilo(vecchio), -1)
+	if t_vecchio != "":
+		somma.call(tipi(vecchio)[t_vecchio], -1)
+	somma.call(_profilo(nuovo), 1)
+	var tt := tipi(nuovo)
+	var t_nuovo := tipo if tt.has(tipo) else ""
+	if t_nuovo != "":
+		somma.call(tt[t_nuovo], 1)
+	var ga := gruppo(vecchio)
+	var gb := gruppo(nuovo)
+	if ga != gb and GENERICO.has(ga) and GENERICO.has(gb):
+		for g: String in Sotto.GRUPPI:
+			var dg := int(GENERICO[gb].get(g, 0)) - int(GENERICO[ga].get(g, 0))
+			if dg != 0 and g != "por":
+				for k: String in Sotto.GRUPPI[g]:
+					sp[k] = int(sp.get(k, 0)) + dg
+		sp["tes"] = int(sp.get("tes", 0)) + int(TES_GRUPPO[gb]) - int(TES_GRUPPO[ga])
+	for k: String in sp:
+		_sposta(p, k, int(sp[k]))
+	p["ruolo"] = nuovo
+	p["pos"] = gb
+	if t_nuovo != "":
+		p["tipo"] = t_nuovo
+	else:
+		p.erase("tipo")
+	var w := _pesi(nuovo)
+	for _giro in 6:
+		var d := meta - overall(p)
+		if d == 0:
+			break
+		for k: String in w:
+			_sposta(p, k, d)
+	for giro in 40:
+		var d := meta - overall(p)
+		if d == 0:
+			break
+		_sposta(p, String(w.keys()[giro % w.size()]), signi(d))
+	Sotto.ricalcola(p)
+	p.erase("ruolo2")
+	p.erase("seconde")
+	sistema_seconda(p)
+	return true
 
 
 static func _sposta(p: Dictionary, k: String, d: int) -> void:

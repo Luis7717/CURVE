@@ -4966,3 +4966,81 @@ msgstr "posto:"
 
 msgid "posto:%d"
 msgstr "posto:%d"
+
+msgid "Ala goleadora"
+msgstr "Torjäger-Flügel"
+
+msgid "Ala veloce"
+msgstr "Schneller Flügel"
+
+msgid "Bomber d'area"
+msgstr "Strafraumstürmer"
+
+msgid "Centrale di regia"
+msgstr "Spielstarker Verteidiger"
+
+msgid "Centrale veloce"
+msgstr "Schneller Innenverteidiger"
+
+msgid "Crossatore"
+msgstr "Flankengeber"
+
+msgid "Dribblatore"
+msgstr "Dribbler"
+
+msgid "Esterno di corsa"
+msgstr "Laufstarker Außen"
+
+msgid "Esterno di qualità"
+msgstr "Technischer Außen"
+
+msgid "Fantasista"
+msgstr "Fantasista"
+
+msgid "Incontrista"
+msgstr "Balleroberer"
+
+msgid "Marcatore"
+msgstr "Manndecker"
+
+msgid "Mediano di copertura"
+msgstr "Absichernder Mittelfeldspieler"
+
+msgid "Mezzala d'inserimento"
+msgstr "Offensiver Achter"
+
+msgid "Prima punta"
+msgstr "Zielspieler"
+
+msgid "Punta veloce"
+msgstr "Schneller Stürmer"
+
+msgid "Rifinitore"
+msgstr "Spielmacher"
+
+msgid "Seconda punta"
+msgstr "Hängende Spitze"
+
+msgid "Terzino di costruzione"
+msgstr "Inverser Außenverteidiger"
+
+msgid "Terzino di spinta"
+msgstr "Offensiver Außenverteidiger"
+
+msgid "Terzino difensivo"
+msgstr "Defensiver Außenverteidiger"
+
+msgid "Torre difensiva"
+msgstr "Kopfballstarker Verteidiger"
+
+msgid "Trequartista goleador"
+msgstr "Torgefährlicher Zehner"
+
+msgid "Tipo di giocatore"
+msgstr "Spielertyp"
+
+msgid "Forte: %s · Debole: %s"
+msgstr "Stark: %s · Schwach: %s"
+
+msgid "Cambiando ruolo o tipo le statistiche si spostano dove servono: la valutazione resta la stessa."
+msgstr "Bei Wechsel von Position oder Typ wandern die Werte dorthin, wo sie gebraucht werden: die Wertung bleibt gleich."

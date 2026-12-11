@@ -13,6 +13,7 @@ const U := preload("res://scripts/menu/ui.gd")
 const D := preload("res://scripts/menu/menu_dati.gd")
 const Sotto := preload("res://sim/sottostat.gd")
 const Nazioni := preload("res://scripts/carriera/nazioni.gd")
+const Ruoli := preload("res://sim/ruoli.gd")
 
 const ORDINE := ["vel", "tir", "pas", "dri", "dif", "fis"]
 const ORDINE_PORTIERE := ["por", "vel", "tir", "pas", "dri", "dif", "fis"]
@@ -99,9 +100,14 @@ static func _testa(p: Dictionary, ovr: int, colori: Array, k1: int, chiudi: Call
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nm.alignment = BoxContainer.ALIGNMENT_CENTER
 	nm.add_child(U.corto(str(p.get("name", "")), 16, T.TXT, T.PESO_NERO))
-	var r2 := D.ruolo2_di(p) # ruolo per esteso e seconda scelta in testa (Luis 2026-11-26)
+	var r2 := D.ruolo2_testo(p) # ruolo per esteso e seconda scelta in testa (Luis 2026-11-26)
 	var info := Lingua.t("%s%s · %d anni") % [D.ruolo_nome(D.ruolo_di(p)), "" if r2 == "" else Lingua.t(" · 2ª scelta %s") % r2, int(p.get("age", 0))]
 	nm.add_child(U.corto(info, 12, T.DIM, T.PESO_MEDIO))
+	var tipo := Ruoli.tipo_di(p) # tipo di giocatore del ruolo, in giallo (Luis 2026-12-11)
+	if tipo != "":
+		var lt := U.corto(tipo, 12, T.GOLD, T.PESO_NERO)
+		lt.name = "TipoGiocatore"
+		nm.add_child(lt)
 	nm.add_child(riga_nazione(p, 12))   # nazionalità con la bandierina (Luis 2026-12-04)
 	testa.add_child(nm)
 	testa.add_child(U.valutazione(ovr, D.ovr_cls(ovr)))

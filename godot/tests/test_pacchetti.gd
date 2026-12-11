@@ -43,7 +43,7 @@ func test_benvenuto_gratis_una_volta() -> bool:
 func test_prezzo_crediti_e_motivi() -> bool:
 	var c := _nuova("prezzo.json")
 	c.s.money = 250
-	eq(Pacchetti.motivo(c, "argento"), "Crediti insufficienti", "350 crediti servono per l'argento")
+	eq(Pacchetti.motivo(c, "argento"), "Crediti insufficienti", "450 crediti servono per l'argento")
 	eq(Pacchetti.apri(c, "argento").size(), 0, "non si apre")
 	eq(int(c.s.money), 250, "crediti intatti")
 	var l := Pacchetti.apri(c, "bronzo")
@@ -288,3 +288,42 @@ func test_accesso_giornaliero() -> bool:
 	eq(int(Pacchetti.accesso(c, "2026-12-20").serie), 1, "saltato un giorno: si riparte")
 	c.reset()
 	return done()
+
+
+# Luis 2026-12-11: "i bronzo non hanno seconde scelte, gli argento una", "agli oro dai 3 ruoli (uno principale 2 seconda posizione)", "ai campioni [fuoriclasse] dai 4
+# ruoli, in modo sensato... ci sta che un td faccia ed, ad, ts" (Ruoli.SECONDE_CARTE)
+func test_seconde_scelte_secondo_la_rarita() -> bool:
+	const Ruoli := preload("res://sim/ruoli.gd")
+	var c := _nuova("seconde.json")
+	var visti := {}
+	for ovr: int in [60, 70, 78, 84, 86, 92]:
+		for k in Pacchetti.quanti(ovr):
+			var p := Pacchetti.giocatore(c, ovr, k)
+			var r := Pacchetti.rarita(int(c.overall(p)))
+			var sec := Ruoli.seconde_di(p)
+			if p.ruolo == "P":
+				eq(sec.size(), 0, "%d:%d portiere: niente seconde" % [ovr, k])
+				continue
+			var atteso: int = {"bronzo": 0, "argento": 1, "oro": 2, "fuoriclasse": 3}[r]
+			eq(sec.size(), atteso, "%d:%d %s %s: %d seconde %s" % [ovr, k, r, p.ruolo, atteso, sec])
+			if atteso >= 1:
+				var lista: Array = Ruoli.SECONDE_CARTE[p.ruolo]
+				for i in sec.size():
+					var v: Variant = lista[i]
+					check((v is Array and (v as Array).has(sec[i])) or (v is String and sec[i] == v), "%s: %s dalla tabella" % [p.ruolo, sec[i]])
+					eq(Ruoli.meno(p, sec[i]), Ruoli.MALUS_SECONDA, "%s in %s: malus della seconda scelta" % [p.ruolo, sec[i]])
+					check(not Ruoli.vietato(p, sec[i]), "%s in %s: non vietato" % [p.ruolo, sec[i]])
+					eq(c.livelloPosto(p, sec[i]), 1, "%s in %s: seconda scelta nel posto vuoto" % [p.ruolo, sec[i]])
+			visti[atteso] = true
+			if atteso == 0:
+				Ruoli.sistema_seconda(p)
+				eq(Ruoli.seconde_di(p).size(), 0, "bronzo: sistema_seconda non ne rimette una")
+	check(visti.has(0) and visti.has(1) and visti.has(2) and visti.has(3), "visti bronzo, argento, oro e fuoriclasse")
+	var td := {"id": 1, "name": "X", "pos": "D", "ruolo": "TD", "ruolo2": "ED", "seconde": ["TS", "AD"]}
+	eq(Ruoli.fattore(td, "AD"), Ruoli.F_SECONDA, "TD fuoriclasse in AD: seconda scelta, non vietato")
+	eq(MenuDatiScript.ruolo2_testo(td), "ED/TS/AD", "a schermo tutte le seconde")
+	c.reset()
+	return done()
+
+
+const MenuDatiScript := preload("res://scripts/menu/menu_dati.gd")

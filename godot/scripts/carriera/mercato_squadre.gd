@@ -140,7 +140,7 @@ static func livello_ruolo(p: Dictionary, r: String) -> int:
 		return 0 if str(p.get("pos", "")) == r else -1
 	if mio == r:
 		return 0
-	if Ruoli.seconda_di(p) == r:
+	if Ruoli.e_seconda(p, r):
 		return 1
 	if r in Ruoli.COMPATIBILI.get(mio, []) and not Ruoli.vietato(p, r):
 		return 2

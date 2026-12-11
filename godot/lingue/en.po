@@ -4966,3 +4966,81 @@ msgstr "posto:"
 
 msgid "posto:%d"
 msgstr "posto:%d"
+
+msgid "Ala goleadora"
+msgstr "Goalscoring winger"
+
+msgid "Ala veloce"
+msgstr "Speedy winger"
+
+msgid "Bomber d'area"
+msgstr "Poacher"
+
+msgid "Centrale di regia"
+msgstr "Ball-playing defender"
+
+msgid "Centrale veloce"
+msgstr "Quick centre-back"
+
+msgid "Crossatore"
+msgstr "Crosser"
+
+msgid "Dribblatore"
+msgstr "Dribbler"
+
+msgid "Esterno di corsa"
+msgstr "Running wide man"
+
+msgid "Esterno di qualità"
+msgstr "Skilful wide man"
+
+msgid "Fantasista"
+msgstr "Fantasista"
+
+msgid "Incontrista"
+msgstr "Ball winner"
+
+msgid "Marcatore"
+msgstr "Stopper"
+
+msgid "Mediano di copertura"
+msgstr "Covering midfielder"
+
+msgid "Mezzala d'inserimento"
+msgstr "Attacking mezzala"
+
+msgid "Prima punta"
+msgstr "Target man"
+
+msgid "Punta veloce"
+msgstr "Speedy striker"
+
+msgid "Rifinitore"
+msgstr "Playmaker"
+
+msgid "Seconda punta"
+msgstr "Second striker"
+
+msgid "Terzino di costruzione"
+msgstr "Inverted full-back"
+
+msgid "Terzino di spinta"
+msgstr "Attacking full-back"
+
+msgid "Terzino difensivo"
+msgstr "Defensive full-back"
+
+msgid "Torre difensiva"
+msgstr "Aerial defender"
+
+msgid "Trequartista goleador"
+msgstr "Goalscoring number 10"
+
+msgid "Tipo di giocatore"
+msgstr "Player type"
+
+msgid "Forte: %s · Debole: %s"
+msgstr "Strong: %s · Weak: %s"
+
+msgid "Cambiando ruolo o tipo le statistiche si spostano dove servono: la valutazione resta la stessa."
+msgstr "Changing role or type moves the stats where they are needed: the rating stays the same."
