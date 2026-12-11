@@ -197,6 +197,13 @@ func test_rosa_tasto_vista_panchina_e_tribuna() -> bool:
 	n._tocca_carta(r)
 	var ag: Array = n.find_children("TastoAggiungi", "", true, false)
 	eq(ag.size(), 1, "pannello della riserva: Aggiungi alla rosa")
+	# Luis 2026-12-11: "Aggiungi al deve essere in giallo ben leggibile" (era scuro su scuro: riquadro grigio copiato
+	# prima che il tasto fosse nell'albero, testo scuro del tasto giallo)
+	var sb_ag := (ag[0] as Button).get_theme_stylebox("normal") as StyleBoxFlat
+	var sb_vai := n.get_theme_stylebox("normal", "BtnVai") as StyleBoxFlat
+	check(sb_ag != null and sb_vai != null and sb_ag.bg_color.is_equal_approx(sb_vai.bg_color),
+		"Aggiungi alla rosa giallo come gli altri tasti gialli (%s)" % (str(sb_ag.bg_color) if sb_ag != null else "?"))
+	check((ag[0] as Button).autowrap_mode != TextServer.AUTOWRAP_OFF, "Aggiungi alla rosa va a capo: non si taglia")
 	(ag[0] as Button).pressed.emit()
 	eq(n.vista, "titolari", "torna la Rosa")
 	eq(n.da_riserve, r, "si sceglie chi sostituire")

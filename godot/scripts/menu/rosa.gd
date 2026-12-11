@@ -1251,6 +1251,15 @@ func _zone_testa(g: Dictionary, ruolo: String, ist: Dictionary) -> Control:
 # tasto della riga da tre: carattere e margini laterali più piccoli (le scritte non si tagliano su 390 punti)
 func _tasto_stretto(b: Button) -> void:
 	b.add_theme_font_size_override("font_size", TASTO_STRETTO_FONT)
+	# fuori dall'albero il tema del menu non c'è ancora: si copierebbe il riquadro grigio predefinito anche sui tasti
+	# gialli (BtnVai, Luis 2026-12-11: "Aggiungi alla rosa" scuro su scuro, illeggibile); si aspetta di esserci
+	if not b.is_inside_tree():
+		b.tree_entered.connect(_margini_stretti.bind(b), CONNECT_ONE_SHOT)
+		return
+	_margini_stretti(b)
+
+
+func _margini_stretti(b: Button) -> void:
 	for st: String in ["normal", "hover", "pressed", "disabled"]:
 		var sb: StyleBox = b.get_theme_stylebox(st)
 		if sb != null:
@@ -1409,6 +1418,9 @@ func _pannello_giocatore(p: Dictionary, F: Array) -> Control:
 		else: # dalle Riserve (Luis 2026-12-09): si sceglie nella Rosa chi sostituire
 			terzo = U.bottone("Aggiungi alla rosa", "BtnVai", _aggiungi_alla_rosa.bind(p.id), 44)
 			terzo.name = "TastoAggiungi"
+			# su due righe: nel tasto stretto "Aggiungi al..." tagliato non si leggeva (Luis 2026-12-11)
+			terzo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			terzo.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 		terzo.custom_minimum_size.x = TASTO_STRETTO # come Istruzioni: col taglio del testo sarebbe largo 0
 	stat.custom_minimum_size.x = TASTO_STAT if terzo == null else TASTO_STRETTO
 	bt.add_child(vendi)
