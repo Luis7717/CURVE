@@ -1410,20 +1410,26 @@ func _pannello_giocatore(p: Dictionary, F: Array) -> Control:
 	vendi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# riserve (carte infinite, Luis 2026-12-04): dalla panchina alla tribuna e viceversa
 	var terzo: Control = ti
+	var aggiungi: Button = null
 	if terzo == null and c.rosaInfinita and not stato().lineup.has(p.id):
 		var in_pan: bool = c.inPanchina(p.id)
 		if in_pan:
 			terzo = U.bottone("Nelle riserve", "BtnFantasma", _in_tribuna.bind(p.id), 44)
 			terzo.name = "TastoRiserve"
+			terzo.custom_minimum_size.x = TASTO_STRETTO # come Istruzioni: col taglio del testo sarebbe largo 0
 		else: # dalle Riserve (Luis 2026-12-09): si sceglie nella Rosa chi sostituire
-			terzo = U.bottone("Aggiungi alla rosa", "BtnVai", _aggiungi_alla_rosa.bind(p.id), 44)
-			terzo.name = "TastoAggiungi"
-			# su due righe: nel tasto stretto "Aggiungi al..." tagliato non si leggeva (Luis 2026-12-11)
-			terzo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			terzo.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-		terzo.custom_minimum_size.x = TASTO_STRETTO # come Istruzioni: col taglio del testo sarebbe largo 0
-	stat.custom_minimum_size.x = TASTO_STAT if terzo == null else TASTO_STRETTO
+			# Luis 2026-12-11: "il tasto deve essere come Sostituisci": giallo col carattere pieno, il più largo della
+			# riga; "Aggiungi" (tra le riserve si capisce) perché "Aggiungi alla rosa" non ci stava e si tagliava
+			aggiungi = U.bottone("Aggiungi", "BtnVai", _aggiungi_alla_rosa.bind(p.id), 44)
+			aggiungi.name = "TastoAggiungi"
+			aggiungi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			aggiungi.size_flags_stretch_ratio = 1.25
+	stat.custom_minimum_size.x = TASTO_STAT if terzo == null and aggiungi == null else TASTO_STRETTO
 	bt.add_child(vendi)
+	if aggiungi != null:
+		bt.add_child(aggiungi)
+		for b: Button in [vendi, stat]: # gli altri due stretti, Aggiungi col carattere pieno
+			_tasto_stretto(b)
 	if terzo != null:
 		bt.add_child(terzo)
 		for b: Button in [vendi, terzo, stat]: # tre tasti in una riga: carattere più piccolo e meno margine

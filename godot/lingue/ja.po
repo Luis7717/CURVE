@@ -4918,3 +4918,6 @@ msgstr "入れ替えるスカッドの選手をタップすると比較が見ら
 
 msgid "Questo tasto passa dalla Rosa alle Riserve, dove stanno tutte le altre carte del club. Tocca una riserva e premi Aggiungi alla rosa per scegliere chi sostituire."
 msgstr "このボタンでスカッドから控えに切り替わります。控えにはクラブのほかのカードが全部あります。控えをタップして「スカッドに追加」を押し、入れ替える選手を選ぼう。"
+
+msgid "Aggiungi"
+msgstr "追加"

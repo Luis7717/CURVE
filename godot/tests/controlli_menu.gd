@@ -196,14 +196,14 @@ func test_rosa_tasto_vista_panchina_e_tribuna() -> bool:
 	var r: Variant = c.tribuna()[0].id
 	n._tocca_carta(r)
 	var ag: Array = n.find_children("TastoAggiungi", "", true, false)
-	eq(ag.size(), 1, "pannello della riserva: Aggiungi alla rosa")
+	eq(ag.size(), 1, "pannello della riserva: Aggiungi")
 	# Luis 2026-12-11: "Aggiungi al deve essere in giallo ben leggibile" (era scuro su scuro: riquadro grigio copiato
 	# prima che il tasto fosse nell'albero, testo scuro del tasto giallo)
 	var sb_ag := (ag[0] as Button).get_theme_stylebox("normal") as StyleBoxFlat
 	var sb_vai := n.get_theme_stylebox("normal", "BtnVai") as StyleBoxFlat
 	check(sb_ag != null and sb_vai != null and sb_ag.bg_color.is_equal_approx(sb_vai.bg_color),
 		"Aggiungi alla rosa giallo come gli altri tasti gialli (%s)" % (str(sb_ag.bg_color) if sb_ag != null else "?"))
-	check((ag[0] as Button).autowrap_mode != TextServer.AUTOWRAP_OFF, "Aggiungi alla rosa va a capo: non si taglia")
+	check(not (ag[0] as Button).has_theme_font_size_override("font_size"), "Aggiungi col carattere pieno, come Sostituisci")
 	(ag[0] as Button).pressed.emit()
 	eq(n.vista, "titolari", "torna la Rosa")
 	eq(n.da_riserve, r, "si sceglie chi sostituire")
@@ -1168,5 +1168,30 @@ func test_editor_prosegui_scheda_per_scheda() -> bool:
 		"una scheda alla volta, l'ultima conferma tutto")
 	eq(_andate.back()[0] if not _andate.is_empty() else "", "gioca:allenamento", "poi l'allenamento guidato")
 	check(c.s is Dictionary and int((c.s as Dictionary).get("squad", []).size()) > 0, "carriera creata")
+	_finisci(n)
+	return done()
+
+
+# Luis 2026-12-11: la scritta gialla ("C. Lo Russo entra, K. Leroy va tra le riserve") prendeva tutto lo schermo.
+# Deve stare in alto, grande quanto il testo, con il bordo giallo e gli angoli arrotondati
+func test_scritta_in_alto_grande_quanto_il_testo() -> bool:
+	_inizia(_carriera())
+	var n := _apri("rosa")
+	for t: String in ["C. Lo Russo entra, K. Leroy va tra le riserve", "Fatto",
+			"Una scritta molto lunga che non ci sta in una riga sola dello schermo del telefono e deve andare a capo"]:
+		n.toast(t)
+		var f: PanelContainer = n._flash
+		check(f != null and is_instance_valid(f), "la scritta c'è")
+		if f == null:
+			continue
+		var vis := n.get_viewport_rect().size
+		check(f.size.y < 90.0, "%s: alta quanto il testo (%.0f px)" % [t, f.size.y])
+		check(f.position.y < 160.0, "in alto (y %.0f)" % f.position.y)
+		check(f.position.x >= 0.0 and f.position.x + f.size.x <= vis.x, "dentro lo schermo")
+		var sb := f.get_theme_stylebox("panel") as StyleBoxFlat
+		check(sb != null and sb.border_width_top >= 2 and sb.border_color.is_equal_approx(MenuTema.GOLD), "bordo giallo")
+		check(sb != null and sb.corner_radius_top_left >= 12, "angoli arrotondati")
+		if t == "Fatto":
+			check(f.size.x < 150.0, "scritta corta = riquadro stretto (%.0f px)" % f.size.x)
 	_finisci(n)
 	return done()

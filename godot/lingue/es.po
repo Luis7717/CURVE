@@ -4918,3 +4918,6 @@ msgstr "Toca el jugador de la plantilla que quieres sustituir: verás la compara
 
 msgid "Questo tasto passa dalla Rosa alle Riserve, dove stanno tutte le altre carte del club. Tocca una riserva e premi Aggiungi alla rosa per scegliere chi sostituire."
 msgstr "Este botón pasa de la Plantilla a las Reservas, donde están todas las demás cartas del club. Toca una reserva y pulsa Añadir a la plantilla para elegir a quién sustituir."
+
+msgid "Aggiungi"
+msgstr "Añadir"

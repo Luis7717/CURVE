@@ -4918,3 +4918,6 @@ msgstr "Tap the squad player to replace: you'll see the comparison."
 
 msgid "Questo tasto passa dalla Rosa alle Riserve, dove stanno tutte le altre carte del club. Tocca una riserva e premi Aggiungi alla rosa per scegliere chi sostituire."
 msgstr "This button switches from the Squad to the Reserves, where all the club's other cards are. Tap a reserve and press Add to squad to choose who to replace."
+
+msgid "Aggiungi"
+msgstr "Add"

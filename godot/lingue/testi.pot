@@ -14,11 +14,11 @@ msgstr ""
 msgid "  ·  Record %d"
 msgstr ""
 
-#: rosa.gd:1316
+#: rosa.gd:1325
 msgid "  · capitano"
 msgstr ""
 
-#: rosa.gd:1330
+#: rosa.gd:1339
 msgid " (fuori ruolo)"
 msgstr ""
 
@@ -42,7 +42,7 @@ msgstr ""
 msgid " k€"
 msgstr ""
 
-#: rosa.gd:1331
+#: rosa.gd:1340
 msgid " · %d anni"
 msgstr ""
 
@@ -58,7 +58,7 @@ msgstr ""
 msgid " · 2ª scelta %s"
 msgstr ""
 
-#: rosa.gd:1326
+#: rosa.gd:1335
 msgid " · INFORTUNATO (%d)"
 msgstr ""
 
@@ -70,7 +70,7 @@ msgstr ""
 msgid " · abbandonata"
 msgstr ""
 
-#: rosa.gd:1328
+#: rosa.gd:1337
 msgid " · energia %d%%"
 msgstr ""
 
@@ -78,7 +78,7 @@ msgstr ""
 msgid " · forza %d"
 msgstr ""
 
-#: rosa.gd:1330
+#: rosa.gd:1339
 msgid " · in campo %s%s"
 msgstr ""
 
@@ -90,7 +90,7 @@ msgstr ""
 msgid " · media %s"
 msgstr ""
 
-#: mercato.gd:303, rosa.gd:1333
+#: mercato.gd:303, rosa.gd:1342
 msgid " · n. %d"
 msgstr ""
 
@@ -482,8 +482,8 @@ msgstr ""
 msgid "Afro"
 msgstr ""
 
-#: rosa.gd:1410
-msgid "Aggiungi alla rosa"
+#: rosa.gd:1423
+msgid "Aggiungi"
 msgstr ""
 
 #: sottostat.gd:26
@@ -682,7 +682,7 @@ msgstr ""
 msgid "Animazioni"
 msgstr ""
 
-#: nuova_carriera.gd:88, rosa.gd:908, rosa.gd:1474
+#: nuova_carriera.gd:88, rosa.gd:908, rosa.gd:1492
 msgid "Annulla"
 msgstr ""
 
@@ -754,7 +754,7 @@ msgstr ""
 msgid "Arretra e poi si inserisce da dietro."
 msgstr ""
 
-#: editor.gd:28, rosa.gd:1382
+#: editor.gd:28, rosa.gd:1391
 msgid "Aspetto"
 msgstr ""
 
@@ -858,7 +858,7 @@ msgstr ""
 msgid "Austria"
 msgstr ""
 
-#: gioco.gd:779, match.gd:983
+#: gioco.gd:779, match.gd:984
 msgid "Autogol"
 msgstr ""
 
@@ -978,7 +978,7 @@ msgstr ""
 msgid "Barba piena"
 msgstr ""
 
-#: schermata.gd:205, tema_menu.gd:203
+#: schermata.gd:207, tema_menu.gd:203
 msgid "Barra"
 msgstr ""
 
@@ -1358,7 +1358,7 @@ msgstr ""
 msgid "Centromediano"
 msgstr ""
 
-#: rosa.gd:1397
+#: rosa.gd:1406
 msgid "Cerca acquirenti"
 msgstr ""
 
@@ -1442,7 +1442,7 @@ msgstr ""
 msgid "Chiude le linee di passaggio e resta dietro."
 msgstr ""
 
-#: rosa.gd:1340, rosa_scelte.gd:71, statistiche_giocatore.gd:108
+#: rosa.gd:1349, rosa_scelte.gd:71, statistiche_giocatore.gd:108
 msgid "Chiudi"
 msgstr ""
 
@@ -1654,7 +1654,7 @@ msgstr ""
 msgid "Conferma %s"
 msgstr ""
 
-#: pacchetti.gd:326, rosa.gd:1400
+#: pacchetti.gd:326, rosa.gd:1409
 msgid "Conferma +%d"
 msgstr ""
 
@@ -2186,7 +2186,7 @@ msgstr ""
 msgid "Espulso!"
 msgstr ""
 
-#: rosa.gd:1365
+#: rosa.gd:1374
 msgid "Espulso: non si può cambiare"
 msgstr ""
 
@@ -2418,7 +2418,7 @@ msgstr ""
 msgid "Fix"
 msgstr ""
 
-#: schermata.gd:451, tema_menu.gd:204
+#: schermata.gd:456, tema_menu.gd:204
 msgid "Flash"
 msgstr ""
 
@@ -2466,7 +2466,7 @@ msgstr ""
 msgid "Forza"
 msgstr ""
 
-#: rosa.gd:1469
+#: rosa.gd:1487
 msgid "Forza %d → [font_size=20][color=%s][b]%d[/b][/color][/font_size]"
 msgstr ""
 
@@ -2638,7 +2638,7 @@ msgstr ""
 msgid "Già al massimo: si può solo scartare"
 msgstr ""
 
-#: rosa.gd:1365
+#: rosa.gd:1374
 msgid "Già uscito: non rientra"
 msgstr ""
 
@@ -2886,7 +2886,7 @@ msgstr ""
 msgid "In un pacchetto: %s"
 msgstr ""
 
-#: rosa.gd:1397
+#: rosa.gd:1406
 msgid "In vendita · togli"
 msgstr ""
 
@@ -2914,7 +2914,7 @@ msgstr ""
 msgid "Indici al cielo"
 msgstr ""
 
-#: schermata.gd:395, tema_menu.gd:169
+#: schermata.gd:397, tema_menu.gd:169
 msgid "Indietro"
 msgstr ""
 
@@ -2954,7 +2954,7 @@ msgstr ""
 msgid "Irlanda"
 msgstr ""
 
-#: rosa.gd:1271
+#: rosa.gd:1280
 msgid "Istruzioni"
 msgstr ""
 
@@ -3342,7 +3342,7 @@ msgstr ""
 msgid "Nella tua squadra cresce solo il tuo [b]campione[/b], giocando. Gli altri si migliorano coi [b]doppioni[/b] dei pacchetti."
 msgstr ""
 
-#: rosa.gd:1407
+#: rosa.gd:1417
 msgid "Nelle riserve"
 msgstr ""
 
@@ -3742,7 +3742,7 @@ msgstr ""
 msgid "Palo!"
 msgstr ""
 
-#: rosa.gd:63, rosa.gd:380, rosa.gd:1329
+#: rosa.gd:63, rosa.gd:380, rosa.gd:1338
 msgid "Panchina"
 msgstr ""
 
@@ -3874,7 +3874,7 @@ msgstr ""
 msgid "Piazzamento"
 msgstr ""
 
-#: hub.gd:158, schermata.gd:403, tema_menu.gd:205
+#: hub.gd:158, schermata.gd:405, tema_menu.gd:205
 msgid "Pillola"
 msgstr ""
 
@@ -4622,11 +4622,11 @@ msgstr ""
 msgid "Riprova: qui tocca <b>Scatto</b>."
 msgstr ""
 
-#: rosa.gd:1448, tema_menu.gd:213
+#: rosa.gd:1466, tema_menu.gd:213
 msgid "Riquadro"
 msgstr ""
 
-#: rosa.gd:63, rosa.gd:380, rosa.gd:1329
+#: rosa.gd:63, rosa.gd:380, rosa.gd:1338
 msgid "Riserve"
 msgstr ""
 
@@ -4850,7 +4850,7 @@ msgstr ""
 msgid "Scacchi"
 msgstr ""
 
-#: rosa.gd:1477
+#: rosa.gd:1495
 msgid "Scambia"
 msgstr ""
 
@@ -4862,7 +4862,7 @@ msgstr ""
 msgid "Scarpe del campione"
 msgstr ""
 
-#: pacchetti.gd:326, rosa.gd:1400
+#: pacchetti.gd:326, rosa.gd:1409
 msgid "Scarta +%d"
 msgstr ""
 
@@ -5082,7 +5082,7 @@ msgstr ""
 msgid "Sfide vicine"
 msgstr ""
 
-#: schermata.gd:244
+#: schermata.gd:246
 msgid "Sfondo"
 msgstr ""
 
@@ -5170,7 +5170,7 @@ msgstr ""
 msgid "Snello"
 msgstr ""
 
-#: schermata.gd:408, tema_menu.gd:207
+#: schermata.gd:410, tema_menu.gd:207
 msgid "Soldi"
 msgstr ""
 
@@ -5206,7 +5206,7 @@ msgstr ""
 msgid "Sostiene la manovra più che attaccare o difendere."
 msgstr ""
 
-#: rosa.gd:1477
+#: rosa.gd:1495
 msgid "Sostituisci"
 msgstr ""
 
@@ -5306,7 +5306,7 @@ msgstr ""
 msgid "Stati Uniti"
 msgstr ""
 
-#: mercato.gd:100, pacchetti.gd:330, rosa.gd:1380
+#: mercato.gd:100, pacchetti.gd:330, rosa.gd:1389
 msgid "Statistiche"
 msgstr ""
 
@@ -5658,7 +5658,7 @@ msgstr ""
 msgid "Trascina uno della panchina su un titolare per il cambio: restano %d cambi su %d."
 msgstr ""
 
-#: rosa.gd:1365
+#: rosa.gd:1374
 msgid "Trascinalo su un altro per scambiarli"
 msgstr ""
 
@@ -6178,7 +6178,7 @@ msgstr ""
 msgid "fuori con"
 msgstr ""
 
-#: schermata.gd:165
+#: schermata.gd:167
 msgid "gioca:"
 msgstr ""
 
@@ -6186,7 +6186,7 @@ msgstr ""
 msgid "gioca:prove"
 msgstr ""
 
-#: duel.gd:259, duel.gd:339, match.gd:306
+#: duel.gd:264, duel.gd:344, match.gd:306
 msgid "gioco fermo"
 msgstr ""
 
@@ -6214,7 +6214,7 @@ msgstr ""
 msgid "istr:"
 msgstr ""
 
-#: rosa.gd:302, rosa.gd:1271
+#: rosa.gd:302, rosa.gd:1280
 msgid "istr:%d"
 msgstr ""
 
@@ -6250,7 +6250,7 @@ msgstr ""
 msgid "non ha giocato"
 msgstr ""
 
-#: statistiche.gd:259, duel.gd:261, duel.gd:341
+#: statistiche.gd:259, duel.gd:266, duel.gd:346
 msgid "palla persa"
 msgstr ""
 
@@ -6262,7 +6262,7 @@ msgstr ""
 msgid "piazzati:"
 msgstr ""
 
-#: schermata.gd:491
+#: schermata.gd:525
 msgid "position:y"
 msgstr ""
 

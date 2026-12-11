@@ -1108,6 +1108,13 @@
   scambiano ancora panchina ⇄ riserve; uno della panchina ha il tasto "Nelle riserve". Nella pausa solo Titolari e
   Panchina. Test `tests/test_nazioni.gd`, `tests/test_rosa_infinita.gd`, controllo
   `test_rosa_tasto_vista_panchina_e_tribuna`.
+- **Scritte in alto dei menu** (Luis 2026-12-11, "in alto e della dimensione del testo, con un contorno giallo,
+  rettangolare e con gli angoli belli arrotondati"): `toast()` → `_mostra_flash` in `schermata.gd`: riquadro scuro
+  col bordo giallo di 2 px e raggio 16 (variante `Flash` del tema, poi `tools/crea_tema.gd` rigenera
+  `assets/tema/tema.tres`), grande quanto il testo e a capo tra le parole (`righe_flash`). Prima il paragrafo nasceva
+  largo 10 px e il riquadro giallo pieno diventava alto quanto lo schermo. Nella Rosa, tra le Riserve, il tasto
+  giallo **Aggiungi** ha il carattere pieno come Sostituisci (`_tasto_stretto` copia i riquadri solo quando il tasto
+  è sullo schermo). Controlli `test_scritta_in_alto_grande_quanto_il_testo`, `test_rosa_tasto_vista_panchina_e_tribuna`.
 - **Obiettivi** (Luis 2026-12-02, "obiettivi giornalieri che ti danno crediti", "obiettivi per tutto il gioco, dai
   più bassi ai più alti... tipo fai 3 assist con il tuo COC"; logica `scripts/carriera/obiettivi.gd`, schermata
   `scripts/menu/obiettivi.gd`, casella larga nell'hub sopra le otto): **3 giornalieri** al giorno (data del telefono)

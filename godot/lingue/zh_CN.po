@@ -4918,3 +4918,6 @@ msgstr "点击要替换的阵容球员，就能看到对比。"
 
 msgid "Questo tasto passa dalla Rosa alle Riserve, dove stanno tutte le altre carte del club. Tocca una riserva e premi Aggiungi alla rosa per scegliere chi sostituire."
 msgstr "这个按钮从阵容切换到替补，俱乐部的其他卡牌都在那里。点击一名替补并点“加入阵容”，选择要替换的人。"
+
+msgid "Aggiungi"
+msgstr "添加"

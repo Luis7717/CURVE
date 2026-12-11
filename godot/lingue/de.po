@@ -4918,3 +4918,6 @@ msgstr "Tippe auf den Kaderspieler, den du ersetzen willst: Du siehst den Vergle
 
 msgid "Questo tasto passa dalla Rosa alle Riserve, dove stanno tutte le altre carte del club. Tocca una riserva e premi Aggiungi alla rosa per scegliere chi sostituire."
 msgstr "Diese Taste wechselt vom Kader zu den Reservisten, wo alle anderen Karten des Vereins sind. Tippe auf einen Reservisten und drücke Zum Kader, um zu wählen, wen er ersetzt."
+
+msgid "Aggiungi"
+msgstr "Hinzufügen"

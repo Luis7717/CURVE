@@ -32,6 +32,8 @@ const ENTRATA_PASSO := 0.04      # s: ritardo tra un elemento e il successivo
 const ENTRATA_MAX := 0.2
 const ENTRATA_SALTO := 12.0      # px: da quanto più in basso entrano gli elementi
 const FLASH_DURATA := 2.8
+const FLASH_DIM := 15.0          # carattere della scritta in alto (toast)
+const FLASH_Y_TESTATA := 68.0    # px sotto l'area sicura quando c'è la barra in alto
 const VIBRAZIONE_MS := 12
 
 ## carriera da usare quando non c'è l'autoload App (prove dei menu, test)
@@ -448,21 +450,53 @@ func torna_indietro() -> void:
 func _mostra_flash(t: String) -> void:
 	if _flash != null and is_instance_valid(_flash):
 		_flash.queue_free()
+	# Luis 2026-12-11: "in alto e della dimensione del testo, con un contorno giallo, rettangolare e con gli angoli
+	# belli arrotondati". Prima il paragrafo nasceva largo 10 px: andando a capo a ogni parola il riquadro giallo
+	# diventava alto quanto lo schermo e non si stringeva più
 	_flash = U.pannello("Flash")
 	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var l := U.paragrafo(t, 15, T.INK, T.PESO_NERO)
+	var l := U.paragrafo(t, FLASH_DIM, T.TXT, T.PESO_NERO)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_flash.add_child(l)
 	add_child(_flash)
 	var vis := get_viewport_rect().size
-	_flash.size = Vector2(minf(vis.x - 32.0, LARGHEZZA_MAX), 0)
-	_flash.position = Vector2((vis.x - _flash.size.x) / 2.0, sicura.position.y + (68.0 if con_testata else 14.0))
+	var sb := _flash.get_theme_stylebox("panel")
+	var bordi: float = (sb.content_margin_left + sb.content_margin_right) if sb != null else 32.0
+	# righe spezzate qui (l'altezza di un Label che va a capo da solo si sa solo al fotogramma dopo)
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	l.custom_minimum_size = Vector2.ZERO
+	l.text = "\n".join(righe_flash(l, l.atr(t), minf(vis.x - 32.0, LARGHEZZA_MAX) - bordi))
+	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED # già tradotto prima di spezzare le righe
+	_flash.size = _flash.get_combined_minimum_size()
+	_flash.position = Vector2((vis.x - _flash.size.x) / 2.0, sicura.position.y + (FLASH_Y_TESTATA if con_testata else 14.0))
 	_flash.modulate.a = 0.0
 	var tw := _flash.create_tween()
 	tw.tween_property(_flash, "modulate:a", 1.0, 0.2)
 	tw.tween_interval(FLASH_DURATA - 0.6)
 	tw.tween_property(_flash, "modulate:a", 0.0, 0.4)
 	tw.tween_callback(_flash.queue_free)
+
+
+## il testo della scritta in righe che stanno in `massimo` px (a capo tra le parole)
+static func righe_flash(l: Label, testo: String, massimo: float) -> PackedStringArray:
+	var font := l.get_theme_font("font")
+	var dim := l.get_theme_font_size("font_size")
+	var out := PackedStringArray()
+	if font == null:
+		out.append(testo)
+		return out
+	var riga := ""
+	for parola: String in testo.split(" ", false):
+		var prova := parola if riga == "" else riga + " " + parola
+		if riga != "" and font.get_string_size(prova, HORIZONTAL_ALIGNMENT_LEFT, -1, dim).x > massimo:
+			out.append(riga)
+			riga = parola
+		else:
+			riga = prova
+	if riga != "":
+		out.append(riga)
+	return out
 
 
 # entrata: ogni elemento sale di 12 px e compare, uno dopo l'altro (uiUp del web)

@@ -4918,3 +4918,6 @@ msgstr "Touche le joueur de l'effectif à remplacer : tu verras la comparaison."
 
 msgid "Questo tasto passa dalla Rosa alle Riserve, dove stanno tutte le altre carte del club. Tocca una riserva e premi Aggiungi alla rosa per scegliere chi sostituire."
 msgstr "Ce bouton passe de l'Effectif aux Réserves, où se trouvent toutes les autres cartes du club. Touche une réserve et appuie sur Ajouter à l'effectif pour choisir qui remplacer."
+
+msgid "Aggiungi"
+msgstr "Ajouter"

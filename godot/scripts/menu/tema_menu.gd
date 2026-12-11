@@ -201,7 +201,7 @@ static func crea_tema() -> Theme:
 	pann.call("Pannello", con_ombra(stile(Color("#132038"), 16, Color(1, 0.851, 0.239, 0.4), 1, Vector4(14, 14, 14, 14)), Color(0, 0, 0, 0.42), 14, Vector2(0, 10)))
 	pann.call("PannelloRosa", con_ombra(stile(Color("#132038"), 16, Color(1, 0.851, 0.239, 0.4), 1, Vector4(10, 8, 10, 8)), Color(0, 0, 0, 0.42), 11, Vector2(0, 8)))
 	pann.call("Barra", stile(Color(0.039, 0.071, 0.141, 0.91), 0, Color(0, 0, 0, 0), 0, Vector4(16, 10, 16, 10)))
-	pann.call("Flash", stile(GOLD, 14, Color(0, 0, 0, 0), 0, Vector4(14, 12, 14, 12)))
+	pann.call("Flash", stile(Color(PANEL, 0.97), 16, GOLD, 2, Vector4(16, 10, 16, 10))) # scritta in alto: bordo giallo (Luis 2026-12-11)
 	pann.call("Pillola", stile(Color(1, 1, 1, 0.07), 999, Color(0, 0, 0, 0), 0, Vector4(10, 4, 10, 4)))
 	pann.call("PillolaOro", stile(Color(1, 0.851, 0.239, 0.125), 999, Color(0, 0, 0, 0), 0, Vector4(10, 4, 10, 4)))
 	pann.call("Soldi", stile(Color("#102c1f"), 999, Color(0.275, 0.922, 0.624, 0.25), 1, Vector4(13, 6, 13, 6)))

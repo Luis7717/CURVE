@@ -4917,3 +4917,6 @@ msgstr "교체할 스쿼드 선수를 누르면 비교가 보여요."
 
 msgid "Questo tasto passa dalla Rosa alle Riserve, dove stanno tutte le altre carte del club. Tocca una riserva e premi Aggiungi alla rosa per scegliere chi sostituire."
 msgstr "이 버튼으로 스쿼드에서 후보로 넘어가요. 후보에는 클럽의 다른 카드가 모두 있어요. 후보를 누르고 '스쿼드에 추가'를 눌러 교체할 선수를 고르세요."
+
+msgid "Aggiungi"
+msgstr "추가"
