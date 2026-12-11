@@ -108,7 +108,6 @@ const FermatempoTesta := preload("res://scripts/partita/fermatempo_testa.gd")
 const ParataRegia := preload("res://scripts/partita/parata_regia.gd")
 const TimerRallenty := preload("res://scripts/partita/timer_rallenty.gd")
 const DribblingRegia := preload("res://scripts/partita/dribbling_regia.gd")
-const RallentyDribblato := preload("res://scripts/partita/rallenty_dribblato.gd")
 const ACRO_SCRITTA := {"rovesciata": "Rovesciata!", "mezza": "Mezza rovesciata!"} # tiri acrobatici (sim/acrobazie.gd)
 const CambiPartita := preload("res://scripts/partita/cambi_partita.gd")
 const CambioRegia := preload("res://scripts/partita/cambio_regia.gd")
@@ -179,7 +178,6 @@ var _anteprima_viva := false
 var _inizio_ms := 0
 var _seme_partita := 0
 var _rallenty := TimerRallenty.new()  # timer di 10 s veri del rallenty col pallone (timer_rallenty.gd)
-var _dribblato := RallentyDribblato.new() # rallenty quando l'avversario mi salta col dribbling (telecamera uguale)
 var _drib := DribblingRegia.new()     # regia del dribbling della persona: rallenty e telecamera girata (dribbling_regia.gd)
 var nomi: NomiGiocatori = null        # nomi sopra i giocatori (nomi_giocatori.gd, Impostazioni → settings.nomi)
 var _testa_reale := -1.0       # secondi veri dall'apertura del fermatempo del colpo di testa (−1 = chiuso)
@@ -575,8 +573,6 @@ func velocita_voluta() -> float:
 		return GK_SLOW
 	if drib >= 0.0:
 		return drib
-	if _dribblato.velocita() >= 0.0:
-		return _dribblato.velocita()
 	if duel:
 		return DUEL_SLOW
 	if flee:
@@ -624,7 +620,6 @@ func _passi_motore(dt: float) -> void:
 			break
 		m.step(sdt / n)
 	_drib.passo(m, me, sdt, ts)
-	_dribblato.passo(sdt, m.phase == "play")
 	if replay != null and replay.festa_finita():
 		_fine_festa_gol()
 	if allenamento != null:
@@ -679,7 +674,6 @@ func _eventi() -> void:
 			_fallo_nel_passo = true
 	for e: Dictionary in m.events:
 		_drib.evento(e, me)
-		_dribblato.evento(e, me)
 		_evento(e, adv)
 		tifo_eventi.applica(e, vista, audio)
 		if cronaca != null:

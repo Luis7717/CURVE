@@ -4921,3 +4921,48 @@ msgstr "Ce bouton passe de l'Effectif aux Réserves, où se trouvent toutes les 
 
 msgid "Aggiungi"
 msgstr "Ajouter"
+
+msgid "%s entra come %s"
+msgstr "%s entre comme %s"
+
+msgid "%s va tra le riserve: tocca il posto vuoto e scegli chi ci gioca"
+msgstr "%s passe en réserve : touche la place vide et choisis qui y joue"
+
+msgid "Alle riserve"
+msgstr "En réserve"
+
+msgid "Altri ruoli"
+msgstr "Autres postes"
+
+msgid "Compatibili"
+msgstr "Compatibles"
+
+msgid "Manca un giocatore in campo: tocca il posto vuoto e scegli chi ci gioca"
+msgstr "Il manque un joueur sur le terrain : touche la place vide et choisis qui y joue"
+
+msgid "Nessun giocatore libero: apri un pacchetto o sposta un titolare"
+msgstr "Aucun joueur libre : ouvre un pack ou déplace un titulaire"
+
+msgid "Posto già occupato"
+msgstr "Place déjà prise"
+
+msgid "Posto vuoto · %s"
+msgstr "Place vide · %s"
+
+msgid "Ruolo principale"
+msgstr "Poste principal"
+
+msgid "Seconda scelta"
+msgstr "Second choix"
+
+msgid "energia %d%%"
+msgstr "énergie %d%%"
+
+msgid "PostoVuoto%d"
+msgstr "PostoVuoto%d"
+
+msgid "posto:"
+msgstr "posto:"
+
+msgid "posto:%d"
+msgstr "posto:%d"

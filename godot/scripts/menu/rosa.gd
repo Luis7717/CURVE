@@ -43,7 +43,7 @@ const Nazioni := preload("res://scripts/carriera/nazioni.gd")
 const Istr := preload("res://sim/istruzioni.gd")
 const ZoneS := preload("res://sim/zone.gd")
 const ALTEZZA_SOPRA := 162.0       # .sqtop (150 nel web; 162 perché "Formazioni salvate" si veda intero, Luis 2026-12-02)
-const MENU := ["formazione", "attacco", "difesa", "piazzati", "istr", "slot"]
+const MENU := ["formazione", "attacco", "difesa", "piazzati", "istr", "slot", "posto"]
 const Sotto := preload("res://sim/sottostat.gd")
 ## calci piazzati (Luis 2026-11-26): nome a schermo e sotto-statistiche utili mostrate accanto a ogni giocatore
 const PIAZZATI_NOMI := {"rig": "Rigorista", "punL": "Punizioni lontane", "punV": "Punizioni vicine", "angD": "Angolo destro", "angS": "Angolo sinistro"}
@@ -54,6 +54,8 @@ const TASTO_STAT := 132.0         # px: larghezza del tasto Statistiche accanto 
 const TASTO_STRETTO := 92.0       # px: Statistiche e Istruzioni quando sono tutti e tre nella riga ...
 const TASTO_STRETTO_FONT := 13    # ... col carattere più piccolo ...
 const TASTO_STRETTO_MARGINE := 6.0 # ... e meno margine ai lati
+const TASTO_A_CAPO_MARGINE := 2.0  # px sopra e sotto il testo di un tasto stretto che va a capo
+const TASTO_A_CAPO_RIGHE := -3     # righe più vicine nel tasto che va a capo
 const Z_MENU := 50                # menu a comparsa sopra tutte le carte
 const FANTASMA_K := 1.12          # la copia della carta presa è un po' più grande ...
 const FANTASMA_SU := 18.0         # ... e sta tanti px sopra il dito, che non la copra
@@ -70,6 +72,8 @@ const GRIGLIA_GAP := 8.0
 const GRIGLIA_SCALA_MAX := 1.15   # carte della panchina al massimo così grandi
 const TRIBUNA_SCALA := 1.1        # carte della tribuna
 const POSTO_VUOTO := Color(1, 1, 1, 0.2)
+const LIVELLI_POSTO := ["Ruolo principale", "Seconda scelta", "Compatibili", "Altri ruoli"]
+const VUOTO_RESPIRO := 0.9         # s: il posto vuoto in campo respira (va riempito)
 
 var sel: Variant = null
 var tgt: Variant = null
@@ -100,6 +104,7 @@ var _posti_panchina: Array = []    # Rect2 dei posti della panchina nella vista 
 var _tasto_v: Button = null        # tasto della vista, in basso a sinistra del campo
 var _striscia := ""                # cosa c'è nella lista in basso: "panchina", "tribuna" o "titolari"
 var da_riserve: Variant = null     # riserva scelta con "Aggiungi alla rosa": ora si tocca chi sostituire
+var _vuoti := {}                   # posti vuoti in campo (Luis 2026-12-11): indice del posto → riquadro da toccare
 
 
 func prepara() -> void:
@@ -194,6 +199,7 @@ func costruisci() -> void:
 	fm.add_child(_campo)
 	corpo.add_child(fm)
 	_carte_campo = []
+	_vuoti = {}
 	_carte_griglia = []
 	_griglia = null
 	match vista:
@@ -206,6 +212,10 @@ func costruisci() -> void:
 				var p: Variant = c.player(s.lineup[i])
 				if p == null:
 					_carte_campo.append(null)
+					if not in_partita:
+						var vu := _posto_vuoto(i, str(F[i][0]))
+						_campo.add_child(vu)
+						_vuoti[i] = vu
 					continue
 				var carta := _carta(p, F[i][0], sp, F)
 				_campo.add_child(carta)
@@ -321,7 +331,24 @@ func torna_indietro() -> void:
 func vai(nome: String, a: Variant = null) -> void:
 	if in_partita:
 		return
+	if _manca_qualcuno():
+		return
 	super.vai(nome, a)
+
+
+## posto vuoto in campo (Luis 2026-12-11: "non si può uscire dalla rosa finché non ci sono tutti i giocatori"):
+## avvisa, fa lampeggiare il posto e ritorna true
+func _manca_qualcuno() -> bool:
+	var c := carriera()
+	if c == null or not c.has_method("postiVuoti") or c.postiVuoti().is_empty():
+		return false
+	toast("Manca un giocatore in campo: tocca il posto vuoto e scegli chi ci gioca")
+	for vu: Variant in _vuoti.values():
+		if is_instance_valid(vu):
+			var tw := (vu as Control).create_tween()
+			tw.tween_property(vu, "self_modulate", Color(1.8, 1.8, 1.8), 0.12)
+			tw.tween_property(vu, "self_modulate", Color.WHITE, 0.25)
+	return true
 
 
 ## stato della carta in partita: "uscito", "espulso" o ""
@@ -395,6 +422,8 @@ func _disponi_carte() -> void:
 	var L := Rosa.field_layout(C.schema(s.formation), _campo.size.x, _campo.size.y)
 	for i in _carte_campo.size():
 		var carta: Control = _carte_campo[i]
+		if carta == null:
+			carta = _vuoti.get(i)
 		if carta == null:
 			continue
 		var pos: Vector2 = L.cards[i]
@@ -571,6 +600,78 @@ func _in_tribuna(id: Variant) -> void:
 	if c.mandaInTribuna(id):
 		just = [id]
 		toast(Lingua.t("%s va tra le riserve") % str(c.player(id).name))
+	_aggiorna()
+
+
+# ---------------------------------------------------------------- posto vuoto (Luis 2026-12-11)
+## "Alle riserve" nel pannello di un titolare: va tra le riserve e il suo posto resta vuoto
+func _alle_riserve(id: Variant) -> void:
+	var c := carriera()
+	var nome := str(c.player(id).name) if c.player(id) != null else "?"
+	var err: String = c.mandaAlleRiserve(id)
+	if err != "":
+		toast(err)
+		return
+	sel = null
+	tgt = null
+	just = null
+	toast(Lingua.t("%s va tra le riserve: tocca il posto vuoto e scegli chi ci gioca") % nome)
+	_aggiorna()
+
+
+## riquadro del posto vuoto in campo: bordo giallo, + e il ruolo; toccato apre chi ci può giocare
+func _posto_vuoto(i: int, ruolo: String) -> Control:
+	var b := Button.new()
+	b.name = "PostoVuoto%d" % i
+	b.focus_mode = Control.FOCUS_NONE
+	b.size = Vector2(Carta.W, Carta.H)
+	b.custom_minimum_size = Vector2(Carta.W, Carta.H)
+	var st := T.stile(Color(0.04, 0.07, 0.12, 0.72), 10, T.GOLD, 2, Vector4.ZERO)
+	for k: String in ["normal", "hover", "pressed", "focus"]:
+		b.add_theme_stylebox_override(k, st)
+	b.pressed.connect(_apri_posto.bind(i))
+	b.set_meta("guida", "posto_vuoto")
+	var v := U.vbox(0)
+	v.set_anchors_preset(Control.PRESET_FULL_RECT)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var piu := U.testo("+", 28, T.GOLD, T.PESO_NERO, HORIZONTAL_ALIGNMENT_CENTER)
+	var r := U.testo(Lingua.t(ruolo), 12, T.TXT, T.PESO_NERO, HORIZONTAL_ALIGNMENT_CENTER)
+	for l: Label in [piu, r]:
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(l)
+	b.add_child(v)
+	var tw := b.create_tween().set_loops()
+	tw.tween_property(b, "modulate:a", 0.6, VUOTO_RESPIRO).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(b, "modulate:a", 1.0, VUOTO_RESPIRO).set_trans(Tween.TRANS_SINE)
+	return b
+
+
+## posto vuoto toccato: con una riserva già scelta ("Aggiungi") la mette lì, altrimenti apre la lista
+func _apri_posto(i: int) -> void:
+	if U.al_tocco.is_valid():
+		U.al_tocco.call()
+	if da_riserve != null:
+		var id: Variant = da_riserve
+		da_riserve = null
+		_riempi_posto(i, str(id))
+		return
+	sel = null
+	tgt = null
+	_apri_menu("posto:%d" % i)
+
+
+func _riempi_posto(i: int, id: String) -> void:
+	if id == "" or not id.is_valid_int():
+		return
+	var c := carriera()
+	var err: String = c.riempiPosto(i, int(id))
+	_menu = ""
+	if err != "":
+		toast(err)
+	else:
+		just = [int(id)]
+		toast(Lingua.t("%s entra come %s") % [str(c.player(int(id)).name), Lingua.t(D.pos_name(c.ruoliPosti()[i]))])
 	_aggiorna()
 
 
@@ -1100,6 +1201,22 @@ func _mostra_menu(quale: String) -> void:
 						fase = ZoneS.fase_istr(k2, Istr.scelte(k2)[0][0])
 					voce["zone"] = _zone_di(g, ruolo, ist, fase == "a")
 				voci.append(voce)
+	elif quale.begins_with("posto:"): # posto vuoto: chi ci può giocare (Luis 2026-12-11)
+		var i := int(quale.get_slice(":", 1))
+		var rp: Array = c.ruoliPosti()
+		var ruolo: String = rp[i] if i >= 0 and i < rp.size() else ""
+		titolo_menu = Lingua.t("Posto vuoto · %s") % Lingua.t(D.pos_name(ruolo))
+		var liv := -1
+		for g: Dictionary in c.candidatiPosto(i):
+			if int(g.livello) != liv:
+				liv = int(g.livello)
+				voci.append({"id": "", "sezione": LIVELLI_POSTO[liv]})
+			var pg: Dictionary = g.p
+			var dove := "Panchina" if c.inPanchina(pg.id) else "Riserve"
+			voci.append({"id": str(pg.id), "nome": str(pg.name), "voto": int(g.voto), "bandiera": Nazioni.di(pg),
+				"spiega": "%s · %s · %s" % [D.ruolo_testo(pg), Lingua.t(dove), Lingua.t("energia %d%%") % c.forma_di(pg.id)]})
+		if voci.is_empty():
+			voci.append({"id": "", "sezione": "Nessun giocatore libero: apri un pacchetto o sposta un titolare"})
 	elif quale.begins_with("piazzati:"): # chi batte: automatico o uno dei titolari (non il portiere)
 		var k := quale.get_slice(":", 1)
 		titolo_menu = str(PIAZZATI_NOMI.get(k, k))
@@ -1148,6 +1265,9 @@ func _piazzato_ora(k: String) -> String:
 
 
 func _scelto(id: String, quale: String) -> void:
+	if quale.begins_with("posto:"):
+		_riempi_posto(int(quale.get_slice(":", 1)), id)
+		return
 	if quale == "formazione":
 		_formazione(id)
 		return
@@ -1266,6 +1386,9 @@ func _margini_stretti(b: Button) -> void:
 			var copia := sb.duplicate() as StyleBox
 			copia.content_margin_left = TASTO_STRETTO_MARGINE
 			copia.content_margin_right = TASTO_STRETTO_MARGINE
+			if b.autowrap_mode != TextServer.AUTOWRAP_OFF: # due righe: poco margine sopra e sotto, resta alto 44
+				copia.content_margin_top = TASTO_A_CAPO_MARGINE
+				copia.content_margin_bottom = TASTO_A_CAPO_MARGINE
 			b.add_theme_stylebox_override(st, copia)
 
 
@@ -1424,7 +1547,22 @@ func _pannello_giocatore(p: Dictionary, F: Array) -> Control:
 			aggiungi.name = "TastoAggiungi"
 			aggiungi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			aggiungi.size_flags_stretch_ratio = 1.25
+	# dai titolari: "Alle riserve" (Luis 2026-12-11), il posto resta vuoto finché non si sceglie chi ci gioca
+	var riserve_b: Button = null
+	if c.rosaInfinita and stato().lineup.has(p.id):
+		riserve_b = U.bottone("Alle riserve", "BtnFantasma", _alle_riserve.bind(p.id), 44)
+		riserve_b.name = "TastoAlleRiserve"
 	stat.custom_minimum_size.x = TASTO_STAT if terzo == null and aggiungi == null else TASTO_STRETTO
+	if riserve_b != null: # quattro tasti: larghi uguali, il testo va a capo se non ci sta
+		bt.add_theme_constant_override("separation", 6)
+		for b: Button in [vendi, terzo, riserve_b, stat]:
+			if b == null:
+				continue
+			b.custom_minimum_size.x = 0
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			b.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+			b.add_theme_constant_override("line_spacing", TASTO_A_CAPO_RIGHE)
 	bt.add_child(vendi)
 	if aggiungi != null:
 		bt.add_child(aggiungi)
@@ -1434,6 +1572,12 @@ func _pannello_giocatore(p: Dictionary, F: Array) -> Control:
 		bt.add_child(terzo)
 		for b: Button in [vendi, terzo, stat]: # tre tasti in una riga: carattere più piccolo e meno margine
 			_tasto_stretto(b)
+	if riserve_b != null:
+		bt.add_child(riserve_b)
+		_tasto_stretto(riserve_b)
+		if terzo == null:
+			for b: Button in [vendi, stat]:
+				_tasto_stretto(b)
 	bt.add_child(stat)
 	v.add_child(bt)
 	return pann

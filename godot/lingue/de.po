@@ -4921,3 +4921,48 @@ msgstr "Diese Taste wechselt vom Kader zu den Reservisten, wo alle anderen Karte
 
 msgid "Aggiungi"
 msgstr "Hinzufügen"
+
+msgid "%s entra come %s"
+msgstr "%s kommt als %s"
+
+msgid "%s va tra le riserve: tocca il posto vuoto e scegli chi ci gioca"
+msgstr "%s geht zu den Reserven: Tippe auf den leeren Platz und wähle, wer dort spielt"
+
+msgid "Alle riserve"
+msgstr "Zu Reserven"
+
+msgid "Altri ruoli"
+msgstr "Andere Positionen"
+
+msgid "Compatibili"
+msgstr "Kompatibel"
+
+msgid "Manca un giocatore in campo: tocca il posto vuoto e scegli chi ci gioca"
+msgstr "Ein Spieler fehlt auf dem Platz: Tippe auf den leeren Platz und wähle, wer dort spielt"
+
+msgid "Nessun giocatore libero: apri un pacchetto o sposta un titolare"
+msgstr "Keine freien Spieler: Öffne ein Pack oder verschiebe einen Stammspieler"
+
+msgid "Posto già occupato"
+msgstr "Platz schon belegt"
+
+msgid "Posto vuoto · %s"
+msgstr "Leerer Platz · %s"
+
+msgid "Ruolo principale"
+msgstr "Hauptposition"
+
+msgid "Seconda scelta"
+msgstr "Zweite Wahl"
+
+msgid "energia %d%%"
+msgstr "Energie %d%%"
+
+msgid "PostoVuoto%d"
+msgstr "PostoVuoto%d"
+
+msgid "posto:"
+msgstr "posto:"
+
+msgid "posto:%d"
+msgstr "posto:%d"

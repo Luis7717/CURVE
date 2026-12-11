@@ -4921,3 +4921,48 @@ msgstr "このボタンでスカッドから控えに切り替わります。控
 
 msgid "Aggiungi"
 msgstr "追加"
+
+msgid "%s entra come %s"
+msgstr "%sが%sで入ります"
+
+msgid "%s va tra le riserve: tocca il posto vuoto e scegli chi ci gioca"
+msgstr "%sは控えへ：空いたポジションをタップして出場選手を選ぼう"
+
+msgid "Alle riserve"
+msgstr "控えへ"
+
+msgid "Altri ruoli"
+msgstr "その他のポジション"
+
+msgid "Compatibili"
+msgstr "適性あり"
+
+msgid "Manca un giocatore in campo: tocca il posto vuoto e scegli chi ci gioca"
+msgstr "ピッチの選手が足りません：空いたポジションをタップして選手を選ぼう"
+
+msgid "Nessun giocatore libero: apri un pacchetto o sposta un titolare"
+msgstr "空いている選手がいません：パックを開けるか先発選手を動かそう"
+
+msgid "Posto già occupato"
+msgstr "このポジションは埋まっています"
+
+msgid "Posto vuoto · %s"
+msgstr "空きポジション · %s"
+
+msgid "Ruolo principale"
+msgstr "メインポジション"
+
+msgid "Seconda scelta"
+msgstr "サブポジション"
+
+msgid "energia %d%%"
+msgstr "体力 %d%%"
+
+msgid "PostoVuoto%d"
+msgstr "PostoVuoto%d"
+
+msgid "posto:"
+msgstr "posto:"
+
+msgid "posto:%d"
+msgstr "posto:%d"

@@ -80,6 +80,11 @@ static func menu(titolo: String, voci: Array, scelto: String, area: Rect2, scegl
 	var i_scelto := 0
 	for i in voci.size():
 		var voce: Dictionary = voci[i]
+		if str(voce.get("sezione", "")) != "": # titolo di un gruppo (posto vuoto della Rosa: ruolo, seconda scelta...)
+			var sz := U.testo(Lingua.t(str(voce.sezione)).to_upper(), 11.5, T.GOLD, T.PESO_NERO)
+			sz.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			lista.add_child(sz)
+			continue
 		if voce.id == scelto:
 			i_scelto = i
 		lista.add_child(_voce(voce, voce.id == scelto, scegli))
@@ -150,6 +155,11 @@ static func _voce(voce: Dictionary, on: bool, scegli: Callable) -> Button:
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(l)
 	h.add_child(col)
+	if voce.has("voto"): # valutazione a destra (posto vuoto della Rosa: quanto vale in quel posto)
+		var vt := U.valutazione(int(voce.voto), MenuDati.ovr_cls(int(voce.voto)))
+		vt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		vt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(vt)
 	b.add_child(m)
 	# alta quanto serve se la spiegazione va su due righe
 	m.minimum_size_changed.connect(func() -> void: b.custom_minimum_size.y = maxf(ALTEZZA_VOCE, m.get_combined_minimum_size().y + 10.0))

@@ -4921,3 +4921,48 @@ msgstr "Este botão passa do Elenco às Reservas, onde ficam todas as outras car
 
 msgid "Aggiungi"
 msgstr "Adicionar"
+
+msgid "%s entra come %s"
+msgstr "%s entra como %s"
+
+msgid "%s va tra le riserve: tocca il posto vuoto e scegli chi ci gioca"
+msgstr "%s vai para as reservas: toque na vaga vazia e escolha quem joga ali"
+
+msgid "Alle riserve"
+msgstr "Às reservas"
+
+msgid "Altri ruoli"
+msgstr "Outras posições"
+
+msgid "Compatibili"
+msgstr "Compatíveis"
+
+msgid "Manca un giocatore in campo: tocca il posto vuoto e scegli chi ci gioca"
+msgstr "Falta um jogador em campo: toque na vaga vazia e escolha quem joga ali"
+
+msgid "Nessun giocatore libero: apri un pacchetto o sposta un titolare"
+msgstr "Nenhum jogador livre: abra um pacote ou mova um titular"
+
+msgid "Posto già occupato"
+msgstr "Vaga já ocupada"
+
+msgid "Posto vuoto · %s"
+msgstr "Vaga vazia · %s"
+
+msgid "Ruolo principale"
+msgstr "Posição principal"
+
+msgid "Seconda scelta"
+msgstr "Segunda opção"
+
+msgid "energia %d%%"
+msgstr "energia %d%%"
+
+msgid "PostoVuoto%d"
+msgstr "PostoVuoto%d"
+
+msgid "posto:"
+msgstr "posto:"
+
+msgid "posto:%d"
+msgstr "posto:%d"

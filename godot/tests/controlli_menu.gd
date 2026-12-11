@@ -1195,3 +1195,54 @@ func test_scritta_in_alto_grande_quanto_il_testo() -> bool:
 			check(f.size.x < 150.0, "scritta corta = riquadro stretto (%.0f px)" % f.size.x)
 	_finisci(n)
 	return done()
+
+
+# Luis 2026-12-11: dal pannello di un titolare "Alle riserve"; il posto resta vuoto, dalla Rosa non si esce finché
+# non è pieno; toccandolo si apre la lista (ruolo, seconda scelta, compatibili, altri) e si sceglie chi ci gioca
+func test_rosa_alle_riserve_e_posto_vuoto() -> bool:
+	var c := _carriera()
+	_inizia(c)
+	var n := _apri("rosa")
+	var ch: Variant = c.campione()
+	var i := -1
+	for k in c.s.lineup.size():
+		if (ch == null or c.s.lineup[k] != ch.id) and c.player(c.s.lineup[k]).pos != "P":
+			i = k
+			break
+	var pid: Variant = c.s.lineup[i]
+	n.sel = pid
+	n._aggiorna()
+	var tb: Array = n.find_children("TastoAlleRiserve", "", true, false)
+	eq(tb.size(), 1, "pannello del titolare: tasto Alle riserve")
+	if tb.is_empty():
+		_finisci(n)
+		return done()
+	var bt: Node = (tb[0] as Node).get_parent()
+	for b: Node in bt.get_children():
+		check((b as Control).get_combined_minimum_size().y <= 46.0, "%s: tasto alto al massimo 46 px" % b.name)
+	(tb[0] as Button).pressed.emit()
+	check(c.s.lineup[i] == null, "il posto resta vuoto")
+	check(c.inTribuna(pid), "il giocatore è tra le riserve")
+	var vu: Array = n.find_children("PostoVuoto%d" % i, "", true, false)
+	eq(vu.size(), 1, "in campo il posto vuoto")
+	# non si esce
+	_andate.clear()
+	n.torna_indietro()
+	eq(_andate.size(), 0, "col posto vuoto non si esce dalla Rosa")
+	# la lista
+	(vu[0] as Button).pressed.emit()
+	eq(n._menu, "posto:%d" % i, "toccato il posto vuoto si apre la lista")
+	check(n._velo != null and is_instance_valid(n._velo), "lista a schermo")
+	var primo: Dictionary = c.candidatiPosto(i)[0]
+	n._scelto(str(primo.p.id), n._menu)
+	eq(c.s.lineup[i], primo.p.id, "il primo della lista entra nel posto")
+	eq(n.find_children("PostoVuoto*", "", true, false).size(), 0, "niente più posto vuoto")
+	n.torna_indietro()
+	eq(_andate.size(), 1, "posto pieno: si esce")
+	# il campione non ha il tasto
+	if ch != null:
+		n.sel = ch.id
+		n._aggiorna()
+		eq(n.find_children("TastoAlleRiserve", "", true, false).size(), 0, "il campione non va tra le riserve")
+	_finisci(n)
+	return done()

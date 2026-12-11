@@ -4920,3 +4920,48 @@ msgstr "이 버튼으로 스쿼드에서 후보로 넘어가요. 후보에는 �
 
 msgid "Aggiungi"
 msgstr "추가"
+
+msgid "%s entra come %s"
+msgstr "%s이(가) %s(으)로 들어갑니다"
+
+msgid "%s va tra le riserve: tocca il posto vuoto e scegli chi ci gioca"
+msgstr "%s은(는) 예비로 갑니다: 빈 자리를 눌러 뛸 선수를 고르세요"
+
+msgid "Alle riserve"
+msgstr "예비로"
+
+msgid "Altri ruoli"
+msgstr "다른 포지션"
+
+msgid "Compatibili"
+msgstr "호환"
+
+msgid "Manca un giocatore in campo: tocca il posto vuoto e scegli chi ci gioca"
+msgstr "경기장에 선수가 부족합니다: 빈 자리를 눌러 뛸 선수를 고르세요"
+
+msgid "Nessun giocatore libero: apri un pacchetto o sposta un titolare"
+msgstr "남는 선수가 없습니다: 팩을 열거나 선발 선수를 옮기세요"
+
+msgid "Posto già occupato"
+msgstr "이미 채워진 자리입니다"
+
+msgid "Posto vuoto · %s"
+msgstr "빈 자리 · %s"
+
+msgid "Ruolo principale"
+msgstr "주 포지션"
+
+msgid "Seconda scelta"
+msgstr "두 번째 포지션"
+
+msgid "energia %d%%"
+msgstr "체력 %d%%"
+
+msgid "PostoVuoto%d"
+msgstr "PostoVuoto%d"
+
+msgid "posto:"
+msgstr "posto:"
+
+msgid "posto:%d"
+msgstr "posto:%d"

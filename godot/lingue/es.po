@@ -4921,3 +4921,48 @@ msgstr "Este botón pasa de la Plantilla a las Reservas, donde están todas las 
 
 msgid "Aggiungi"
 msgstr "Añadir"
+
+msgid "%s entra come %s"
+msgstr "%s entra como %s"
+
+msgid "%s va tra le riserve: tocca il posto vuoto e scegli chi ci gioca"
+msgstr "%s pasa a reservas: toca el puesto vacío y elige quién juega ahí"
+
+msgid "Alle riserve"
+msgstr "A reservas"
+
+msgid "Altri ruoli"
+msgstr "Otros puestos"
+
+msgid "Compatibili"
+msgstr "Compatibles"
+
+msgid "Manca un giocatore in campo: tocca il posto vuoto e scegli chi ci gioca"
+msgstr "Falta un jugador en el campo: toca el puesto vacío y elige quién juega ahí"
+
+msgid "Nessun giocatore libero: apri un pacchetto o sposta un titolare"
+msgstr "No hay jugadores libres: abre un sobre o mueve a un titular"
+
+msgid "Posto già occupato"
+msgstr "Puesto ya ocupado"
+
+msgid "Posto vuoto · %s"
+msgstr "Puesto vacío · %s"
+
+msgid "Ruolo principale"
+msgstr "Puesto principal"
+
+msgid "Seconda scelta"
+msgstr "Segunda opción"
+
+msgid "energia %d%%"
+msgstr "energía %d%%"
+
+msgid "PostoVuoto%d"
+msgstr "PostoVuoto%d"
+
+msgid "posto:"
+msgstr "posto:"
+
+msgid "posto:%d"
+msgstr "posto:%d"

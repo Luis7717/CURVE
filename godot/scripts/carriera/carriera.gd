@@ -1040,6 +1040,82 @@ func sostituisciConRiserva(r: Variant, chi: Variant) -> String:
 	return ""
 
 
+# ---------------------------------------------------------------- posto vuoto (Luis 2026-12-11)
+# "Dalla pagina della rosa... manda alle riserve. Poi rimane lo spazio vuoto... non si può uscire dalla rosa finché
+# non ci sono tutti i giocatori... si apre il foglio delle riserve con tutti i giocatori che possono giocare in quel
+# ruolo, da quelli col ruolo principale, poi col secondario, poi compatibile e infine gli ultimi, in ordine di rating
+# che avrebbero in quella zona". Il posto vuoto è un null in s.lineup; se il gioco si chiude così, al caricamento
+# fixLineup lo riempie col migliore.
+
+## un titolare va tra le riserve e il suo posto resta vuoto: "" se fatto, altrimenti il motivo (il campione resta)
+func mandaAlleRiserve(id: Variant) -> String:
+	var i: int = s.lineup.find(id) if JS.is_integer(id) else -1
+	if i < 0 or player(id) == null:
+		return "Giocatore non trovato"
+	var ch: Variant = campione()
+	if ch != null and ch.id == id:
+		return Lingua.t("%s è il tuo campione: resta sempre in campo") % str(ch.name)
+	s.lineup[i] = null
+	panchinaIds()
+	save()
+	return ""
+
+
+## indici dei posti della formazione senza giocatore
+func postiVuoti() -> Array:
+	var out: Array = []
+	for i in (s.lineup as Array).size():
+		if player(s.lineup[i]) == null:
+			out.append(i)
+	return out
+
+
+## chi può andare nel posto i: tutti i non titolari sani (panchina e riserve) come [{p, livello, voto}], livello
+## 0 = suo ruolo, 1 = seconda scelta, 2 = compatibile, 3 = gli altri; in ogni livello dal voto più alto in quel posto
+func candidatiPosto(i: int) -> Array:
+	var FR := ruoliPosti()
+	if i < 0 or i >= FR.size():
+		return []
+	var r: String = FR[i]
+	var out: Array = []
+	for p: Dictionary in s.squad:
+		if s.lineup.has(p.id) or infortunio(p.id) > 0:
+			continue
+		out.append({"p": p, "livello": livelloPosto(p, r), "voto": overallAs(p, r)})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if a.livello != b.livello:
+			return a.livello < b.livello
+		return a.voto > b.voto if a.voto != b.voto else str(a.p.name) < str(b.p.name))
+	return out
+
+
+## quanto il posto r è suo: 0 suo ruolo, 1 seconda scelta, 2 compatibile, 3 no
+func livelloPosto(p: Dictionary, r: String) -> int:
+	if not ruoli or not Ruoli.valido(p.get("ruolo")) or r.length() < 2:
+		return 0 if str(p.get("pos", "")) == (Ruoli.gruppo(r) if Ruoli.valido(r) else r) else 3
+	if str(p.ruolo) == r:
+		return 0
+	if Ruoli.seconda_di(p) == r:
+		return 1
+	if r in Ruoli.COMPATIBILI.get(str(p.ruolo), []) and not Ruoli.vietato(p, r):
+		return 2
+	return 3
+
+
+## mette id (panchina o riserve) nel posto vuoto i: "" se fatto, altrimenti il motivo
+func riempiPosto(i: int, id: Variant) -> String:
+	if i < 0 or i >= (s.lineup as Array).size() or player(s.lineup[i]) != null:
+		return "Posto già occupato"
+	if player(id) == null or s.lineup.has(id):
+		return "Giocatore non trovato"
+	if infortunio(id) > 0:
+		return Lingua.t("%s è infortunato: non può giocare (ancora %d)") % [str(player(id).name), infortunio(id)]
+	s.lineup[i] = int(id)
+	panchinaIds() # se era in panchina, lascia il suo posto libero
+	save()
+	return ""
+
+
 ## forza [minima, massima] delle squadre del computer della divisione d
 func divLvl(d: int) -> Array:
 	return DIV_LVL_GODOT[d] if livelliGodot else DIV_LVL[d]

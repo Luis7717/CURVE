@@ -1,11 +1,9 @@
 # Tiri acrobatici (sim/acrobazie.gd, Luis 2026-12-11): rovesciata con la porta alle spalle, mezza rovesciata con la
 # porta di lato, scelti dall'altezza del pallone e da dove arriva; bravura = vol 60% + agi 40%, sotto ACRO_MIN niente.
-# Più il rallenty del dribbling subito (scripts/partita/rallenty_dribblato.gd).
 extends "test_base.gd"
 
 const Acro := preload("../sim/acrobazie.gd")
 const Motion := preload("../sim/motion.gd")
-const RallentyDribblato := preload("res://scripts/partita/rallenty_dribblato.gd")
 
 
 func _scena(rif: bool = true) -> SimMatchScript:
@@ -143,31 +141,6 @@ func test_previsione_per_la_grafica() -> bool:
 	check(m.rng.a == rng0, "nessun numero casuale")
 	b.kick = R.Kick.make(1, m.team(1)[5], "loft", 0.0, [], false)
 	check(m.acroPrevisto(p).is_empty(), "lancio dell'avversario: niente")
-	return done()
-
-
-func test_rallenty_quando_mi_saltano() -> bool:
-	var m := _scena()
-	var r := RallentyDribblato.new()
-	var cpu: R.Player = m.team(1)[9]
-	var mio: R.Player = m.team(0)[3]
-	check(r.velocita() < 0.0, "niente all'inizio")
-	r.evento({"type": "dribble", "p": cpu, "o": mio, "ok": false}, 0)
-	check(r.velocita() < 0.0, "dribbling fallito: niente")
-	r.evento({"type": "dribble", "p": mio, "o": cpu, "ok": true}, 0)
-	check(r.velocita() < 0.0, "dribbling mio: niente (c'è già la regia del dribbling)")
-	r.evento({"type": "dribble", "p": cpu, "o": mio, "ok": true, "show": 0.0}, 0)
-	near(r.velocita(), RallentyDribblato.TS, 1e-9, "saltato: rallenty")
-	r.passo(RallentyDribblato.DURATA * 0.5, true)
-	check(r.velocita() > 0.0, "dura ancora")
-	r.passo(RallentyDribblato.DURATA, true)
-	check(r.velocita() < 0.0, "finito")
-	r.evento({"type": "dribble", "p": cpu, "o": mio, "ok": true}, 0)
-	r.passo(0.01, false)
-	check(r.velocita() < 0.0, "gioco fermo: finisce subito")
-	# nel 1 contro 1 (me = 1) vale per chi viene saltato
-	r.evento({"type": "dribble", "p": mio, "o": cpu, "ok": true}, 1)
-	near(r.velocita(), RallentyDribblato.TS, 1e-9, "1 contro 1: saltato l'altro telefono")
 	return done()
 
 

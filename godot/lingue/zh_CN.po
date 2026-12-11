@@ -4921,3 +4921,48 @@ msgstr "这个按钮从阵容切换到替补，俱乐部的其他卡牌都在那
 
 msgid "Aggiungi"
 msgstr "添加"
+
+msgid "%s entra come %s"
+msgstr "%s 作为 %s 上场"
+
+msgid "%s va tra le riserve: tocca il posto vuoto e scegli chi ci gioca"
+msgstr "%s 进入预备队：点击空位，选择谁来踢"
+
+msgid "Alle riserve"
+msgstr "移入预备队"
+
+msgid "Altri ruoli"
+msgstr "其他位置"
+
+msgid "Compatibili"
+msgstr "可兼任"
+
+msgid "Manca un giocatore in campo: tocca il posto vuoto e scegli chi ci gioca"
+msgstr "场上缺一名球员：点击空位，选择谁来踢"
+
+msgid "Nessun giocatore libero: apri un pacchetto o sposta un titolare"
+msgstr "没有空闲球员：打开卡包或调动首发球员"
+
+msgid "Posto già occupato"
+msgstr "该位置已有人"
+
+msgid "Posto vuoto · %s"
+msgstr "空位 · %s"
+
+msgid "Ruolo principale"
+msgstr "主要位置"
+
+msgid "Seconda scelta"
+msgstr "次要位置"
+
+msgid "energia %d%%"
+msgstr "体能 %d%%"
+
+msgid "PostoVuoto%d"
+msgstr "PostoVuoto%d"
+
+msgid "posto:"
+msgstr "posto:"
+
+msgid "posto:%d"
+msgstr "posto:%d"

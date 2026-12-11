@@ -633,11 +633,9 @@
   casuali); scritta "Rovesciata!" / "Mezza rovesciata!"; nel replay (`replay_buffer.gd` registra `acro`/`acroT`).
   Prove: `prova_vista.tscn -- --scena=rovesciata|mezza --lontano=2.2` (righe "prova: ..."), `partita.tscn --
   --scena=rovesciata|mezza`; test `tests/test_acrobazie.gd`.
-- **Rallenty quando l'avversario mi dribbla** (Luis 2026-12-11, "deve esserci il rallenty ma la telecamera non deve
-  cambiare... sarà comodo per il multiplayer", `scripts/partita/rallenty_dribblato.gd`): dribbling riuscito
-  (evento `dribble`) di un avversario contro un mio giocatore = tempo a `TS` 0,3 per `DURATA` 0,5 s di partita
-  (~1,7 s veri), poi torna normale; la telecamera resta quella di sempre. Nel 1 contro 1 rallenta tutti e due
-  (lockstep alla velocità più lenta). Test in `tests/test_acrobazie.gd`.
+- **Niente rallenty quando l'avversario mi dribbla** (Luis 2026-12-11, "togli il rallenty dalle skill della cpu,
+  non mi piace"): il rallenty del dribbling subito (`rallenty_dribblato.gd`, provato lo stesso giorno) è tolto; il
+  dribbling della CPU va a velocità normale come prima.
 - **Pesi delle statistiche** (Luis 2026-12-11, con `rifiniture`; test `tests/test_pesi_statistiche.gd`):
   **Controllo palla** = velocità col pallone × (`CTL_V0` 0,79 + `ctl` × `CTL_V_K` 0,0023), +10% da 50 a 90 (prima +4%,
   `ctlSpd` in `sim/motion.gd`); **dribbling** = Dribbling 70% + Agilità 30% (`dribbleSkill`, `DRIB_DRB_K`/`DRIB_AGI_K`
@@ -1108,6 +1106,17 @@
   scambiano ancora panchina ⇄ riserve; uno della panchina ha il tasto "Nelle riserve". Nella pausa solo Titolari e
   Panchina. Test `tests/test_nazioni.gd`, `tests/test_rosa_infinita.gd`, controllo
   `test_rosa_tasto_vista_panchina_e_tribuna`.
+- **Alle riserve e posto vuoto** (Luis 2026-12-11, "manda alle riserve. Poi rimane lo spazio vuoto... non si può
+  uscire dalla rosa finché non ci sono tutti i giocatori... si apre il foglio delle riserve con tutti i giocatori che
+  possono giocare in quel ruolo"): nella Rosa (non nella pausa) il pannello di un titolare ha **Alle riserve**
+  (`TastoAlleRiserve`, quattro tasti stretti che vanno a capo; il campione no): `Carriera.mandaAlleRiserve` mette
+  `null` nel suo posto di `s.lineup` (energia intatta). In campo il **posto vuoto** (`PostoVuoto<i>`, bordo giallo,
+  + e ruolo, respira); toccato apre la lista `posto:<i>` (`_mostra_menu`): tutti i non titolari sani (panchina e
+  riserve, `candidatiPosto`) a gruppi Ruolo principale / Seconda scelta / Compatibili / Altri ruoli (`livelloPosto`),
+  ognuno dalla valutazione più alta in quel posto (`overallAs`), voto a destra; scelto = `riempiPosto`. Con una
+  riserva già presa con Aggiungi il posto vuoto la mette lì. Finché c'è un posto vuoto la Rosa non si lascia
+  (`vai` → `_manca_qualcuno`, scritta in alto). Se il gioco si chiude col posto vuoto, al caricamento `fixLineup` lo
+  riempie col migliore. Test `tests/test_posto_vuoto.gd`, controllo `test_rosa_alle_riserve_e_posto_vuoto`.
 - **Scritte in alto dei menu** (Luis 2026-12-11, "in alto e della dimensione del testo, con un contorno giallo,
   rettangolare e con gli angoli belli arrotondati"): `toast()` → `_mostra_flash` in `schermata.gd`: riquadro scuro
   col bordo giallo di 2 px e raggio 16 (variante `Flash` del tema, poi `tools/crea_tema.gd` rigenera

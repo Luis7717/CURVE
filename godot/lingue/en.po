@@ -4921,3 +4921,48 @@ msgstr "This button switches from the Squad to the Reserves, where all the club'
 
 msgid "Aggiungi"
 msgstr "Add"
+
+msgid "%s entra come %s"
+msgstr "%s comes in as %s"
+
+msgid "%s va tra le riserve: tocca il posto vuoto e scegli chi ci gioca"
+msgstr "%s goes to the reserves: tap the empty spot and choose who plays there"
+
+msgid "Alle riserve"
+msgstr "To reserves"
+
+msgid "Altri ruoli"
+msgstr "Other roles"
+
+msgid "Compatibili"
+msgstr "Compatible"
+
+msgid "Manca un giocatore in campo: tocca il posto vuoto e scegli chi ci gioca"
+msgstr "A player is missing on the pitch: tap the empty spot and choose who plays there"
+
+msgid "Nessun giocatore libero: apri un pacchetto o sposta un titolare"
+msgstr "No free players: open a pack or move a starter"
+
+msgid "Posto già occupato"
+msgstr "Spot already taken"
+
+msgid "Posto vuoto · %s"
+msgstr "Empty spot · %s"
+
+msgid "Ruolo principale"
+msgstr "Main role"
+
+msgid "Seconda scelta"
+msgstr "Second choice"
+
+msgid "energia %d%%"
+msgstr "energy %d%%"
+
+msgid "PostoVuoto%d"
+msgstr "PostoVuoto%d"
+
+msgid "posto:"
+msgstr "posto:"
+
+msgid "posto:%d"
+msgstr "posto:%d"
