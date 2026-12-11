@@ -497,3 +497,52 @@ func test_tiri_veri_gambe_sane_e_piede_sul_pallone() -> bool:
 			check(float(r.appoggio_h) < APPOGGIO_H, "%s: piede d'appoggio sollevato (%.2f m)" % [tipo, r.appoggio_h])
 			check(float(r.appoggio_scivola) < APPOGGIO_SCIVOLA, "%s: piede d'appoggio scivola di %.2f m" % [tipo, r.appoggio_scivola])
 	return done()
+
+
+# Luis 2026-12-11: "colpo di testa: il calciatore tira comunque un calcio a vuoto, al momento rimbalza e basta". Il
+# motore colpisce di testa anche col pallone sotto HEAD_H (fermatempo con la linea, pallone un po' basso): la figura
+# guardava solo l'altezza e faceva la clip del calcio. Ora il motore segna kickTesta e la figura salta di testa.
+func test_colpo_di_testa_basso_niente_calcio() -> bool:
+	var m := H.scene(3, [false, false])
+	m.rifiniture = true
+	var p: R.Player = m.team(0)[9]
+	H.wake(p, 0.0, 40.0)
+	m.ball.x = p.x
+	m.ball.y = p.y + 0.4
+	m.ball.h = 1.1
+	m.ball.vx = 0.0
+	m.ball.vy = -8.0
+	m.ball.vh = 0.0
+	m.ball.owner = null
+	m.ball.kick = R.Kick.make(0, m.team(0)[7], "loft", 0.0, [], false)
+	m.airHit(p, "header")
+	check(p.kickTesta, "il motore segna il colpo di testa")
+	var q: R.Player = m.team(0)[8]
+	H.wake(q, 5.0, 40.0)
+	m.ball.x = q.x
+	m.ball.y = q.y + 0.4
+	m.ball.h = 0.8
+	m.ball.vy = -8.0
+	m.ball.kick = R.Kick.make(0, m.team(0)[7], "loft", 0.0, [], false)
+	m.airHit(q, "volley")
+	check(not q.kickTesta, "il colpo al volo resta di piede")
+	H.give(m, q)
+	m.kick(q, {"type": "ground", "tx": 0.0, "ty": 0.0})
+	check(not q.kickTesta, "calcio normale: niente testa")
+	# la figura: pallone a 1,1 m (sotto HEAD_H) già colpito di testa = niente clip del calcio
+	var f := nuova()
+	var pm := PartitaFinta.new()
+	pm.ball = R.Ball.new()
+	var g := giocatore(0, 9, 0.0, 0.0)
+	pm.players = [g]
+	pm.ball.y = 0.4
+	pm.ball.h = 1.1
+	f.posa(g, DT, ctx(pm))
+	g.kickAnim = 0.35
+	g.kickTesta = true
+	for i in 6:
+		f.posa(g, DT, ctx(pm))
+	check(f.mocap.stato().tipo != "calcio", "colpo di testa: niente gamba che calcia (%s)" % f.mocap.stato().tipo)
+	f.free()
+	H.disposeAll()
+	return done()

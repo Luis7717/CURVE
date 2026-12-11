@@ -816,6 +816,7 @@ func kick(p: R.Player, spec: Dictionary) -> void:
 	elif type == "shot":
 		stats.shots[tm] += 1
 	p.kickAnim = 0.35
+	p.kickTesta = false
 	p.stun = maxf(p.stun, 0.12)
 	predT = 0.0
 	if type == "shot":

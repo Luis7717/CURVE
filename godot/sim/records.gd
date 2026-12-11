@@ -85,6 +85,7 @@ class Player:
 	var contact: float = 0.0
 	var tackleCd: float = 0.0
 	var kickAnim: float = 0.0
+	var kickTesta: bool = false # l'ultimo colpo (kickAnim) era di testa: per la grafica (figura.gd), il motore non lo legge
 	var acro: String = "" # colpo acrobatico appena fatto (acrobazie.gd): "rovesciata", "mezza", "" = nessuno
 	var acroT: float = 0.0 # ... tempo passato dal colpo (s), finché resta a terra
 	var fatK: float = 1.0 # stanchezza già messa sulle statistiche (motion.gd faticaStats, con "rifiniture")

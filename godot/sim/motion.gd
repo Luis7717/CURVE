@@ -379,6 +379,7 @@ func airHit(p: R.Player, kind: String) -> void:
 	b.noT = 0.3
 	predT = 0.0
 	p.kickAnim = 0.35
+	p.kickTesta = kind != "volley" # header, clear, rival e i colpi di testa col fermatempo
 	# colpo di testa controllato con la linea già disegnata (testa.gd; "clear" = nostro difensore col fermatempo)
 	if headWin != null and headWin.aimed and headWin.p == p:
 		headStrike(p, kind)
@@ -912,6 +913,7 @@ func gkPunch(p: R.Player) -> void:
 	lastPass = null
 	predT = 0.0
 	p.kickAnim = 0.35
+	p.kickTesta = false
 	ev("punch", {"p": p})
 
 

@@ -418,6 +418,11 @@
   `restart_cam_on`): dito vicino al battitore o al pallone = calcio, lontano = trascinando si gira la visuale (la
   telecamera normale gira intorno al pallone, resta girata finché si batte). Le punizioni della CPU e i rigori come
   prima. Test `test_punizione_nostra_lontano_gira_la_visuale_vicino_calcia` in `tests/test_gesti.gd`.
+- **Colpo di testa senza calcio a vuoto** (Luis 2026-12-11, "colpo di testa: il calciatore tira comunque un calcio a
+  vuoto"): la figura riconosceva il colpo di testa solo dal pallone sopra `HEAD_H` 1,3 m; il motore colpisce di testa
+  anche più basso (fermatempo con la linea) e lì partiva la clip del calcio. Ora `airHit` segna `p.kickTesta` (falso
+  nei calci e nelle respinte di pugno), `figura.gd` e `figura_mocap.gd` lo leggono, il replay lo registra. Test
+  `test_colpo_di_testa_basso_niente_calcio` in `tests/test_tiri.gd`.
 - **Colpo di testa nel replay** (Luis 2026-12-09, "nei replay si vede che il giocatore non colpisce la palla di testa",
   `replay.gd` `_testa_sul_pallone`): nel motore il colpo parte col pallone fino a ~1 m dalla testa e il salto
   (`kickAnim`) comincia al contatto. `gioco.gd` passa al replay l'evento "testa" (kick `header`); nel replay il salto
