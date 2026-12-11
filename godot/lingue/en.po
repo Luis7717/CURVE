@@ -334,6 +334,12 @@ msgstr "At the end: +%s"
 msgid "Al volo!"
 msgstr "Volley!"
 
+msgid "Rovesciata!"
+msgstr "Bicycle kick!"
+
+msgid "Mezza rovesciata!"
+msgstr "Scissor kick!"
+
 msgid "Albero di Natale: due mezze punte strette dietro al centravanti."
 msgstr "Christmas tree: two attacking mids tight behind the striker."
 

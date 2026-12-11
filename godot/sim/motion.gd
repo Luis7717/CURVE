@@ -1,5 +1,5 @@
 # Movimento dei giocatori, scivolate, tuffi, parate, falli, possesso e contatti col pallone (porting di src/sim/motion.js).
-extends "contatti.gd"
+extends "acrobazie.gd"
 
 # Regolazioni (misurate con test/balance.mjs, test/diag-flow.mjs e i test in test/unit)
 const SLIDE_T := 0.45       # durata della scivolata (s); sotto la pioggia ×slideK
@@ -108,6 +108,8 @@ func movePlayers(dt: float) -> void:
 			p.tackleCd -= dt
 		if p.kickAnim > 0.0:
 			p.kickAnim -= dt
+		if p.acro != "" and p.state != "down":
+			p.acro = "" # rimesso in piedi da un'altra parte (ripresa del gioco, ...): niente più caduta a schermo
 		if p.dribCd > 0.0:
 			p.dribCd -= dt
 		if p.beat > 0.0:
@@ -154,9 +156,12 @@ func movePlayers(dt: float) -> void:
 			p.t -= dt
 			p.vx = 0.0
 			p.vy = 0.0
+			if p.acro != "":
+				p.acroT += dt
 			if p.t <= 0.0:
 				p.state = "play"
 				p.tackleCd = 0.4
+				p.acro = ""
 		elif p.state == "dive":
 			diveStep(p, dt)
 		if p == largoP and phase == "restart":
@@ -308,7 +313,7 @@ func airPlay(p: R.Player) -> String:
 		if C.hyp(p.x, p.y - dir * HL) < AIR_SHOT_RANGE:
 			if headCtl and human[p.team] and not headCross(k, p.x, p.y):
 				return "" # filtrante della persona (testa.gd): si controlla e si va avanti
-			return "header" if head else "volley"
+			return colpoAlto(p) if head else "volley" # porta alle spalle o di lato: anche acrobatico (acrobazie.gd)
 		return ""
 	return "clear" if (head and C.hyp(p.x, p.y + dir * HL) < HEAD_CLEAR_ZONE) else ""
 
@@ -364,8 +369,16 @@ func airHit(p: R.Player, kind: String) -> void:
 	var side: float = (-1.0 if g.x > b.x else 1.0) * (1.0 if rnd() < 0.75 else -1.0)
 	var tx: float = side * (GW / 2.0 - 0.7)
 	var th0: float = (0.2 + rnd() * 1.2) if head else (0.3 + rnd() * 1.4)
-	var sig: float = ((4.0 if head else 3.0) + (100.0 - skill) * (0.09 if head else 0.08)) * (1.3 if nearOpp(p.x, p.y, tm) < 1.5 else 1.0)
+	var press: float = 1.3 if nearOpp(p.x, p.y, tm) < 1.5 else 1.0
+	var sig: float = ((4.0 if head else 3.0) + (100.0 - skill) * (0.09 if head else 0.08)) * press
 	var v: float = (HEAD_V0 + skill * 0.06) if head else (VOLLEY_V0 + skill * 0.12)
+	var acro: String = "" if head else acroTipo(p, b.h, b.vx, b.vy) # rovesciata / mezza rovesciata (acrobazie.gd)
+	var bvx0: float = b.vx
+	var bvy0: float = b.vy
+	if acro != "":
+		var sv: Array = acroTiro(p, acro, press)
+		sig = sv[0]
+		v = sv[1]
 	var dx: float = tx - b.x
 	var dy: float = gy - b.y
 	var D: float = C.orf(C.hyp(dx, dy), 1.0)
@@ -392,7 +405,9 @@ func airHit(p: R.Player, kind: String) -> void:
 		wearDown(p, "tes", WEAR_TES, WEAR_TES_MIN)
 	else:
 		stats.volleys[tm] += 1
-	ev("kick", {"p": p, "kind": kind, "v": v})
+	if acro != "":
+		acroDopo(p, acro, bvx0, bvy0)
+	ev("kick", {"p": p, "kind": kind, "v": v, "acro": acro})
 
 
 # Contrasto aereo: `p` è il più vicino al pallone alto; se un avversario può arrivarci anche lui, vince chi ha più
@@ -719,7 +734,7 @@ func contacts(dt: float) -> void:
 			if given:
 				air = "rival" # salto ceduto (testa.gd): l'avversario colpisce lui, a qualunque altezza di testa
 			elif headWin != null and headWin.kind != "att" and headWin.aimed and headWin.p == p:
-				air = "header" if b.h >= HEAD_LO else "volley" # salto conteso vinto con la linea
+				air = colpoAlto(p) # salto conteso vinto con la linea
 		if air != "" or b.h < (gkReach(p) if isGk else 1.7):
 			bd = d
 			best = p
@@ -737,7 +752,7 @@ func contacts(dt: float) -> void:
 			if not hw.aimed:
 				return # vinto il salto ma senza linea: nessuno tocca il pallone
 			best = hw.p
-			bestAir = "header" if b.h >= HEAD_LO else "volley"
+			bestAir = colpoAlto(best)
 	elif b.h >= HEAD_LO and not (best.pos == "P" and inOwnBox(best)) and not headGiven(best):
 		var w := aerialDuel(best)
 		if w != best:
@@ -748,7 +763,7 @@ func contacts(dt: float) -> void:
 	# colpo di testa controllato con la linea già disegnata (testa.gd): chi colpisce calcia anche se il pallone gli
 	# arriva un po' più basso del previsto (al volo), invece di stopparlo
 	if bestAir == "" and headWin != null and headWin.aimed and headWin.p == best:
-		bestAir = "header" if b.h >= HEAD_LO else "volley"
+		bestAir = colpoAlto(best)
 	if bestAir != "":
 		airHit(best, bestAir)
 		return

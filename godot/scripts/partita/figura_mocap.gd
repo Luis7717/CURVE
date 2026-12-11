@@ -291,7 +291,8 @@ func aggiorna(p: Object, dt: float, ctx: Dictionary) -> float:
 	# ---- calcio
 	if calcio_nuovo and tipo != "esulta" and tipo != "parata":
 		var testa: bool = b != null and Vector2(b.x - p.x, b.y - p.y).length() < NEAR_BALL and b.h > HEAD_H
-		if not testa:
+		var acro: Variant = p.get("acro")
+		if not testa and not (acro is String and acro != ""):   # rovesciata / mezza: posa calcolata (figura.gd R_ACRO)
 			_calcio(p, b, ripresa_prima)
 		elif tipo == "carica":
 			_ferma()

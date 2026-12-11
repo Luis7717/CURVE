@@ -532,6 +532,12 @@ func headStrike(p: R.Player, kind: String) -> void:
 	var skill: float = p.st.tes if head else p.st.sv("vol")
 	var press: float = 1.3 if nearOpp(p.x, p.y, tm) < 1.5 else 1.0
 	var sig: float = ((4.0 if head else 3.0) + (100.0 - skill) * (0.09 if head else 0.08)) * press * HEAD_HUMAN_SIG
+	# rovesciata / mezza rovesciata (acrobazie.gd): solo il tiro in porta, la sponda resta un colpo al volo
+	var acro: String = acroTipo(p, b.h, b.vx, b.vy) if (not head and hw.goal) else ""
+	var bvx0: float = b.vx
+	var bvy0: float = b.vy
+	if acro != "":
+		sig = float(acroTiro(p, acro, press)[0]) * HEAD_HUMAN_SIG
 	var tx: float
 	var ty: float
 	if hw.goal:
@@ -555,6 +561,8 @@ func headStrike(p: R.Player, kind: String) -> void:
 	headWin = null
 	if hw.goal:
 		var v: float = (HEAD_V0 + skill * 0.06) if head else (VOLLEY_V0 + skill * 0.12)
+		if acro != "":
+			v = float(acroTiro(p, acro, press)[1])
 		var th: float = maxf(0.05, C.clamp_(hw.ah, 0.1, GH + 0.3) + gauss() * sig * 0.02 * D)
 		var Tt: float = maxf(0.15, D / v)
 		b.vx = ux * v
@@ -580,5 +588,7 @@ func headStrike(p: R.Player, kind: String) -> void:
 		wearDown(p, "tes", WEAR_TES, WEAR_TES_MIN)
 	else:
 		stats.volleys[tm] += 1
-	ev("kick", {"p": p, "kind": "header" if head else "volley", "v": C.hyp(b.vx, b.vy), "guidato": true, "sponda": not hw.goal, "difesa": hw.kind == "def"})
+	if acro != "":
+		acroDopo(p, acro, bvx0, bvy0)
+	ev("kick", {"p": p, "kind": "header" if head else "volley", "v": C.hyp(b.vx, b.vy), "guidato": true, "sponda": not hw.goal, "difesa": hw.kind == "def", "acro": acro})
 	ev("head_end", {"team": tm, "p": p, "reason": "colpito"})

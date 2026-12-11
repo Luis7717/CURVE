@@ -610,6 +610,26 @@
   (`CU.keep_goal_isteresi`, `CAM_USER_GOAL_ISTERESI` 8°), vale anche nel duello e non cambia mentre il dito disegna;
   col dito che disegna e la visuale larga già entrata (`WIDE_FERMA_K`) l'inquadratura resta ferma. Test in
   `tests/test_camuser.gd`.
+- **Rovesciata e mezza rovesciata** (Luis 2026-12-11, "i tiri al volo, rovesciata e mezza rovesciata, in base a
+  posizione della palla rispetto al giocatore e una statistica", con `rifiniture`, `sim/acrobazie.gd`, strato tra
+  `contatti.gd` e `motion.gd`): il colpo verso la porta su un pallone alto di un compagno (CPU `airHit`, persona col
+  fermatempo `headStrike`) diventa **rovesciata** se la porta è alle spalle rispetto a dove arriva il pallone (oltre
+  ~110°, `ACRO_SCHIENA_COS`) col pallone tra `ROV_LO` 1 m e `ROV_HI` 2,6 m (anche all'altezza della testa:
+  `colpoAlto` la preferisce al colpo di testa), **mezza rovesciata** se la porta è di lato (oltre ~70°) col pallone tra
+  1 e 1,8 m, solo entro 17 m dalla porta. Statistica: **bravura acrobatica** = Al volo e in girata (`vol`) 60% +
+  Agilità (`agi`) 40% (`acroSkill`); sotto `ACRO_MIN` 55 niente acrobazie (colpo di prima). Errore `ACRO_SIG0` +
+  (100 − bravura) × `ACRO_SIG_K` (rovesciata 6,4° a 90, 10,6° a 60; al volo normale 6,2° a 60), un po' meno forte;
+  dopo il colpo a terra (stato "down", `ACRO_A_TERRA` 0,95 / 0,55 s, `p.acro`/`p.acroT`). Stessi numeri casuali del
+  colpo al volo. Grafica: posa calcolata `scripts/partita/mosse/acrobazia.gd` (ramo `R_ACRO` di `figura.gd`, niente
+  clip mocap), che parte prima del contatto con `acroPrevisto` (previsione sul volo del pallone, senza numeri
+  casuali); scritta "Rovesciata!" / "Mezza rovesciata!"; nel replay (`replay_buffer.gd` registra `acro`/`acroT`).
+  Prove: `prova_vista.tscn -- --scena=rovesciata|mezza --lontano=2.2` (righe "prova: ..."), `partita.tscn --
+  --scena=rovesciata|mezza`; test `tests/test_acrobazie.gd`.
+- **Rallenty quando l'avversario mi dribbla** (Luis 2026-12-11, "deve esserci il rallenty ma la telecamera non deve
+  cambiare... sarà comodo per il multiplayer", `scripts/partita/rallenty_dribblato.gd`): dribbling riuscito
+  (evento `dribble`) di un avversario contro un mio giocatore = tempo a `TS` 0,3 per `DURATA` 0,5 s di partita
+  (~1,7 s veri), poi torna normale; la telecamera resta quella di sempre. Nel 1 contro 1 rallenta tutti e due
+  (lockstep alla velocità più lenta). Test in `tests/test_acrobazie.gd`.
 - **Tiri da lontano della CPU** (Luis 2026-12-09, "l'avversario tira spesso da lontano al posto di cercare di
   avvicinarsi, soprattutto dalle zone centrali", con `rifiniture`, `_lontanoK` in `sim/ai.gd`): oltre `LONG_DA` 20 m
   dalla porta, con campo libero davanti (nessuno entro `LONG_FREE_M` 7 m nel cono verso la porta) la voglia di tirare

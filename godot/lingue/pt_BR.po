@@ -334,6 +334,12 @@ msgstr "No fim: +%s"
 msgid "Al volo!"
 msgstr "De voleio!"
 
+msgid "Rovesciata!"
+msgstr "Bicicleta!"
+
+msgid "Mezza rovesciata!"
+msgstr "Meia bicicleta!"
+
 msgid "Albero di Natale: due mezze punte strette dietro al centravanti."
 msgstr "Árvore de Natal: dois meias juntos atrás do centroavante."
 

@@ -193,6 +193,10 @@ func _eventi() -> void:
 		match e.type:
 			"dribble": # lo Scatto (evento 'burst') non ha giochetto
 				vista.trick(e.p)
+			"kick":
+				if String(e.get("acro", "")) != "":
+					print("prova: %s, pallone a %.1f m/s verso y %.1f" % [e.acro, float(e.v), m.ball.vy])
+				_tifo.applica(e, vista)
 			_:
 				_tifo.applica(e, vista)
 	m.events.clear()
@@ -268,6 +272,9 @@ func _prepara_scena() -> void:
 		"tiro", "piatto":
 			await _corri(1.0)
 			_calcio_da_vicino(_scena == "tiro")
+		"rovesciata", "mezza":
+			await _corri(1.0)
+			_acrobazia_da_vicino(_scena == "mezza")
 		"rimessa":
 			await _corri(1.0)
 			m.setRestart("throw", 0, 32.0, 6.0)
@@ -450,6 +457,42 @@ func _tuffo_dopo(sec: float) -> void:
 
 # mocap: il numero 9 col pallone, fermo, calcia dopo un attimo (tiro in porta o passaggio a terra a un compagno);
 # tempo rallentato per vedere il movimento in sequenza
+# tiro acrobatico (sim/acrobazie.gd): pallone alto di un compagno che arriva al n. 10 in area dal campo (rovesciata)
+# o dalla fascia (mezza), all'altezza giusta; rallenty e telecamera vicina a lui
+func _acrobazia_da_vicino(mezza: bool) -> void:
+	m.rifiniture = true
+	m.phase = "play"
+	m.restart = null
+	var p: R.Player = m.players[9]
+	var q: R.Player = m.players[7]
+	p.st.tir = 88.0
+	p.st.dri = 85.0
+	p.st.sub["vol"] = 90.0
+	p.st.sub["agi"] = 85.0
+	p.x = 0.0
+	p.y = 41.0
+	p.fx = 0.0
+	p.fy = -1.0
+	p.vx = 0.0
+	p.vy = 0.0
+	p.tx = p.x
+	p.ty = p.y
+	var b := m.ball
+	b.owner = null
+	b.last = q
+	var da := Vector2(9.0, 0.0) if mezza else Vector2(0.0, -9.0)
+	b.x = p.x + da.x
+	b.y = p.y + da.y
+	b.h = 3.0
+	var T := 0.75
+	b.vx = -da.x / T
+	b.vy = -da.y / T
+	b.vh = ((0.5 if mezza else 1.5) - 3.0 + 0.5 * C.G * T * T) / T
+	b.kick = R.Kick.make(0, q, "loft", 0.0, [], false)
+	_segui = p
+	_ts = float(_opz.get("lento", "0.3"))
+
+
 func _calcio_da_vicino(tiro: bool) -> void:
 	var p: R.Player = m.players[9]
 	var q: R.Player = m.players[10]
@@ -609,7 +652,8 @@ func _telecamera_vicina(c: Object) -> void:
 	var s := vista.flip
 	var p := Vector3(s * c.x, 0.0, -s * c.y)
 	vista.cam.fov = 50.0
-	vista.cam.look_at_from_position(p + Vector3(4.2, 2.1, 3.0), p + Vector3(0, 0.9, 0), Vector3.UP)
+	var k := float(_opz.get("lontano", "1")) # --lontano=K: telecamera K volte più lontana
+	vista.cam.look_at_from_position(p + Vector3(4.2, 2.1, 3.0) * k, p + Vector3(0, 0.9, 0), Vector3.UP)
 
 
 # ---------------------------------------------------------------- schermate e misure

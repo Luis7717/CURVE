@@ -334,6 +334,12 @@ msgstr "À la fin : +%s"
 msgid "Al volo!"
 msgstr "De volée !"
 
+msgid "Rovesciata!"
+msgstr "Retourné !"
+
+msgid "Mezza rovesciata!"
+msgstr "Ciseau !"
+
 msgid "Albero di Natale: due mezze punte strette dietro al centravanti."
 msgstr "Sapin de Noël : deux milieux offensifs serrés derrière l'avant-centre."
 

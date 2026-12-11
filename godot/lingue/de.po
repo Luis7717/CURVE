@@ -364,6 +364,12 @@ msgstr "Volleys"
 msgid "Al volo!"
 msgstr "Volley!"
 
+msgid "Rovesciata!"
+msgstr "Fallrückzieher!"
+
+msgid "Mezza rovesciata!"
+msgstr "Seitfallzieher!"
+
 msgid "Ala destra"
 msgstr "Rechter Flügel"
 

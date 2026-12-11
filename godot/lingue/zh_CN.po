@@ -334,6 +334,12 @@ msgstr "完成后：+%s"
 msgid "Al volo!"
 msgstr "凌空！"
 
+msgid "Rovesciata!"
+msgstr "倒挂金钩！"
+
+msgid "Mezza rovesciata!"
+msgstr "侧身凌空！"
+
 msgid "Albero di Natale: due mezze punte strette dietro al centravanti."
 msgstr "圣诞树：两名影锋紧贴在中锋身后。"
 

@@ -13,6 +13,7 @@ const Giocatore := preload("res://scripts/giocatore.gd")
 const MODELLO_PATH := "res://assets/models/athlete.glb"   # load() quando serve: vedi giocatore.gd
 const Mossa := preload("mosse/mossa.gd")
 const Giochetti := preload("mosse/giochetti.gd")
+const Acrobazia := preload("mosse/acrobazia.gd")
 const Corpo := preload("mosse/corpo.gd")
 const IK := preload("mosse/ik.gd")
 const FiguraMocap := preload("figura_mocap.gd")   # animazioni mocap (esultanze, parate, calci, rimessa, difesa)
@@ -116,7 +117,7 @@ const OSSA_INERZIA := ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", 
 	"foot_l", "foot_r"]
 # rami di posa() (quale posa calcolata comanda)
 enum { R_FERMO, R_CORSA, R_PALLA, R_COREO, R_MOCAP, R_SCIVOLATA, R_A_TERRA, R_TUFFO, R_FESTA, R_GIOCHETTO, R_TESTA,
-	R_CALCIO, R_CHINO, R_MANO, R_PRONTO, R_ESULTANZA }
+	R_CALCIO, R_CHINO, R_MANO, R_PRONTO, R_ESULTANZA, R_ACRO }
 const CLIP_LISCE := ["idle", "run", "sprint", "jump"]   # clip con l'interpolazione cubica (clip_lisce)
 
 # risorse e misure condivise (costruite una volta)
@@ -147,6 +148,7 @@ var _freq := NAN               # cicli al secondo dei passi di corsa e scatto (_
 var _vel := Vector2.INF        # velocità del motore lisciata (_liscia_vel)
 var _gk_pronto := false        # portiere in posa "pronto" (con margine sulla velocità)
 var _ramo := -1                # ramo di posa() del fotogramma prima (−1 = nessuno)
+var _acro := {}                # tiro acrobatico in corso {tipo, t (s dal contatto)} o {} (_acro_di, mosse/acrobazia.gd)
 var _kick_prima := 0.0
 var _yaw := 0.0                # verso del corpo a schermo (gira) e sua velocità
 var _yaw_v := 0.0
@@ -310,6 +312,9 @@ func posa(p: Object, dt: float, ctx: Dictionary) -> void:
 		_posa_esultanza(esultanza, dt, ctx)
 		return
 	var mc := mocap.aggiorna(p, dt, ctx)   # [mocap] peso della clip mocap (0 = nessuna)
+	_acro = _acro_di(p, ctx.get("m"))
+	if not _acro.is_empty() and mc > 0.0:
+		mocap._ferma()   # rovesciata / mezza rovesciata: posa calcolata, niente clip del calcio
 	# velocità per le animazioni: quella del motore lisciata (_liscia_vel), così fermo/corsa/scatto non tremolano
 	var v := _vel.length()
 	var run := clampf((v - 0.25) / RUN_FULL, 0.0, 1.0)
@@ -367,7 +372,7 @@ func posa(p: Object, dt: float, ctx: Dictionary) -> void:
 	_mc_prima = mocap.tipo if ramo == R_MOCAP else ""
 	_ramo = ramo
 	_rimetti()
-	if st == "slide" or st == "down" or (st == "dive" and p.dive != null):
+	if st == "slide" or st == "down" or (st == "dive" and p.dive != null) or ramo == R_ACRO:
 		w_idle = 1.0
 		w_run = 0.0
 	elif cele or header:
@@ -387,6 +392,14 @@ func posa(p: Object, dt: float, ctx: Dictionary) -> void:
 			var rc := mocap.ritocchi()
 			if not rc.is_empty():
 				by += _ritocchi_calcio(rc)
+		R_ACRO:   # rovesciata / mezza rovesciata (mosse/acrobazia.gd)
+			var ac := Acrobazia.posa(String(_acro.tipo), float(_acro.t), _lato_acro(p, m))
+			bx = ac.bx
+			bz = ac.bz
+			py = float(ac.py) / s
+			pz = float(ac.pz) / s
+			for r: Array in ac.rot:
+				_rot(String(r[0]), int(r[1]), float(r[2]))
 		R_SCIVOLATA:
 			bx = -1.2
 			py = 0.36 / s
@@ -466,10 +479,36 @@ func posa(p: Object, dt: float, ctx: Dictionary) -> void:
 	_inerzia(dt)
 
 
+## tiro acrobatico di p: {tipo, t} con t = s dal contatto (dopo: p.acro del motore finché è a terra; prima: il colpo
+## previsto dal motore sul volo del pallone, SimMatch.acroPrevisto), {} = nessuno
+func _acro_di(p: Object, m: Object) -> Dictionary:
+	var a: Variant = p.get("acro")
+	if not (a is String):
+		return {}   # raccattapalle e figure senza i campi del motore
+	if a != "" and p.state == "down":
+		return {"tipo": a, "t": float(p.acroT)}
+	if m != null and p.state == "play" and m.has_method("acroPrevisto"):
+		var pr: Dictionary = m.acroPrevisto(p)
+		if not pr.is_empty():
+			return {"tipo": pr.tipo, "t": -float(pr.t)}
+	return {}
+
+
+## mezza rovesciata: +1 / −1 = da che parte si inclina il corpo (lontano dalla porta, la gamba che calcia verso di lei)
+func _lato_acro(p: Object, m: Object) -> float:
+	if m == null:
+		return 1.0
+	var gy: float = (-1.0 if p.team else 1.0) * 50.0
+	var cr: float = p.fx * (gy - p.y) - p.fy * (0.0 - p.x)   # > 0: porta alla sinistra di chi guarda (fx, fy)
+	return -1.0 if cr > 0.0 else 1.0
+
+
 # quale posa calcolata comanda adesso (stesso ordine di prima: la prima che vale vince)
 func _ramo_di(st: String, p: Object, coreo: bool, cele: bool, trick: bool, header: bool, in_mano: bool, run: float, col_palla: bool) -> int:
 	if coreo:
 		return R_COREO
+	if not _acro.is_empty():
+		return R_ACRO
 	if mocap.al_posto_delle_pose():
 		return R_MOCAP
 	if st == "slide":

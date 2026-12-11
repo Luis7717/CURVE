@@ -108,6 +108,8 @@ const FermatempoTesta := preload("res://scripts/partita/fermatempo_testa.gd")
 const ParataRegia := preload("res://scripts/partita/parata_regia.gd")
 const TimerRallenty := preload("res://scripts/partita/timer_rallenty.gd")
 const DribblingRegia := preload("res://scripts/partita/dribbling_regia.gd")
+const RallentyDribblato := preload("res://scripts/partita/rallenty_dribblato.gd")
+const ACRO_SCRITTA := {"rovesciata": "Rovesciata!", "mezza": "Mezza rovesciata!"} # tiri acrobatici (sim/acrobazie.gd)
 const CambiPartita := preload("res://scripts/partita/cambi_partita.gd")
 const CambioRegia := preload("res://scripts/partita/cambio_regia.gd")
 const NomiGiocatori := preload("res://scripts/partita/nomi_giocatori.gd")
@@ -177,6 +179,7 @@ var _anteprima_viva := false
 var _inizio_ms := 0
 var _seme_partita := 0
 var _rallenty := TimerRallenty.new()  # timer di 10 s veri del rallenty col pallone (timer_rallenty.gd)
+var _dribblato := RallentyDribblato.new() # rallenty quando l'avversario mi salta col dribbling (telecamera uguale)
 var _drib := DribblingRegia.new()     # regia del dribbling della persona: rallenty e telecamera girata (dribbling_regia.gd)
 var nomi: NomiGiocatori = null        # nomi sopra i giocatori (nomi_giocatori.gd, Impostazioni → settings.nomi)
 var _testa_reale := -1.0       # secondi veri dall'apertura del fermatempo del colpo di testa (−1 = chiuso)
@@ -572,6 +575,8 @@ func velocita_voluta() -> float:
 		return GK_SLOW
 	if drib >= 0.0:
 		return drib
+	if _dribblato.velocita() >= 0.0:
+		return _dribblato.velocita()
 	if duel:
 		return DUEL_SLOW
 	if flee:
@@ -619,6 +624,7 @@ func _passi_motore(dt: float) -> void:
 			break
 		m.step(sdt / n)
 	_drib.passo(m, me, sdt, ts)
+	_dribblato.passo(sdt, m.phase == "play")
 	if replay != null and replay.festa_finita():
 		_fine_festa_gol()
 	if allenamento != null:
@@ -673,6 +679,7 @@ func _eventi() -> void:
 			_fallo_nel_passo = true
 	for e: Dictionary in m.events:
 		_drib.evento(e, me)
+		_dribblato.evento(e, me)
 		_evento(e, adv)
 		tifo_eventi.applica(e, vista, audio)
 		if cronaca != null:
@@ -693,7 +700,7 @@ func _evento(e: Dictionary, adv: bool) -> void:
 				elif e.get("sponda", false):
 					hud.big("Sponda!", "", 800)
 				else:
-					hud.big("Colpo di testa!" if e.kind == "header" else "Al volo!", "", 900)
+					hud.big("Colpo di testa!" if e.kind == "header" else String(ACRO_SCRITTA.get(String(e.get("acro", "")), "Al volo!")), "", 900)
 		"head_win":
 			if int(e.team) == me:
 				gesti.cancel() # una linea a metà (es. difesa) non vale: ora si disegna il colpo di testa
@@ -1364,6 +1371,35 @@ func _salva_schermata(percorso: String) -> void:
 	print("schermata %s %dx%d errore=%d" % [percorso, img.get_width(), img.get_height(), err])
 
 
+## prova --scena=rovesciata|mezza: pallone alto lanciato da un compagno verso l'attaccante della CPU davanti alla nostra
+## porta, che arriva dal campo (rovesciata) o dalla fascia (mezza), all'altezza giusta per il colpo acrobatico
+func _scena_acrobazia(mezza: bool) -> void:
+	_metti_in_gioco()
+	var tm := 1 - me
+	var d := 1.0 if tm == 0 else -1.0 # verso d'attacco della CPU (la squadra 0 attacca verso +y)
+	var att: R.Player = m.team(tm)[9]
+	var cr: R.Player = m.team(tm)[7]
+	att.st.tir = 88.0
+	att.st.dri = 85.0
+	att.st.sub["vol"] = 90.0
+	att.st.sub["agi"] = 85.0
+	_sposta(att, 0.0, d * (C.HL - 9.0))
+	_sposta(cr, 20.0 if mezza else 0.0, d * (C.HL - 30.0))
+	var b := m.ball
+	b.owner = null
+	b.last = cr
+	var da := Vector2(6.0, 0.0) if mezza else Vector2(0.0, -6.0 * d)
+	b.x = att.x + da.x
+	b.y = att.y + da.y
+	b.h = 2.5
+	var T := 0.5
+	b.vx = -da.x / T
+	b.vy = -da.y / T
+	b.vh = (1.5 - 2.5 + 0.5 * C.G * T * T) / T
+	b.kick = R.Kick.make(tm, cr, "loft", 0.0, [], false)
+	m.ctrl[me] = m.team(me)[4]
+
+
 ## situazioni da fotografare: la partita si mette lì e poi va avanti da sola (col motore vero)
 func _prepara_scena(nome: String) -> void:
 	await get_tree().create_timer(0.4).timeout
@@ -1425,6 +1461,8 @@ func _prepara_scena(nome: String) -> void:
 					_sposta(m.team(1 - me)[0], 12.0, dt_ * (C.HL - 1.0))
 					gesti.cancel()
 					m.userHeader(me, {"goal": true, "tx": -1.5, "th": 1.0})
+		"rovesciata", "mezza": # attaccante della CPU con la porta alle spalle (o di lato): tiro acrobatico (sim/acrobazie.gd)
+			_scena_acrobazia(nome == "mezza")
 		"testa_difesa", "testa_difesa_linea", "testa_passaggio", "testa_passaggio_linea", "testa_fascia":
 			_scena_testa_contesa(nome)
 		"curva", "prima": # curva: passaggio curvo disegnato e tenuto (volo alto a effetto); prima: calcio di prima in attesa

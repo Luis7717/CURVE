@@ -334,6 +334,12 @@ msgstr "完了時: +%s"
 msgid "Al volo!"
 msgstr "ボレー!"
 
+msgid "Rovesciata!"
+msgstr "オーバーヘッドキック!"
+
+msgid "Mezza rovesciata!"
+msgstr "ボレーシザース!"
+
 msgid "Albero di Natale: due mezze punte strette dietro al centravanti."
 msgstr "クリスマスツリー: CFの後ろに2人のシャドーが中央寄りに並ぶ。"
 

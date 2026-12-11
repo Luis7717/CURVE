@@ -26,9 +26,10 @@ const CAPIENZA := int(DURATA / PASSO) + 2
 const TOLLERANZA := 1e-4       # s: m.time somma tanti passi e può restare un pelo sotto il PASSO
 
 # campi del giocatore: i primi N_NUM si interpolano tra due campioni, gli altri si prendono dal più vicino
-const CAMPI_G: Array[StringName] = [&"x", &"y", &"fx", &"fy", &"vx", &"vy", &"kickAnim", &"t",
-	&"state", &"sprint", &"dive", &"cele", &"warn", &"off"]
-const N_NUM_G := 8
+# (acro / acroT: tiri acrobatici, sim/acrobazie.gd: nel replay si rivede la rovesciata)
+const CAMPI_G: Array[StringName] = [&"x", &"y", &"fx", &"fy", &"vx", &"vy", &"kickAnim", &"t", &"acroT",
+	&"state", &"sprint", &"dive", &"cele", &"warn", &"off", &"acro"]
+const N_NUM_G := 9
 const CAMPI_P: Array[StringName] = [&"x", &"y", &"h", &"vx", &"vy", &"vh", &"owner", &"kick", &"shot"]
 const N_NUM_P := 6
 const CAMPI_M: Array[StringName] = [&"phase", &"restart"]

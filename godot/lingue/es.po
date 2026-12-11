@@ -364,6 +364,12 @@ msgstr "Voleas y remates girados"
 msgid "Al volo!"
 msgstr "¡De volea!"
 
+msgid "Rovesciata!"
+msgstr "¡Chilena!"
+
+msgid "Mezza rovesciata!"
+msgstr "¡Media chilena!"
+
 msgid "Ala destra"
 msgstr "Extremo derecho"
 

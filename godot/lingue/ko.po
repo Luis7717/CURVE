@@ -340,6 +340,12 @@ msgstr "완료 시: +%s"
 msgid "Al volo!"
 msgstr "발리!"
 
+msgid "Rovesciata!"
+msgstr "오버헤드킥!"
+
+msgid "Mezza rovesciata!"
+msgstr "시저스킥!"
+
 msgid "Albero di Natale: due mezze punte strette dietro al centravanti."
 msgstr "크리스마스 트리: 중앙 공격수 뒤에 좁게 선 공격형 미드필더 2명."
 
