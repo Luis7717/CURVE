@@ -267,7 +267,9 @@
   30% nel giochetto e nel sorpasso, poi torna normale piano, `USCITA_K`), la telecamera gira di 45° intorno al
   portatore (dalla parte opposta al lato del dribbling, dal 2026-11-26), più bassa e vicina (`dribble_view` in `camfit.gd`, `_drib_step` in
   `telecamera_partita.gd`), poi torna dritta da sola; il timer del rallenty non conta. **Giochetti a velocità normale** (Luis 2026-12-12, "sposta solo la telecamera, mettile a velocità
-  normale"): `TS_CORSA` e `TS_GIOCHETTO` = 1, resta solo il giro della telecamera; i test delle gambe misurano le
+  normale"): `TS_CORSA` e `TS_GIOCHETTO` = 1, resta solo il giro della telecamera; poi 0,8 (Luis 2026-12-13, "troppo
+veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video si rifanno con `partita.tscn --
+--scena=dribbling_ok --giochetto=ID --ts-skill=X` e `--write-movie`); i test delle gambe misurano le
   coreografie al passo del vecchio rallenty (`TS_MISURA` 0,3). Nel motore (solo con
   `rifiniture`, `dribShow` in `sim/duel.gd`): riuscito = il portatore frena davanti al difensore, finta di lato dal
   lato opposto per `DRIB_SHOW_T` 0,35 s col giochetto a schermo (difensore battuto che si butta verso la finta e

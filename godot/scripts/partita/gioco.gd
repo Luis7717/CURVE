@@ -1863,6 +1863,8 @@ func _scena_dribbling(att: R.Player, nome: String) -> void:
 	m.ctrl[me] = att
 	if _opzioni.has("giochetto"):   # --giochetto=ID: giochetto fisso (sim/skill.gd)
 		m.skillForza = String(_opzioni.giochetto)
+	if _opzioni.has("ts-skill"):    # --ts-skill=X: velocità del tempo nel giochetto (prove per scegliere il rallenty)
+		_drib.ts_prova = clampf(float(_opzioni["ts-skill"]), 0.05, 1.0)
 	while not m.duelFor(me):
 		await get_tree().process_frame
 	await get_tree().create_timer(0.6).timeout

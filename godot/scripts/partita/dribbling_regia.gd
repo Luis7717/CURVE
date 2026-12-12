@@ -9,10 +9,10 @@
 #   "uscita"    il tempo torna normale (lentamente) e la telecamera torna dritta
 extends RefCounted
 
-# Luis 2026-12-12 ("rallenta un pochino meno... sposta solo la telecamera, mettile a velocità normale"): niente più
-# rallenty, il giochetto va a velocità normale e resta solo la telecamera che gira (prima 0,4 e 0,3)
-const TS_CORSA := 1.0        # velocità del tempo mentre il portatore va verso il difensore
-const TS_GIOCHETTO := 1.0    # ... durante il giochetto, lo scatto oltre il difensore o il contrasto
+# Luis 2026-12-12 ("mettile a velocità normale", prima 0,4 e 0,3), poi 2026-12-13 ("troppo veloci", scelto tra 5 video
+# dal 10% al 50% più lento: "20% è perfetto"): il giochetto va all'80% e la telecamera gira come prima
+const TS_CORSA := 0.8        # velocità del tempo mentre il portatore va verso il difensore
+const TS_GIOCHETTO := 0.8    # ... durante il giochetto, lo scatto oltre il difensore o il contrasto
 # riuscito: dopo lo scatto il rallenty resta ancora tanto (s di partita). Era 0,4 (1,3 s veri al 30%) e poi il tempo
 # tornava normale piano: a schermo il portatore sembrava fermarsi dopo il dribbling (Luis 2026-11-25, "è migliorato
 # ma sembra ancora che si fermi"); ora il sorpasso si vede appena e si riparte di corsa (USCITA_K_OK)
@@ -50,6 +50,7 @@ var ok := true               # esito (vale dalla fase "giochetto")
 var resta := 0.0             # s di partita che restano nella fase "giochetto"
 var dopo := DOPO_OK          # riuscito: rallenty dopo lo scatto (s di partita; secondo il giochetto)
 var yaw := 0.0               # angolo voluto della telecamera (spazio orientato di camfit.gd: 0 = verso la porta avversaria)
+var ts_prova := -1.0         # solo prove (--ts-skill=X di gioco.gd): velocità del tempo nella corsa e nel giochetto
 
 
 ## a ogni fotogramma dopo i passi del motore (sdt = tempo di partita passato). ts = velocità del tempo attuale.
@@ -105,9 +106,9 @@ func evento(e: Dictionary, me: int) -> void:
 func velocita() -> float:
 	match fase:
 		"corsa":
-			return TS_CORSA
+			return ts_prova if ts_prova >= 0.0 else TS_CORSA
 		"giochetto":
-			return TS_GIOCHETTO
+			return ts_prova if ts_prova >= 0.0 else TS_GIOCHETTO
 	return -1.0
 
 
