@@ -10,6 +10,7 @@ const Salv := preload("res://scripts/carriera/salvataggio.gd")
 const Ruoli := preload("res://sim/ruoli.gd")
 const Sotto := preload("res://sim/sottostat.gd")
 const JS := preload("res://scripts/carriera/js.gd")
+const Pacchetti := preload("res://scripts/carriera/pacchetti.gd")
 const DIR := "user://test_tipi_giocatore/"
 const N := 60
 
@@ -155,5 +156,60 @@ func test_campione_cambia_ruolo_e_tipo() -> bool:
 	c2.percorso = c.percorso
 	check(c2.load(), "si ricarica")
 	eq(Ruoli.tipo_di(c2.player(ch.id)), "Marcatore", "salvato")
+	c.reset()
+	return done()
+
+
+# giocatori dei salvataggi di prima (Luis 2026-12-12): tipo più vicino alle statistiche, valutazione uguale, seconde
+# scelte secondo la rarità, una volta sola; il campione resta com'è
+func test_rosa_di_prima_prende_tipi_e_seconde() -> bool:
+	DirAccess.make_dir_recursive_absolute(DIR)
+	var c := CarrieraScript.new()
+	c.percorso = DIR + "prima.json"
+	Salv.cancella(c.percorso)
+	c.create("Prova Prima", 2, 91)
+	c.addChampion({"name": "Campione", "ruolo": "TD", "look": {}, "num": 7})
+	var ovr := {}
+	var alza := 0
+	for p: Dictionary in c.s.squad: # qualche argento, oro e fuoriclasse (la rosa nuova è tutta bronzo)
+		if not p.get("champ", false) and p.ruolo != "P" and alza < 6:
+			for k: String in p.sub:
+				p.sub[k] = mini(99, int(p.sub[k]) + 8 + 6 * alza)
+			Sotto.ricalcola(p)
+			alza += 1
+	for p: Dictionary in c.s.squad:
+		if not p.get("champ", false):
+			for k: String in ["tipo", "seconde", "nSeconde"]:
+				p.erase(k)
+			p["ruolo2"] = Ruoli.SECONDE.get(p.ruolo, [null])[0] if Ruoli.SECONDE.get(p.ruolo) is Array else p.get("ruolo2")
+		ovr[p.id] = CarrieraScript.overall(p)
+	c.s.erase("tipiRosa")
+	c.novita()
+	eq(c.s.get("tipiRosa"), true, "fatto una volta")
+	var visti := {}
+	for p: Dictionary in c.s.squad:
+		eq(CarrieraScript.overall(p), ovr[p.id], "%s: stessa valutazione" % p.name)
+		if p.get("champ", false):
+			check(not p.has("tipo"), "il campione non prende un tipo")
+			continue
+		if p.ruolo == "P":
+			continue
+		check(Ruoli.tipo_di(p) != "", "%s (%s) ha un tipo" % [p.name, p.ruolo])
+		var attese := int(Pacchetti.SECONDE_RARITA[Pacchetti.rarita(ovr[p.id])])
+		eq(Ruoli.seconde_di(p).size(), attese, "%s %d: seconde secondo la rarità" % [p.name, ovr[p.id]])
+		visti[Pacchetti.rarita(ovr[p.id])] = true
+	check(visti.size() >= 2, "rarità diverse nella rosa (%s)" % [visti.keys()])
+	var copia: Array = c.s.squad.duplicate(true)
+	c.novita()
+	eq(c.s.squad, copia, "la seconda volta non cambia niente")
+	# tipo scelto dalle statistiche: un ATT fortissimo di testa e lento diventa Prima punta
+	var att: Dictionary = c.s.squad.filter(func(p: Dictionary) -> bool: return p.ruolo == "ATT" and not p.get("champ", false))[0]
+	att.erase("tipo")
+	for k: String in ["ele", "frz"]:
+		att.sub[k] = 95
+	att["tes"] = 95
+	for k: String in ["vmax", "acc", "agi", "drb"]:
+		att.sub[k] = 40
+	eq(Ruoli.tipo_adatto(att), "Prima punta", "testa e forza = Prima punta")
 	c.reset()
 	return done()

@@ -171,9 +171,11 @@ func test_salvataggio_vecchio_riceve_i_ruoli() -> bool:
 		visti[p.get("ruolo")] = true
 		if p.pos == "P":
 			check(not p.has("ruolo2"), "il portiere non ha seconda scelta")
-		else:
-			check(Ruoli.valido(p.get("ruolo2")) and p.ruolo2 != p.ruolo and p.ruolo2 != "P", "%s: seconda scelta diversa dal ruolo" % p.name)
-		for k: String in CarrieraScript.STAT_KEYS + ["tes", "pos", "age"]:
+		else: # Luis 2026-12-12: anche i giocatori di prima prendono tipo e seconde secondo la rarità
+			eq(Ruoli.seconde_di(p).size(), int(c.Pacchetti.SECONDE_RARITA[c.Pacchetti.rarita(CarrieraScript.overall(p))]), "%s: seconde secondo la rarità" % p.name)
+			check(not Ruoli.seconde_di(p).has(p.ruolo), "%s: seconda scelta diversa dal ruolo" % p.name)
+			check(Ruoli.tipo_di(p) != "" or p.get("champ", false), "%s: ha un tipo" % p.name)
+		for k: String in ["pos", "age"]:
 			eq(p[k], f[k], "%s: %s non cambia" % [p.name, k])
 		var i: int = titolari.find(p.id)
 		if i >= 0 and Ruoli.gruppo(FR[i]) == p.pos:
@@ -329,6 +331,7 @@ func test_terzini_mai_ali() -> bool:
 			break
 	check(td != null, "la rosa nuova ha un terzino destro")
 	td["ruolo2"] = "AD"
+	td.erase("nSeconde") # carta bronzo: senza seconde; qui gliene diamo una
 	c.save()
 	var c2 := CarrieraScript.new()
 	c2.percorso = c.percorso
@@ -401,7 +404,8 @@ func test_auto_lineup_mette_ognuno_nel_suo_ruolo() -> bool:
 			for b in range(a + 1, 11):
 				var pa: Dictionary = c.player(c.s.lineup[a])
 				var pb: Dictionary = c.player(c.s.lineup[b])
-				check(CarrieraScript.overallAs(pa, FR[b]) + CarrieraScript.overallAs(pb, FR[a]) <= CarrieraScript.overallAs(pa, FR[a]) + CarrieraScript.overallAs(pb, FR[b]),
+				# la formazione automatica guarda quanto rende coi pesi del posto (_punti_posto), non la valutazione
+				check(c._punti_posto(pa, FR[b]) + c._punti_posto(pb, FR[a]) <= c._punti_posto(pa, FR[a]) + c._punti_posto(pb, FR[b]) + 1e-6,
 					"%s: scambiare i posti %d e %d non migliora" % [f, a, b])
 	c.s.formation = "4-4-2"
 	c.autoLineup()

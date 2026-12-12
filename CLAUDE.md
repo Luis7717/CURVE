@@ -1144,6 +1144,11 @@
   `TIPI`, e `GENERICO`/`TES_GRUPPO` se cambia la linea), mette i nuovi, valutazione nel ruolo nuovo uguale a quella
   di prima, seconda scelta rifatta; mai da o verso la porta. Controllo `test_aspetto_ruolo_e_tipo_del_campione`. Scritto in giallo sotto il ruolo nelle Statistiche
   (`TipoGiocatore`). Test `tests/test_tipi_giocatore.gd`, controllo `test_editor_tipo_del_campione`.
+  **Giocatori già in rosa** (Luis 2026-12-12, "aggiusta anche i giocatori già presenti"): una volta sola
+  (`_tipi_rosa` in `novita()`, chiave nuova `s.tipiRosa`) chi non ha un tipo prende quello più vicino alle sue
+  statistiche (`Ruoli.tipo_adatto`, poi `cambia_ruolo` sullo stesso ruolo: valutazione uguale) e chi non ha già le
+  seconde dei pacchetti nuovi (`seconde`/`nSeconde`) le prende secondo la rarità (`_seconde_rarita`); anche la rosa
+  di una carriera nuova segue la rarità. Il campione no. Test `test_rosa_di_prima_prende_tipi_e_seconde`.
 - **Scritte in alto dei menu** (Luis 2026-12-11, "in alto e della dimensione del testo, con un contorno giallo,
   rettangolare e con gli angoli belli arrotondati"): `toast()` → `_mostra_flash` in `schermata.gd`: riquadro scuro
   col bordo giallo di 2 px e raggio 16 (variante `Flash` del tema, poi `tools/crea_tema.gd` rigenera

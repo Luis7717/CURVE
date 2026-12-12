@@ -278,6 +278,27 @@ static func punti_tipo(r: String, nome: String, quanti: int = 3) -> Array:
 	return [forti, deboli]
 
 
+## tipo del ruolo che somiglia di più alle statistiche che il giocatore ha già (giocatori dei salvataggi di prima,
+## Luis 2026-12-12): per ogni tipo, somma degli spostamenti × quanto la statistica sta sopra/sotto la sua media
+static func tipo_adatto(p: Dictionary) -> String:
+	var tt := tipi(di(p))
+	var meglio := ""
+	var punti := -INF
+	for nome: String in tt:
+		var sp: Dictionary = tt[nome]
+		var media := 0.0
+		for k: String in sp:
+			media += _stat(p, k)
+		media /= maxf(1.0, float(sp.size()))
+		var v := 0.0
+		for k: String in sp:
+			v += float(sp[k]) * (_stat(p, k) - media)
+		if v > punti:
+			punti = v
+			meglio = nome
+	return meglio
+
+
 ## tipo del giocatore se vale per il suo ruolo, sennò "" (cambiato ruolo, salvataggi vecchi)
 static func tipo_di(p: Dictionary) -> String:
 	var t: Variant = p.get("tipo")

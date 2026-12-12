@@ -500,6 +500,8 @@ func _rosa_nuova() -> void:
 		quanti[g] = k + 1
 		var lista: Array = ROSA_NUOVA.get(g, [])
 		_nasce(p, lista[k % lista.size()] if not lista.is_empty() else "P")
+		_seconde_rarita(p)
+	s["tipiRosa"] = true # tipi e seconde già giusti: _tipi_rosa non la ritocca
 	autoLineup()
 	s.teams.me.rating = myRating()
 
@@ -1619,6 +1621,7 @@ func novita() -> void:
 	if not s.get("coppe") is Array:
 		s["coppe"] = []
 	Pacchetti.prepara(s) # pacchetti di giocatori (Luis 2026-12-01): s.pacchetti con i valori predefiniti
+	_tipi_rosa()
 	Obiettivi.prepara(s) # obiettivi giornalieri e traguardi (Luis 2026-12-02): s.obiettivi con i valori predefiniti
 	_rialza_livelli()
 	if tempo1min and s.get("tempo1min") != true and s.get("settings") is Dictionary:
@@ -1687,6 +1690,37 @@ func _ruoli_rosa() -> void:
 	for p: Dictionary in s.squad:
 		if prima.has(p.id) and JS.is_integer(p.get("pot")):
 			p.pot = int(p.pot) + overall(p) - int(prima[p.id])
+
+
+## seconde scelte secondo la rarità (Pacchetti.SECONDE_RARITA: bronzo 0, argento 1, oro 2, fuoriclasse 3) per un
+## giocatore della mia rosa che non è il campione né un portiere
+func _seconde_rarita(p: Dictionary) -> void:
+	if not ruoli or p.get("champ", false) or Ruoli.di(p) == "P":
+		return
+	var n := int(Pacchetti.SECONDE_RARITA.get(Pacchetti.rarita(overall(p)), 1))
+	Ruoli.dai_seconde(p, n, JS.rng32(Asp.hash32("seconde", s.get("semeB", 0), p.id)))
+
+
+## giocatori dei salvataggi di prima (Luis 2026-12-12, "con la stessa logica dei ruoli/rarità/tipologia aggiusta
+## anche i giocatori già presenti"), una volta sola (chiave nuova `s.tipiRosa`): chi non ha un tipo prende quello
+## più vicino alle sue statistiche (Ruoli.tipo_adatto, spostamenti del tipo con la valutazione uguale) e chi non ha
+## già le seconde dei pacchetti nuovi le prende secondo la rarità. Il campione no: lo sceglie lui dal menu Aspetto.
+func _tipi_rosa() -> void:
+	if not ruoli or s.get("tipiRosa") == true:
+		return
+	for p: Dictionary in s.squad:
+		if p.get("champ", false) or Ruoli.di(p) == "P" or not Ruoli.valido(p.get("ruolo")):
+			continue
+		if Ruoli.tipo_di(p) == "":
+			var prima := overall(p)
+			var t := Ruoli.tipo_adatto(p)
+			if t != "":
+				Ruoli.cambia_ruolo(p, Ruoli.di(p), t)
+			if JS.is_integer(p.get("pot")):
+				p.pot = int(p.pot) + overall(p) - prima
+		if not p.has("seconde") and not p.has("nSeconde"):
+			_seconde_rarita(p)
+	s["tipiRosa"] = true
 
 
 ## esultanza del giocatore p (campo "esultanza" del campione, fase C): senza campo, o sbagliato, la predefinita.
