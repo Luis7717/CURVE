@@ -139,6 +139,41 @@ static func scelte(chiave: String) -> Array:
 	return ISTRUZIONI[chiave][1] if ISTRUZIONI.has(chiave) else []
 
 
+## momento dell'istruzione (CON_PALLA, OFFENSIVA, DIFENSIVA); "" se non esiste
+static func momento(chiave: String) -> String:
+	return String(ISTRUZIONI[chiave][0]) if ISTRUZIONI.has(chiave) else ""
+
+
+## Con la palla e Fase offensiva vengono dal compito (Luis 2026-12-12: "non la sceglie più il giocatore ma deriva
+## dalle tipologie"), la Fase difensiva resta di chi gioca: istruzioni d con quelle due rimesse come le vuole il
+## compito di d (Standard = Equilibrato). Se la fase difensiva è quella di mezzo prende quella del compito.
+static func dal_compito(d: Variant, ruolo: String) -> Dictionary:
+	var r := pulisci(d)
+	var valore: Variant = r.get(Compiti.CHIAVE)
+	var dal_c := Compiti.istruzioni(ruolo, valore)
+	for k: String in r.keys():
+		if k != Compiti.CHIAVE and momento(k) != DIFENSIVA:
+			r.erase(k)
+	for k: String in dal_c:
+		if momento(k) != DIFENSIVA or not r.has(k):
+			r[k] = dal_c[k]
+	return pulisci(r)
+
+
+## spiegazione di quello che il compito fa con la palla e in fase offensiva (righe "Con la palla: ...")
+static func righe_compito(ruolo: String, valore: Variant) -> Array:
+	var dal_c := Compiti.istruzioni(ruolo, valore)
+	var out: Array = []
+	for k: String in del_ruolo(ruolo):
+		if momento(k) == DIFENSIVA:
+			continue
+		var v: String = String(dal_c.get(k, base(k)))
+		for sc: Array in scelte(k):
+			if sc[0] == v:
+				out.append([nome(k), String(sc[1]), String(sc[2])])
+	return out
+
+
 static func nome(chiave: String) -> String:
 	return String(ISTRUZIONI[chiave][0]) if ISTRUZIONI.has(chiave) else ""
 

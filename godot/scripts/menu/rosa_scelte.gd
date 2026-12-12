@@ -150,7 +150,7 @@ static func _voce(voce: Dictionary, on: bool, scegli: Callable) -> Button:
 	var nome := U.testo(str(voce.nome), 16, T.GOLD if on else T.TXT, T.PESO_NERO)
 	var sp := U.paragrafo(str(voce.spiega), 12, T.TXT if on else T.NOTE)
 	sp.add_theme_constant_override("line_spacing", -2)
-	sp.max_lines_visible = 2
+	sp.max_lines_visible = int(voce.get("righe", 2)) # compito: spiegazione + con la palla + fase offensiva
 	for l: Label in [nome, sp]:
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(l)

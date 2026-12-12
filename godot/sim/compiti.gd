@@ -13,7 +13,7 @@ extends RefCounted
 
 const CHIAVE := "compito"
 const STANDARD := "Standard"
-const STANDARD_SPIEGA := "Le zone di sempre del ruolo; le istruzioni si scelgono una per una."
+const STANDARD_SPIEGA := "Le zone di sempre del ruolo."
 
 ## nomi dei modi
 const MODI := {

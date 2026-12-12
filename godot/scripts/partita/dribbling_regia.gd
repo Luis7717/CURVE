@@ -9,8 +9,10 @@
 #   "uscita"    il tempo torna normale (lentamente) e la telecamera torna dritta
 extends RefCounted
 
-const TS_CORSA := 0.4        # velocità del tempo mentre il portatore va verso il difensore
-const TS_GIOCHETTO := 0.3    # ... durante il giochetto, lo scatto oltre il difensore o il contrasto
+# Luis 2026-12-12 ("rallenta un pochino meno... sposta solo la telecamera, mettile a velocità normale"): niente più
+# rallenty, il giochetto va a velocità normale e resta solo la telecamera che gira (prima 0,4 e 0,3)
+const TS_CORSA := 1.0        # velocità del tempo mentre il portatore va verso il difensore
+const TS_GIOCHETTO := 1.0    # ... durante il giochetto, lo scatto oltre il difensore o il contrasto
 # riuscito: dopo lo scatto il rallenty resta ancora tanto (s di partita). Era 0,4 (1,3 s veri al 30%) e poi il tempo
 # tornava normale piano: a schermo il portatore sembrava fermarsi dopo il dribbling (Luis 2026-11-25, "è migliorato
 # ma sembra ancora che si fermi"); ora il sorpasso si vede appena e si riparte di corsa (USCITA_K_OK)

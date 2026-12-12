@@ -5043,3 +5043,6 @@ msgstr "강점: %s · 약점: %s"
 
 msgid "Cambiando ruolo o tipo le statistiche si spostano dove servono: la valutazione resta la stessa."
 msgstr "포지션이나 유형을 바꾸면 능력치가 필요한 곳으로 옮겨집니다. 평점은 그대로입니다."
+
+msgid "Le zone di sempre del ruolo."
+msgstr "포지션의 평소 구역."

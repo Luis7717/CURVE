@@ -5044,3 +5044,6 @@ msgstr "Stark: %s · Schwach: %s"
 
 msgid "Cambiando ruolo o tipo le statistiche si spostano dove servono: la valutazione resta la stessa."
 msgstr "Bei Wechsel von Position oder Typ wandern die Werte dorthin, wo sie gebraucht werden: die Wertung bleibt gleich."
+
+msgid "Le zone di sempre del ruolo."
+msgstr "Die üblichen Zonen der Position."

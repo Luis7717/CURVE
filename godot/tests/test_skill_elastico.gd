@@ -24,7 +24,7 @@ const V_VERSO := 1.0          # m/s: sopra, il pallone sta andando da quella par
 ## giochetto). Ritorna {tg, t0, t1, righe: [{t, x, z}], pausa, scatto, scatto_t, piede, estremi: [x a ogni cambio di
 ## verso], fuori (x più verso la finta), dopo (x 0,16 s dopo lo scatto)}: x = pallone di lato rispetto al corpo, + =
 ## lato scelto; tra il primo tocco (t0) e l'ultimo (t1)
-static func onda(id: String, dt: float = DT * Regia.TS_GIOCHETTO) -> Dictionary:
+static func onda(id: String, dt: float = DT * 0.3) -> Dictionary:
 	var s := TD.setup(TD.first_ok_seed(), 5.0)
 	var m: SimMatchScript = s[0]
 	m.rifiniture = true

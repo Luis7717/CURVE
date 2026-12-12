@@ -19,6 +19,9 @@ const USCITA_T := 0.15       # s di partita: finito il rallenty della regia il t
 # m per fotogramma vero rispetto al corpo (0,3 m = 18 m/s a schermo: più di un calcio)
 const SALTO_CAVIGLIA := 0.3
 const SALTO_GINOCCHIO := 0.3
+# passo di misura delle coreografie: quello del vecchio rallenty (0,3). Dal 2026-12-12 i giochetti vanno a velocità
+# normale (Luis), quindi a schermo ogni fotogramma muove circa 3 volte tanto: qui si controlla la forma del movimento
+const TS_MISURA := 0.3
 # m: quanto possono entrare una nell'altra le due gambe (capsule: stinco 0,075 e coscia 0,106 di raggio a schermo);
 # un po' ci sta (piedi che stringono il pallone, ginocchia che si sfiorano), di più si vedono attraversarsi
 const DENTRO_GAMBE := 0.12
@@ -89,7 +92,7 @@ static func dentro_gambe(seg: Array) -> Array:
 
 # velocità del tempo a schermo `t` s di partita dopo l'esito (regia del dribbling: rallenty fino a `fine_r`, poi normale)
 static func tempo_a(t: float, fine_r: float) -> float:
-	return lerpf(Regia.TS_GIOCHETTO, 1.0, clampf((t - fine_r) / USCITA_T, 0.0, 1.0))
+	return lerpf(TS_MISURA, 1.0, clampf((t - fine_r) / USCITA_T, 0.0, 1.0))
 
 
 # motore e coreografie insieme come vista.gd; per "p" (portatore) e "o" (difensore): salto massimo per fotogramma di

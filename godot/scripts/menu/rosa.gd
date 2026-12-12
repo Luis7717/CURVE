@@ -1157,6 +1157,8 @@ func _mostra_menu(quale: String) -> void:
 			if not Istr.Compiti.del_ruolo(ruolo).is_empty(): # il compito in cima (Luis 2026-12-06, i ruoli di FC)
 				voci.append(_voce_compito(c.istruzioni(g.id), ruolo))
 			for k: String in Istr.del_ruolo(ruolo):
+				if Istr.momento(k) != Istr.DIFENSIVA: # con la palla e fase offensiva vengono dal compito (Luis 2026-12-12)
+					continue
 				var ora := Istr.di(c.istruzioni(g.id), k)
 				voci.append({"id": k, "nome": "%s: %s" % [Lingua.t(Istr.nome(k)), Lingua.t(Istr.nome_scelta(k, ora))], "spiega": Istr.scelte(k)[Istr.verso(c.istruzioni(g.id), k) + 1][2]})
 			sopra = _zone_testa(g, ruolo, c.istruzioni(g.id))
@@ -1164,7 +1166,7 @@ func _mostra_menu(quale: String) -> void:
 			titolo_menu = "Compito"
 			var ora_c: String = String(c.istruzioni(g.id).get(Istr.Compiti.CHIAVE, ""))
 			scelto = ora_c.get_slice("/", 0) if not Istr.Compiti.modo(ruolo, ora_c).is_empty() else "standard"
-			voci.append({"id": "standard", "nome": Istr.Compiti.STANDARD, "spiega": Istr.Compiti.STANDARD_SPIEGA})
+			voci.append({"id": "standard", "nome": Istr.Compiti.STANDARD, "spiega": _spiega_compito(Istr.Compiti.STANDARD_SPIEGA, ruolo, ""), "righe": 5})
 			for cp: Array in Istr.Compiti.del_ruolo(ruolo):
 				voci.append({"id": cp[0], "nome": cp[1], "spiega": cp[2]})
 		elif pz[2] == Istr.Compiti.CHIAVE: # i modi di un compito, con le zone senza e con la palla
@@ -1175,7 +1177,7 @@ func _mostra_menu(quale: String) -> void:
 				var valore := "%s/%s" % [pz[3], md[0]]
 				var ist_c := Istr.Compiti.istruzioni(ruolo, valore)
 				ist_c[Istr.Compiti.CHIAVE] = valore
-				var voce_m := {"id": md[0], "nome": Istr.Compiti.MODI[md[0]], "spiega": md[1]}
+				var voce_m := {"id": md[0], "nome": Istr.Compiti.MODI[md[0]], "spiega": _spiega_compito(md[1], ruolo, valore), "righe": 5}
 				var z_d := _zone_di(g, ruolo, ist_c, false)
 				if not z_d.celle.is_empty(): # il portiere non ha caselle
 					voce_m["zone"] = z_d
@@ -1332,7 +1334,16 @@ func _voce_compito(ist: Dictionary, ruolo: String) -> Dictionary:
 	var nc := Istr.Compiti.nomi(ruolo, valore)
 	var nome := Lingua.t(Istr.Compiti.STANDARD) if nc.is_empty() else "%s · %s" % [Lingua.t(nc[0]), Lingua.t(nc[1])]
 	var spiega: String = Istr.Compiti.STANDARD_SPIEGA if nc.is_empty() else String(Istr.Compiti.modo(ruolo, valore)[1])
-	return {"id": Istr.Compiti.CHIAVE, "nome": Lingua.t("Compito: %s") % nome, "spiega": spiega}
+	return {"id": Istr.Compiti.CHIAVE, "nome": Lingua.t("Compito: %s") % nome, "spiega": _spiega_compito(spiega, ruolo, valore), "righe": 5}
+
+
+# spiegazione del compito con quello che fa con la palla e in fase offensiva (Luis 2026-12-12: "vengono messi
+# all'interno delle descrizioni"): "Sale sulla fascia... · Con la palla: Cerca il fondo · Fase offensiva: Sovrapposizione"
+func _spiega_compito(spiega: String, ruolo: String, valore: Variant) -> String:
+	var pezzi: Array = [Lingua.t(spiega)]
+	for r: Array in Istr.righe_compito(ruolo, valore):
+		pezzi.append("%s: %s" % [Lingua.t(r[0]), Lingua.t(r[1])])
+	return "\n".join(pezzi)
 
 
 # zone di movimento del titolare g nel suo posto (sim/zone.gd): {celle, posto} per Scelte.campo_zone

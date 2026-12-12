@@ -5044,3 +5044,6 @@ msgstr "强项：%s · 弱项：%s"
 
 msgid "Cambiando ruolo o tipo le statistiche si spostano dove servono: la valutazione resta la stessa."
 msgstr "更换位置或类型时，能力值会移到需要的地方：总评不变。"
+
+msgid "Le zone di sempre del ruolo."
+msgstr "该位置的常规区域。"

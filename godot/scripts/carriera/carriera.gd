@@ -2084,9 +2084,8 @@ func setCompitoPosto(i: int, valore: String) -> bool:
 	elif Istr.Compiti.modo(ruolo, valore).is_empty():
 		return false
 	else:
-		d = Istr.Compiti.istruzioni(ruolo, valore)
 		d[Istr.Compiti.CHIAVE] = valore
-	_scrivi_istruzioni_posto(i, d)
+	_scrivi_istruzioni_posto(i, Istr.dal_compito(d, ruolo) if ruoli else d)
 	return true
 
 
@@ -2117,6 +2116,7 @@ func _scrivi_istruzioni_posto(i: int, d: Dictionary) -> void:
 
 func _migra_istruzioni() -> void:
 	if s.get("istrModuli") is Dictionary:
+		_istr_dal_compito()
 		return
 	var mo := {}
 	var vecchie: Variant = s.get("istruzioni")
@@ -2126,6 +2126,32 @@ func _migra_istruzioni() -> void:
 			if not d.is_empty():
 				mo[str(i)] = d
 	s["istrModuli"] = {str(s.formation): mo} if not mo.is_empty() else {}
+	_istr_dal_compito()
+
+
+## una volta sola (chiave nuova `s.istrCompito`, Luis 2026-12-12): nei posti di tutti i moduli e negli slot Con la
+## palla e Fase offensiva diventano quelle del compito (Istr.dal_compito); la Fase difensiva resta
+func _istr_dal_compito() -> void:
+	if not ruoli or s.get("istrCompito") == true:
+		return
+	s["istrCompito"] = true
+	var tabelle: Array = [s.istrModuli]
+	for x: Variant in (s.get("slotFormazioni") if s.get("slotFormazioni") is Array else []):
+		if x is Dictionary and x.get("istr") is Dictionary:
+			tabelle.append({str(x.get("formation", "")): x.istr})
+	for t: Dictionary in tabelle:
+		for f: String in t:
+			var mo: Variant = t[f]
+			if not mo is Dictionary or not Ruoli.POSTI.has(f):
+				continue
+			for k: String in (mo as Dictionary).keys():
+				var i := int(k)
+				var ruolo: String = String(Ruoli.POSTI[f][i]) if i >= 0 and i < 11 else ""
+				var d := Istr.dal_compito(mo[k], ruolo)
+				if d.is_empty():
+					(mo as Dictionary).erase(k)
+				else:
+					mo[k] = d
 
 
 # ---------------------------------------------------------------- formazioni salvate (Luis 2026-11-28)

@@ -5044,3 +5044,6 @@ msgstr "Fort : %s · Faible : %s"
 
 msgid "Cambiando ruolo o tipo le statistiche si spostano dove servono: la valutazione resta la stessa."
 msgstr "En changeant de poste ou de type, les statistiques vont là où elles servent : la note reste la même."
+
+msgid "Le zone di sempre del ruolo."
+msgstr "Les zones habituelles du poste."

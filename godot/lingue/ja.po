@@ -5044,3 +5044,6 @@ msgstr "強み：%s · 弱み：%s"
 
 msgid "Cambiando ruolo o tipo le statistiche si spostano dove servono: la valutazione resta la stessa."
 msgstr "ポジションやタイプを変えると、能力値が必要な所へ移ります。総合値は変わりません。"
+
+msgid "Le zone di sempre del ruolo."
+msgstr "ポジションのいつものエリア。"

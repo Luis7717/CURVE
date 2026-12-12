@@ -117,8 +117,10 @@ func test_istruzioni_del_posto_non_del_giocatore() -> bool:
 func test_salvataggio_vecchio_istruzioni_per_giocatore() -> bool:
 	var c := _carriera()
 	c.s.erase("istrModuli")
-	c.s["istruzioni"] = {str(c.s.lineup[1]): {"spinta": "sovrapposizione"}, "999999": {"spinta": "bloccato"}}
-	eq(c.istruzioniPosto(1), {"spinta": "sovrapposizione"}, "le istruzioni del titolare vanno al suo posto")
+	c.s.erase("istrCompito")
+	c.s["istruzioni"] = {str(c.s.lineup[1]): {"spinta": "sovrapposizione", "marcatura": "stretta"}, "999999": {"marcatura": "copre"}}
+	# la fase difensiva va al suo posto; la fase offensiva ora la decide il compito (Luis 2026-12-12): senza = equilibrata
+	eq(c.istruzioniPosto(1), {"marcatura": "stretta"}, "le istruzioni del titolare vanno al suo posto")
 	var tutte := 0
 	for i in 11:
 		tutte += c.istruzioniPosto(i).size()

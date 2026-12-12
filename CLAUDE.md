@@ -266,7 +266,9 @@
   2026-11-24, `scripts/partita/dribbling_regia.gd`): dal tocco alla fine il tempo resta in rallenty (40% nella corsa,
   30% nel giochetto e nel sorpasso, poi torna normale piano, `USCITA_K`), la telecamera gira di 45° intorno al
   portatore (dalla parte opposta al lato del dribbling, dal 2026-11-26), più bassa e vicina (`dribble_view` in `camfit.gd`, `_drib_step` in
-  `telecamera_partita.gd`), poi torna dritta da sola; il timer del rallenty non conta. Nel motore (solo con
+  `telecamera_partita.gd`), poi torna dritta da sola; il timer del rallenty non conta. **Giochetti a velocità normale** (Luis 2026-12-12, "sposta solo la telecamera, mettile a velocità
+  normale"): `TS_CORSA` e `TS_GIOCHETTO` = 1, resta solo il giro della telecamera; i test delle gambe misurano le
+  coreografie al passo del vecchio rallenty (`TS_MISURA` 0,3). Nel motore (solo con
   `rifiniture`, `dribShow` in `sim/duel.gd`): riuscito = il portatore frena davanti al difensore, finta di lato dal
   lato opposto per `DRIB_SHOW_T` 0,35 s col giochetto a schermo (difensore battuto che si butta verso la finta e
   interviene a vuoto), poi cambia direzione e scatta oltre più veloce (`p.burst`, evento `dribble_go`); fallito = frena (non gli finisce
@@ -717,6 +719,13 @@
   dell'esterno, il portiere ha solo le istruzioni. CPU senza compiti. Menu: Rosa → Istruzioni, in cima "Compito: ..." →
   lista dei compiti → modi con i due campi delle zone (`_voce_compito` in `rosa.gd`, `zone2` in `rosa_scelte.gd`).
   Nel menu delle istruzioni c'è anche un terzo campo, **Conduzione palla** (`CASELLE_COND`/`ISTR_COND`, `caselle_conduzione` in `zone.gd`, solo da vedere: dove porta il pallone secondo le istruzioni "Con la palla", che il motore già usa); le scelte "Con la palla" mostrano quel campo.
+  **Con la palla e Fase offensiva dal compito** (Luis 2026-12-12, "non la sceglie più il giocatore ma deriva dalle
+  tipologie"): nel menu delle istruzioni restano solo **Compito** e **Fase difensiva**; la spiegazione del compito
+  (e di ogni modo) dice anche cosa fa con la palla e in fase offensiva (`Istr.righe_compito`, `_spiega_compito` in
+  `rosa.gd`, voce con `righe` 5). `Istr.dal_compito`: quelle due istruzioni = quelle del compito (Standard =
+  Equilibrato), la fase difensiva resta quella scelta (se è di mezzo prende quella del compito); usata da
+  `setCompitoPosto` e una volta sola sui salvataggi (`_istr_dal_compito`, chiave nuova `s.istrCompito`, anche negli
+  slot). `setIstruzione` resta per prove e test.
   Pro e contro delle schermate di FC non riportati. Test `tests/test_compiti.gd`, controllo `test_rosa_compito_scelto_dal_menu`.
 - **Visuale girata in difesa che torna dritta** (Luis 2026-12-04, "in fase difensiva la visuale che sposto deve tornare
   dolcemente dritta, in fase offensiva è giusta"): in difesa, alzato il dito, la visuale torna dritta piano
