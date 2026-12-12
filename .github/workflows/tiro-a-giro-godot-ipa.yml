@@ -97,9 +97,12 @@ jobs:
           "$GODOT" --headless --path godot -- --esci-dopo=3 2>&1 | tee build-run.log
           # anche la partita da sola (la scena principale ora è il menu)
           "$GODOT" --headless --path godot res://scenes/partita.tscn -- --esci-dopo=3 2>&1 | tee -a build-run.log
-          if grep -E "SCRIPT ERROR|^ERROR:|Parse Error" build-run.log; then
+          # "RID allocations ... leaked at exit" (risorse del renderer finto non liberate all'uscita dopo 3 s) non è un
+          # errore del gioco: capitava a caso e fermava la build (0.1.23, 2026-12-12)
+          grep -v "leaked at exit" build-run.log > build-run-errori.log || true
+          if grep -E "SCRIPT ERROR|^ERROR:|Parse Error" build-run-errori.log; then
             # le prime righe d'errore (con la riga dopo, che dice dove) anche come annotazioni, leggibili dal riepilogo
-            grep -E -A2 "SCRIPT ERROR|^ERROR:|Parse Error" build-run.log | head -n 12 | while IFS= read -r riga; do
+            grep -E -A2 "SCRIPT ERROR|^ERROR:|Parse Error" build-run-errori.log | head -n 12 | while IFS= read -r riga; do
               echo "::error::${riga}"
             done
             echo "::error::la scena di prova stampa errori (vedi sopra)"; exit 1
