@@ -5047,3 +5047,40 @@ msgstr "Al cambiar de posición o de tipo, las estadísticas se mueven donde hac
 
 msgid "Le zone di sempre del ruolo."
 msgstr "Las zonas de siempre de la posición."
+
+msgid "REPORT"
+msgstr "REPORTAR"
+
+
+
+
+msgid "Tocca qui per scrivere il motivo"
+msgstr "Toca aquí para escribir el motivo"
+
+msgid "SALVA REPORT"
+msgstr "GUARDAR REPORTE"
+
+msgid "MOTIVO DEL REPORT"
+msgstr "MOTIVO DEL REPORTE"
+
+msgid "Report non salvato: riprova"
+msgstr "Reporte no guardado: inténtalo de nuevo"
+
+
+msgid "ZXCVBNM,.?"
+msgstr "ZXCVBNM,.?"
+
+msgid "ÀÈÉÌÒÙ-"
+msgstr "ÀÈÉÌÒÙ-"
+
+msgid "Report"
+msgstr "Reportar"
+
+msgid "Report salvati: %d"
+msgstr "Reportes guardados: %d"
+
+msgid "Scrivi cosa non va. Si salvano gli ultimi 20 secondi di partita."
+msgstr "Escribe qué no funciona. Se guardan los últimos 20 segundos del partido."
+
+msgid "Report salvato"
+msgstr "Reporte guardado"

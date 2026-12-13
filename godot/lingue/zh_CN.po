@@ -5047,3 +5047,40 @@ msgstr "更换位置或类型时，能力值会移到需要的地方：总评不
 
 msgid "Le zone di sempre del ruolo."
 msgstr "该位置的常规区域。"
+
+msgid "REPORT"
+msgstr "报告"
+
+
+
+
+msgid "Tocca qui per scrivere il motivo"
+msgstr "点这里写下原因"
+
+msgid "SALVA REPORT"
+msgstr "保存报告"
+
+msgid "MOTIVO DEL REPORT"
+msgstr "报告原因"
+
+msgid "Report non salvato: riprova"
+msgstr "报告未保存：请重试"
+
+
+msgid "ZXCVBNM,.?"
+msgstr "ZXCVBNM,.?"
+
+msgid "ÀÈÉÌÒÙ-"
+msgstr "ÀÈÉÌÒÙ-"
+
+msgid "Report"
+msgstr "报告"
+
+msgid "Report salvati: %d"
+msgstr "已保存的报告：%d"
+
+msgid "Scrivi cosa non va. Si salvano gli ultimi 20 secondi di partita."
+msgstr "写下哪里有问题。会保存比赛的最后20秒。"
+
+msgid "Report salvato"
+msgstr "报告已保存"

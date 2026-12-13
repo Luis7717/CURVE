@@ -338,7 +338,7 @@ func posa(p: Object, dt: float, ctx: Dictionary) -> void:
 	# colpo di testa: nel replay il salto parte prima del contatto (replay.gd TESTA_ANTICIPO), col pallone un po' più in là
 	var near_testa: bool = near_ball or (bool(ctx.get("replay", false)) and b != null and Vector2(b.x - p.x, b.y - p.y).length() < HEAD_NEAR)
 	# colpo di testa: segnato dal motore (kickTesta, anche col pallone colpito sotto HEAD_H) o pallone alto vicino
-	var header: bool = p.kickAnim > 0.0 and p.pos != "R" and (bool(p.get("kickTesta")) or near_testa and b.h > HEAD_H)   # R = raccattapalle: lancia
+	var header: bool = p.kickAnim > 0.0 and p.pos != "R" and (p.get("kickTesta") == true or near_testa and b.h > HEAD_H)   # R = raccattapalle: lancia
 	var trick: Variant = ctx.get("trick")
 	var co: Variant = ctx.get("coreo") if st == "play" else null   # {fr, w}: coreografia del dribbling (mosse/coreo.gd)
 	var m: Object = ctx.get("m")

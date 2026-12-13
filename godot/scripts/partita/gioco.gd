@@ -13,6 +13,12 @@
 #   --veloce=K          tempo fisso di K/60 s a fotogramma (prove senza schermo: la partita va più veloce del vero)
 #   --bot               un "dito finto" gioca la squadra 0 coi gesti veri (scripts/partita/bot_dito.gd)
 #   --esci-a-fine       a fine partita stampa il riassunto ed esce (codice 0)
+#   --salva-report=DIR  a fine partita salva il report (registrazione.gd) in DIR, senza il menu
+#   --report-a=S[,S2]   dopo S secondi di partita: pausa, Report col motivo, Salva, Riprendi (in user://report)
+#   --rivedi=FILE       rigioca la partita di un report (FILE .partita): stessi passi e comandi, il dito non conta
+#                       (--righe: a che punto è, ogni 300 fotogrammi registrati); di un report della pausa si
+#                       vedono gli ultimi 20 s (--tutta: dall'inizio, --ultimi=S: gli ultimi S secondi veri);
+#                       per il video: --write-movie VIDEO.avi --fixed-fps 60 ... -- --rivedi=FILE --esci-a-fine
 #   --scena=area|duello|fuga|scatto|angolo|rinvio|rilancio|pausa|gol|curva|prima   mette la partita in una situazione da fotografare (gol: tiro a
 #                       porta vuota, per vedere cronaca e replay)
 #   --scena=dribbling|dribbling_ok|dribbling_ko   duello col difensore e tasto Dribbling (regia del dribbling,
@@ -108,6 +114,7 @@ const FermatempoTesta := preload("res://scripts/partita/fermatempo_testa.gd")
 const ParataRegia := preload("res://scripts/partita/parata_regia.gd")
 const TimerRallenty := preload("res://scripts/partita/timer_rallenty.gd")
 const DribblingRegia := preload("res://scripts/partita/dribbling_regia.gd")
+const Registrazione := preload("res://scripts/partita/registrazione.gd")
 const ACRO_SCRITTA := {"rovesciata": "Rovesciata!", "mezza": "Mezza rovesciata!"} # tiri acrobatici (sim/acrobazie.gd)
 const CambiPartita := preload("res://scripts/partita/cambi_partita.gd")
 const CambioRegia := preload("res://scripts/partita/cambio_regia.gd")
@@ -191,6 +198,16 @@ var _rosa_layer: CanvasLayer = null
 var _rosa: Control = null           # Rosa e tattica aperta (rosa.gd in modo partita)
 var _menu_sotto := ""               # menu da rimettere chiusa la Rosa: "pausa" o "intervallo"
 var _testo_esci := ""               # tasto "Esci" della pausa (per rimetterla uguale)
+## registrazione per il report (registrazione.gd): partite di campionato e amichevoli, non 1 contro 1, lezioni, prove
+var registrazione: Registrazione = null
+var _rivedi: Registrazione = null   # --rivedi=FILE: la partita di un report rigiocata (sul PC, per il video)
+var _k_rivedi := 0                  # passi del motore già rigiocati
+var _rivedi_da := -1.0              # secondi veri da rivedere (dal report: gli ultimi 20; -1 = ancora da saltare)
+var _report: RiquadroReport = null  # riquadro del report aperto dalla pausa
+var _report_layer: CanvasLayer = null
+var _report_fatti := 0              # report salvati in questa partita
+var _foto_pausa: Image = null       # lo schermo appena prima della pausa (va nel report)
+const REPORT_ULTIMI_S := 20.0       # secondi veri di partita da rivedere nel report (Luis 2026-12-13)
 
 
 ## avvio dall'app: da chiamare prima di aggiungere la scena all'albero o entro il primo fotogramma
@@ -230,6 +247,8 @@ func tipo() -> String:
 
 func _ready() -> void:
 	_leggi_opzioni()
+	if _opzioni.has("rivedi"):
+		_carica_rivedi(String(_opzioni.rivedi))
 	if _avvio.is_empty():
 		await get_tree().process_frame # chi ha creato la scena può ancora chiamare avvia()
 	if _avvio.is_empty() and (_opzioni.has("pausa-rosa") or _opzioni.has("capitano") or _opzioni.get("scena", "") == "cambio"):
@@ -239,6 +258,8 @@ func _ready() -> void:
 
 ## carriera della partita per "Rosa e tattica": quella di prova, o dell'App nelle partite della carriera; null = niente
 func carriera_partita() -> Object:
+	if _rivedi != null:
+		return null
 	if tipo() != "campionato" and tipo() != "amichevole":
 		return null
 	if carriera_prova != null:
@@ -285,6 +306,7 @@ func _parti() -> void:
 	hud.esci.connect(_esci_dalla_pausa)
 	hud.nuova_partita.connect(_nuova_partita)
 	hud.rosa_premuta.connect(_apri_rosa)
+	hud.report_premuto.connect(_apri_report)
 	_crea_nomi(k0, k1)
 	if carriera_partita() != null:
 		cambi = CambiPartita.new()
@@ -347,6 +369,14 @@ func _crea_partita() -> void:
 		"cervello": tipo() != "allenamento" and tipo() != "prove",
 		# caselle di movimento di ogni giocatore secondo ruolo e istruzioni (Luis 2026-12-04, sim/zone.gd)
 		"zone": tipo() != "allenamento" and tipo() != "prove"}
+	if _rivedi != null: # rigioco di un report: la partita parte esattamente come quella registrata
+		opz_m = Registrazione._copia(_rivedi.opz_m)
+		me = _rivedi.me
+	elif not due and not _opzioni.has("scena") and (tipo() == "campionato" or tipo() == "amichevole"):
+		var av := _avvio.duplicate()
+		av["seme"] = seme
+		av["durata_tempo"] = tempo
+		registrazione = Registrazione.new(av, opz_m, me)
 	m = SimMatchScript.new(opz_m)
 	if _opzioni.has("rete-prova"): # prova del 1 contro 1 senza rete: l'altro telefono è una partita ombra qui dentro
 		_ombra = SimMatchScript.new(opz_m.duplicate(true))
@@ -356,6 +386,8 @@ func _crea_partita() -> void:
 			squadre[1] = Allenamento.squadra_ospite()
 	gesti = Gesti.new()
 	gesti.out = Gesti.ComandiPartita.new(m, me)
+	if registrazione != null:
+		gesti.out = registrazione.comandi_del_dito(gesti.out)
 	if _avvio.get("rete", false): # 1 contro 1: i comandi passano dalla rete e valgono per tutti e due i telefoni
 		ls = Lockstep.new(m, me)
 		ls.trattieni = func() -> bool: return replay != null and replay.trattieni(m, Lockstep.DT)
@@ -418,12 +450,21 @@ func _process(delta: float) -> void:
 	var now := Time.get_ticks_msec()
 	_fotogrammi += 1
 	var dt := _dt_fisso if _dt_fisso > 0.0 else minf(DT_MAX, delta)
+	if _rivedi != null and _opzioni.has("righe") and _fotogrammi % 600 == 0:
+		print("rivedi: motore %s, pausa %s, replay %s, cambio %s, esultanza %s" % [m.phase, paused,
+			replay != null and replay.attivo(), _cambio != null and _cambio.attiva, esultanza != null and esultanza.attiva])
 	gesti.dim = get_viewport().get_visible_rect().size
 	if _cambio != null and _cambio.attiva: # scena del cambio: tempo di partita fermo, la scena muove vista e telecamera
 		nomi.nascondi() # la scena del cambio ha le sue targhette
 		_cambio.fotogramma(dt)
 		return
-	if paused and bot != null and m.phase == "half":
+	if paused and _rivedi != null: # rigioco: l'unica pausa è l'intervallo, e il secondo tempo lo dà la registrazione
+		if m.phase == "half":
+			_secondo_tempo()
+		else:
+			hud.nascondi_overlay()
+			paused = false
+	elif paused and bot != null and m.phase == "half":
 		_secondo_tempo() # il dito finto preme "Secondo tempo"
 	elif paused and bot != null and _all_hud != null and _all_hud.scheda_aperta():
 		_all_hud.premi_prova() # ... e "Prova (3 volte)" sulla scheda dell'allenamento
@@ -433,10 +474,13 @@ func _process(delta: float) -> void:
 			replay.fotogramma(m, vista, dt * _velocita)
 		return
 	if not paused:
-		if bot != null:
-			bot.passo(self, now)
-		gesti.update(now)
-		_passi_motore(dt)
+		if _rivedi != null:
+			_passi_rivedi(dt)
+		else:
+			if bot != null:
+				bot.passo(self, now)
+			gesti.update(now)
+			_passi_motore(dt)
 		_eventi()
 		_cerchio_testa()
 		_parata.mostra(m, me, vista, hud)
@@ -511,6 +555,7 @@ func _velocita_testa(dt: float) -> float:
 	if ls != null:
 		ls.comando("expire")
 	else:
+		_registra("expire")
 		m.headExpire()
 	_testa_reale = -1.0
 	return 1.0
@@ -539,6 +584,7 @@ func _passo_rallenty(dt: float) -> void:
 		if ls != null:
 			ls.comando("calm")
 		else:
+			_registra("calm")
 			m.userCalm(me)
 
 
@@ -615,10 +661,16 @@ func _passi_motore(dt: float) -> void:
 		allenamento.before()
 	if prove != null:
 		prove.before()
+	var fatti := 0
 	for i in n:
 		if replay != null and replay.trattieni(m, sdt / n): # fine della festa del gol: motore fermo
 			break
 		m.step(sdt / n)
+		fatti += 1
+		if registrazione != null:
+			registrazione.passo(m, sdt / n)
+	if registrazione != null:
+		registrazione.fotogramma(fatti, ts, dt)
 	_drib.passo(m, me, sdt, ts)
 	if replay != null and replay.festa_finita():
 		_fine_festa_gol()
@@ -929,8 +981,10 @@ func _dribbling() -> void:
 	if ls != null:
 		ls.comando("sprint" if m.fleeFor(me) else "dribble")
 	elif m.fleeFor(me):
+		_registra("sprint")
 		m.userSprint(me)
 	else:
+		_registra("dribble")
 		m.userDribble(me)
 
 
@@ -944,6 +998,7 @@ func _mostra_pausa() -> void:
 		paused = true
 		hud.mostra_pausa(_testo_esci, false)
 		return
+	_foto_pausa = _foto_schermo() # prima che la pausa copra la partita
 	paused = true
 	gesti.cancel()
 	hud.mostra_dribbling(false)
@@ -955,7 +1010,7 @@ func _mostra_pausa() -> void:
 		esci = "Abbandona (sconfitta 0–3)"
 	_menu_sotto = "pausa"
 	_testo_esci = esci
-	hud.mostra_pausa(esci, cambi != null)
+	hud.mostra_pausa(esci, cambi != null, _report_tasto())
 
 
 func _riprendi() -> void:
@@ -980,6 +1035,7 @@ func _mostra_intervallo() -> void:
 
 func _secondo_tempo() -> void:
 	hud.nascondi_overlay()
+	_registra("secondo")
 	m.startSecondHalf()
 	if not _avvia_cambio():
 		paused = false
@@ -1015,6 +1071,7 @@ func _chiudi_rosa() -> void:
 	var c := carriera_partita()
 	if c != null:
 		m.teams[me]["piazzati"] = c.piazzati() # i battitori scelti valgono subito (il motore guarda chi è in campo)
+		_registra("piazzati", [m.teams[me].piazzati])
 		cambi.attesa = _menu_sotto != "intervallo" and not CambiPartita.gioco_fermo(m) and cambi.serve_attesa(c.s.lineup)
 		if not cambi.attesa:
 			_applica_cambi()
@@ -1024,7 +1081,7 @@ func _chiudi_rosa() -> void:
 	if _menu_sotto == "intervallo":
 		hud.mostra_intervallo(m.score[0], m.score[1], true)
 	else:
-		hud.mostra_pausa(_testo_esci, true)
+		hud.mostra_pausa(_testo_esci, true, _report_tasto())
 
 
 ## Rosa e tattica aperta (per le prove), o null
@@ -1043,12 +1100,19 @@ func _avvia_cambio() -> bool:
 
 
 func _fine_cambio() -> void:
+	var entrati: Array = []
+	for p: Object in _cambio.entrati_ultimi:
+		var i := m.team(me).find(p)
+		if i >= 0:
+			entrati.append(i)
+	_registra("cambio_fine", [entrati]) # chi entra resta fermo al suo posto (cambio_regia.gd _chiudi)
 	paused = false
 
 
 ## porta nel motore la squadra della carriera (cambi_partita.applica): i cambi vanno in da_mostrare
 func _applica_cambi() -> void:
 	var c := carriera_partita()
+	cambi.registra_motore = _registra
 	if c == null or cambi.applica(m, me, c) == null:
 		cambi.attesa = false
 		push_warning("Rosa e tattica: cambi non applicati alla partita")
@@ -1106,6 +1170,10 @@ func _finisci(forfait: bool) -> void:
 		_emetti_finita()
 		if bot != null: # il dito finto preme "Continua"
 			get_tree().create_timer(1.5).timeout.connect(_nuova_partita)
+	if _opzioni.has("salva-report") and registrazione != null: # prove: report salvato senza il menu
+		print("report: %s" % registrazione.salva("prova", info_report(), String(_opzioni["salva-report"])))
+	if _opzioni.has("report-a"):
+		print("prova report: in tutto %d" % _report_fatti)
 	if _opzioni.has("esci-a-fine"):
 		print(riassunto())
 		if _ombra != null:
@@ -1276,6 +1344,159 @@ func _rete_persa() -> void:
 
 
 # ---------------------------------------------------------------- prove da riga di comando
+# ---------------------------------------------------------------- report (registrazione.gd)
+## un comando dato al motore da qui (non dal dito): nella registrazione del report
+func _registra(nome: String, args: Array = []) -> void:
+	if registrazione == null:
+		return
+	if nome == "cambia":
+		registrazione.comando_cambia(m, me, args[0], args[1], args[2], args[3])
+	else:
+		registrazione.comando(nome, args)
+
+
+## --rivedi=FILE: report da rigiocare (la partita parte come quella registrata, il dito non conta)
+func _carica_rivedi(percorso: String) -> void:
+	var d := Registrazione.carica(percorso)
+	if d.is_empty():
+		push_error("rivedi: non riesco a leggere %s" % percorso)
+		return
+	_rivedi = Registrazione.da_dati(d)
+	# --tutta: dall'inizio; --ultimi=S: gli ultimi S secondi; sennò quelli del report (20)
+	var info: Dictionary = d.get("info", {})
+	_rivedi_da = 0.0 if _opzioni.has("tutta") else float(_opzioni.get("ultimi", info.get("ultimi_s", 0.0)))
+	_avvio = _rivedi.avvio.duplicate(true)
+	if not _avvio.has("squadra_a"): # partita di prova senza l'app: le squadre sono quelle date al motore
+		var squadre: Array = _rivedi.opz_m.get("teams", [{}, {}])
+		_avvio["squadra_a"] = squadre[0]
+		_avvio["squadra_b"] = squadre[1]
+	print("rivedi: %s, versione %s, %d passi, %d comandi, motivo: %s" % [percorso, d.get("gioco", "?"),
+		_rivedi.passi.size(), _rivedi.comandi.size(), d.get("motivo", "")])
+
+
+## un fotogramma del rigioco: i passi e i comandi registrati, la velocità del tempo di allora
+func _passi_rivedi(_dt: float) -> void:
+	gesti.enabled = false
+	if _rivedi_da > 0.0: # salta senza grafica fino agli ultimi secondi
+		_k_rivedi = _rivedi.salta_a(m, _rivedi.fotogramma_ultimi(_rivedi_da), _k_rivedi)
+		m.events.clear()
+		print("rivedi: ultimi %.0f s, da %.1f s di partita (%d-%d)" % [_rivedi_da, float(m.time), m.score[0], m.score[1]])
+		_rivedi_da = 0.0
+		return
+	if _rivedi.finito():
+		if _fine_ms == 0 and stato == "partita":
+			print("rivedi: registrazione finita (%d passi), risultato %d-%d" % [_k_rivedi, m.score[0], m.score[1]])
+			_fine_ms = Time.get_ticks_msec() + FINE_DOPO_MS
+		return
+	var k0 := _k_rivedi
+	var r: Dictionary = _rivedi.rigioca_fotogramma(m, _k_rivedi, func(mm: Object, kk: int) -> void:
+		if not _rivedi.impronta_ok(mm, kk):
+			push_warning("rivedi: la partita non torna uguale dal passo %d (%.1f s di partita)" % [kk, float(mm.t)]))
+	_k_rivedi = int(r.k)
+	ts = float(r.ts)
+	if _opzioni.has("righe") and _rivedi._fot % 300 == 0:
+		print("rivedi: fotogramma %d/%d, passo %d, %.1f s, %s, %d-%d" % [_rivedi._fot, _rivedi.fot_n.size(), _k_rivedi,
+			float(m.time), m.phase, m.score[0], m.score[1]])
+	var sdt := 0.0
+	for k in range(k0, _k_rivedi):
+		sdt += _rivedi.passi[k]
+	_drib.passo(m, me, sdt, ts)
+	if replay != null and replay.festa_finita():
+		_fine_festa_gol()
+	hud.rallenty(ts < RALLENTY_SOTTO)
+	audio.folla(FOLLA_BASE, AudioPartita.eccitazione(m.ball.y))
+
+
+## registrazione della partita (null se questa partita non si registra)
+func registrazione_partita() -> Registrazione:
+	return registrazione
+
+
+## tasto Report della pausa: report già salvati, -1 = niente tasto
+func _report_tasto() -> int:
+	return _report_fatti if registrazione != null else -1
+
+
+func _foto_schermo() -> Image:
+	if registrazione == null or DisplayServer.get_name() == "headless":
+		return null
+	var tx := get_viewport().get_texture()
+	return tx.get_image() if tx != null else null
+
+
+## Report dalla pausa: riquadro col motivo sopra la pausa
+func _apri_report() -> void:
+	if registrazione == null or not paused or _report != null:
+		return
+	hud.nascondi_overlay()
+	_report_layer = CanvasLayer.new()
+	_report_layer.layer = 8
+	add_child(_report_layer)
+	var vis := get_viewport().get_visible_rect().size
+	var area := Rect2(Vector2.ZERO, vis)
+	var schermo := Vector2(DisplayServer.window_get_size())
+	if OS.has_feature("mobile") and schermo.x > 0.0:
+		var s := DisplayServer.get_display_safe_area()
+		var k := vis / schermo
+		area = Rect2(Vector2(s.position) * k, Vector2(s.size) * k)
+	_report = RiquadroReport.new(area)
+	_report.salva.connect(_salva_report)
+	_report.chiuso.connect(_chiudi_report)
+	_report_layer.add_child(_report)
+
+
+## salva il report (registrazione.gd): tutta la partita fin qui (serve per rigiocarla uguale), sul PC se ne guardano
+## gli ultimi REPORT_ULTIMI_S secondi; più la foto dello schermo prima della pausa
+func _salva_report(motivo: String) -> void:
+	var info := info_report()
+	info["ultimi_s"] = REPORT_ULTIMI_S
+	info["report"] = _report_fatti + 1
+	var p := registrazione.salva(motivo, info, Registrazione.CARTELLA, _foto_pausa)
+	if p != "":
+		_report_fatti += 1
+	_chiudi_report()
+	hud.big("Report salvato" if p != "" else "Report non salvato: riprova", "", 1400)
+
+
+func _chiudi_report() -> void:
+	if _report_layer != null:
+		_report_layer.queue_free()
+	_report_layer = null
+	_report = null
+	if paused and stato == "partita":
+		hud.mostra_pausa(_testo_esci, cambi != null, _report_tasto())
+
+
+## riquadro del report aperto (prove)
+func report_aperto() -> RiquadroReport:
+	return _report
+
+
+# --report-a=S[,S2...] (prove): dopo S secondi di partita pausa, Report, motivo, Salva, Riprendi (anche più volte)
+func _prova_report(_s: float) -> void:
+	for x: String in String(_opzioni["report-a"]).split(","):
+		while stato == "partita" and float(m.time) < float(x):
+			await get_tree().process_frame
+		if stato != "partita":
+			return
+		_mostra_pausa()
+		_apri_report()
+		if _report == null:
+			print("prova report: niente tasto Report")
+			return
+		_report.motivo = x # prova: il motivo è il secondo del report
+		_report._salva()
+		print("prova report: %d salvati, pausa %s, tasto %s" % [_report_fatti, paused, hud.find_child("TastoReport", true, false) != null])
+		_riprendi()
+
+
+## righe del report che dicono che partita era (nel .txt e nel file)
+func info_report() -> Dictionary:
+	return {"tipo": tipo(), "titolo": _titolo(), "risultato": "%d-%d" % [m.score[0], m.score[1]],
+		"squadre": [str(m.teams[0].get("short", "")), str(m.teams[1].get("short", ""))], "me": me,
+		"abbandonata": abbandonata, "secondi_motore": snappedf(float(m.time), 0.1)}
+
+
 func _leggi_opzioni() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--"):
@@ -1291,6 +1512,8 @@ func _avvia_prove() -> void:
 		_prepara_scena(_opzioni["scena"])
 	if _opzioni.has("pausa-rosa"):
 		_prova_pausa_rosa(String(_opzioni["pausa-rosa"]))
+	if _opzioni.has("report-a"):
+		_prova_report(float(_opzioni["report-a"]))
 	if _opzioni.has("schermata"):
 		if _opzioni.has("alla-fine"):
 			while stato != "fine":

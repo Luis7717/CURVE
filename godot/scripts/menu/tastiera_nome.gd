@@ -16,6 +16,7 @@ const SPAZIO_TASTI := 4.0
 const MARGINE := 12.0
 const VELO := Color(0.02, 0.035, 0.07, 0.82)
 const DOPO_MAIUSCOLA := [" ", ".", "'", "-"]   # dopo questi la lettera è maiuscola da sola
+const RIGHE_FRASE := ["1234567890", "QWERTYUIOP", "ASDFGHJKL'", "ZXCVBNM,.?", "ÀÈÉÌÒÙ-"]
 
 var testo := ""
 var max_lunghezza := 20
@@ -27,14 +28,20 @@ var _tasti_lettere: Array[Button] = []
 var _tasto_maiusc: Button
 var _riquadro: PanelContainer
 var _area := Rect2()
+var titolo := "NOME DEL CAMPIONE"
+var frase := false   # testo libero (motivo del report): maiuscola solo dopo il punto, anche , e ?
 
 
 ## tastiera col nome di partenza; fatto(nome) quando si tocca Fatto, chiudi() quando si tocca fuori.
 ## area = area sicura dello schermo (la tastiera sta in fondo, sopra la barra dell'iPhone)
-static func nuova(iniziale: String, lunghezza: int, area: Rect2, fatto: Callable, chiudi: Callable) -> MenuTastiera:
+## titolo_ = scritta in alto; frase_ = testo libero (report) invece di un nome
+static func nuova(iniziale: String, lunghezza: int, area: Rect2, fatto: Callable, chiudi: Callable,
+		titolo_ := "NOME DEL CAMPIONE", frase_ := false) -> MenuTastiera:
 	var k := MenuTastiera.new()
+	k.titolo = titolo_
+	k.frase = frase_
 	k.testo = iniziale.left(lunghezza)
-	k.maiuscolo = k.testo == "" or DOPO_MAIUSCOLA.has(k.testo.right(1))
+	k.maiuscolo = k.testo == "" or k._dopo_maiuscola().has(k.testo.right(1))
 	k.max_lunghezza = lunghezza
 	k._fatto = fatto
 	k._chiudi = chiudi
@@ -53,7 +60,7 @@ func _costruisci() -> void:
 	var v := U.vbox(SPAZIO_TASTI + 2.0)
 	_riquadro.add_child(v)
 	var testa := U.hbox(8)
-	var tit := U.testo("NOME DEL CAMPIONE", 13, T.TXT, T.PESO_NERO)
+	var tit := U.testo(titolo, 13, T.TXT, T.PESO_NERO)
 	tit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	testa.add_child(tit)
 	var x := U.bottone("×", "Chiudi", func() -> void: _chiudi.call(), 38)
@@ -61,12 +68,16 @@ func _costruisci() -> void:
 	testa.add_child(x)
 	v.add_child(testa)
 	var campo := U.pannello_stile(T.stile(Color("#0a1424"), 12, T.GOLD, 1, Vector4(12, 8, 12, 8)))
-	_schermo = U.testo("", 22, T.TXT, T.PESO_FORTE)
-	_schermo.clip_text = true
-	_schermo.custom_minimum_size.y = 34
+	_schermo = U.testo("", 17 if frase else 22, T.TXT, T.PESO_FORTE)
+	if frase: # testo lungo: va a capo, tre righe
+		_schermo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_schermo.custom_minimum_size = Vector2(10, 66)
+	else:
+		_schermo.clip_text = true
+		_schermo.custom_minimum_size.y = 34
 	campo.add_child(_schermo)
 	v.add_child(campo)
-	for riga: String in RIGHE:
+	for riga: String in (RIGHE_FRASE if frase else RIGHE):
 		var h := U.hbox(SPAZIO_TASTI)
 		for i in riga.length():
 			var lettera := riga[i]
@@ -126,19 +137,23 @@ func _scrivi(lettera: String) -> void:
 	if lettera == " " and (testo == "" or testo.ends_with(" ")):
 		return   # niente spazi all'inizio né doppi
 	testo += lettera if maiuscolo else lettera.to_lower()
-	maiuscolo = DOPO_MAIUSCOLA.has(lettera)
+	maiuscolo = _dopo_maiuscola().has(lettera) or (frase and lettera == " " and testo.strip_edges().right(1) in [".", "?"])
 	_aggiorna()
 
 
 func _cancella() -> void:
 	testo = testo.left(testo.length() - 1)
-	maiuscolo = testo == "" or DOPO_MAIUSCOLA.has(testo.right(1))
+	maiuscolo = testo == "" or _dopo_maiuscola().has(testo.right(1))
 	_aggiorna()
 
 
 func _cambia_maiuscolo() -> void:
 	maiuscolo = not maiuscolo
 	_aggiorna()
+
+
+func _dopo_maiuscola() -> Array:
+	return [".", "?"] if frase else DOPO_MAIUSCOLA
 
 
 func _conferma() -> void:

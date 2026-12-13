@@ -40,6 +40,7 @@ const TARGHETTA_H := 2.7       # m: altezza della targhetta col numero sopra la 
 const PANNELLO_GIU := 40.0     # px sopra il bordo basso: la scritta CAMBIO sta in basso (la linea delle panchine è in alto)
 
 var attiva := false
+var entrati_ultimi: Array = []   # chi è entrato nell'ultima scena (gioco.gd lo segna nel report: resta fermo)
 var t := 0.0
 var _m: Object = null
 var _me := 0
@@ -258,6 +259,9 @@ func _telecamera(_dt: float) -> void:
 func _chiudi() -> void:
 	attiva = false
 	var entrati := {}
+	entrati_ultimi = []
+	for c: Dictionary in _coppie:
+		entrati_ultimi.append(c.p)
 	for c: Dictionary in _coppie:
 		entrati[c.p] = c.a
 		if c.fig != null and is_instance_valid(c.fig):

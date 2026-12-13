@@ -11,6 +11,7 @@ signal riprendi
 signal secondo_tempo
 signal esci
 signal nuova_partita
+signal report_premuto             # "Report" nella pausa: ultimi 20 s della partita col motivo (registrazione.gd)
 signal rosa_premuta               # "Rosa e tattica" nella pausa / nell'intervallo (cambi, formazione, stili)
 
 const C := preload("res://sim/core.gd")
@@ -802,7 +803,8 @@ func nascondi_overlay() -> void:
 
 ## menu di pausa: riprendi, (rosa e tattica), esci (con conferma: "Tocca di nuovo per confermare", come nel web).
 ## con_rosa = partita della carriera: c'è il tasto "Rosa e tattica" (rosa_premuta)
-func mostra_pausa(testo_esci: String, con_rosa := false) -> void:
+## report = quanti report già salvati in questa partita (-1 = niente tasto Report: partita non registrata)
+func mostra_pausa(testo_esci: String, con_rosa := false, report := -1) -> void:
 	_svuota_overlay()
 	_spazio(_sicura.size.y * 0.06)
 	_titolo("Pausa")
@@ -810,6 +812,11 @@ func mostra_pausa(testo_esci: String, con_rosa := false) -> void:
 	_tasto("Riprendi", true, func() -> void: riprendi.emit())
 	if con_rosa:
 		_tasto("Rosa e tattica", false, func() -> void: rosa_premuta.emit())
+	if report >= 0:
+		var br := _tasto("Report", false, func() -> void: report_premuto.emit())
+		br.name = "TastoReport"
+		if report > 0:
+			_nota(Lingua.t("Report salvati: %d") % report)
 	var b_esci := _tasto(testo_esci, false, Callable())
 	b_esci.pressed.connect(func() -> void:
 		if b_esci.get_meta("ok", false):

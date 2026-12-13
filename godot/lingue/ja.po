@@ -5047,3 +5047,40 @@ msgstr "ポジションやタイプを変えると、能力値が必要な所へ
 
 msgid "Le zone di sempre del ruolo."
 msgstr "ポジションのいつものエリア。"
+
+msgid "REPORT"
+msgstr "レポート"
+
+
+
+
+msgid "Tocca qui per scrivere il motivo"
+msgstr "ここをタップして理由を書く"
+
+msgid "SALVA REPORT"
+msgstr "レポートを保存"
+
+msgid "MOTIVO DEL REPORT"
+msgstr "レポートの理由"
+
+msgid "Report non salvato: riprova"
+msgstr "レポートを保存できませんでした：もう一度"
+
+
+msgid "ZXCVBNM,.?"
+msgstr "ZXCVBNM,.?"
+
+msgid "ÀÈÉÌÒÙ-"
+msgstr "ÀÈÉÌÒÙ-"
+
+msgid "Report"
+msgstr "レポート"
+
+msgid "Report salvati: %d"
+msgstr "保存したレポート：%d"
+
+msgid "Scrivi cosa non va. Si salvano gli ultimi 20 secondi di partita."
+msgstr "問題を書いてください。試合の最後の20秒が保存されます。"
+
+msgid "Report salvato"
+msgstr "レポートを保存しました"

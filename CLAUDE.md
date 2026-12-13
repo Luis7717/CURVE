@@ -1024,6 +1024,29 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   derby) cantati a turno, a ogni coro il prossimo con dissolvenza `CORI_CAMBIO` 2,5 s (due lettori); stadio più o
   meno pieno (`PIENO` ×0,75-1,25 su pubblico e cori, pieno nel derby), timbro del pubblico (`FOLLA_PITCH` 0,9-1,1),
   cori più o meno frequenti (`OGNI_K`). Stessa partita = stessi suoni. Test `tests/test_cori_partita.gd`.
+- **Report della partita** (Luis 2026-12-13: prima "ogni partita viene registrata... a fine partita un tasto
+  report", poi "nel menu pausa appare un report ed sono gli ultimi 20 secondi... così se succedono più cose posso
+  farlo più volte"): `scripts/partita/registrazione.gd` (`RegistrazionePartita`). Nelle partite di campionato e
+  amichevoli (non 1 contro 1, lezioni, prove, `--scena`) `gioco.gd` registra le opzioni della partita (`avvio`,
+  `opz_m`), la durata di ogni passo del motore, per ogni fotogramma passi, velocità del tempo e secondi veri, e ogni
+  comando al motore col passo prima del quale è arrivato: quelli del dito (`ComandiRegistrati` davanti a `gesti.out`)
+  e quelli dati da `gioco.gd` (`_registra`: calm, sprint, dribble, expire, secondo, piazzati, cambia, cambio_fine; i
+  cambi da `cambi_partita.gd` `registra_motore`; chi resta in campo si segna col posto, `comando_cambia`, perché
+  `cambiaSquadra` lo riconosce con `is_same`), più un'impronta ogni 60 passi. **Ogni nuovo comando dato al motore da
+  fuori `sim/` va registrato**, sennò il rigioco non torna. Circa 50-80 KB a partita intera. Nel **menu di pausa** il
+  tasto **Report** (`hud.mostra_pausa(..., report)`, segnale `report_premuto`; sotto "Report salvati: N") apre
+  `scripts/partita/riquadro_report.gd` (`RiquadroReport`: motivo con la tastiera del gioco `MenuTastiera` in modo
+  `frase`, SALVA REPORT, Annulla); si può fare più volte nella stessa partita. Salva in `user://report/` il file
+  `report_AAAAMMGG_HHMMSS.partita` (store_var compresso zstd: la partita fin lì, serve tutta per rigiocarla uguale,
+  con `info.ultimi_s` = 20), il `.txt` col motivo e il `.png` dello schermo appena prima della pausa
+  (`_foto_pausa`). Su iPhone la cartella si vede nell'app File (`user_data/accessible_from_files_app` e iTunes
+  sharing nel preset iOS). Sul PC: `$G --path godot res://scenes/partita.tscn -- --rivedi=FILE.partita [--righe]
+  [--esci-a-fine] [--tutta | --ultimi=S]` salta senza grafica fino agli ultimi 20 s veri (`fotogramma_ultimi`,
+  `salta_a`) e li rigioca con comandi e passi registrati (avviso "la partita non torna uguale dal passo N" se iPhone e
+  PC fanno i conti in virgola diversi); con `--write-movie VIDEO.avi --fixed-fps 60` ne esce il video (senza la
+  visuale girata col dito e le linee disegnate). Prove senza menu: `-- --bot --report-a=S[,S2]` (pausa, Report,
+  Salva, Riprendi) o `--salva-report=DIR` a fine partita. Test `tests/test_registrazione.gd`, controllo
+  `test_riquadro_report_della_pausa`.
 - Meteo e ora della partita: `scripts/partita/meteo.gd` (prove: `--meteo=sereno|nuvoloso|pioggia|neve`, `--ora=giorno|tramonto|notte`).
 - **Maniche lunghe d'inverno** (Luis 2026-12-03): nelle giornate d'inverno del campionato (`Meteo.inverno`: la fascia
   in mezzo, `PROB_INVERNO`) e con la neve (anche in amichevole) tutti giocano con le maniche lunghe, anche chi ha

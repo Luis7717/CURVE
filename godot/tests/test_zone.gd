@@ -107,7 +107,8 @@ func test_la_meta_resta_nelle_caselle() -> bool:
 
 
 func test_chi_muove_la_persona_e_libero_poi_torna() -> bool:
-	var m := _difesa(-20.0, -38.0, true, "4-3-3", true)
+	# portatore entro RUN_LIBERA_M dall'ala: più lontano la linea sparisce (Luis 2026-12-13)
+	var m := _difesa(22.0, -28.0, true, "4-3-3", true)
 	var ala: R.Player = m.players[10]
 	H.wake(ala, 20.0, -14.0)
 	# linea disegnata dalla persona verso la propria area (al massimo 7 m): la segue anche fuori dalle sue caselle

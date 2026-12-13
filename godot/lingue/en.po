@@ -5047,3 +5047,40 @@ msgstr "Changing role or type moves the stats where they are needed: the rating 
 
 msgid "Le zone di sempre del ruolo."
 msgstr "The usual zones of the role."
+
+msgid "REPORT"
+msgstr "REPORT"
+
+
+
+
+msgid "Tocca qui per scrivere il motivo"
+msgstr "Tap here to write the reason"
+
+msgid "SALVA REPORT"
+msgstr "SAVE REPORT"
+
+msgid "MOTIVO DEL REPORT"
+msgstr "REASON FOR THE REPORT"
+
+msgid "Report non salvato: riprova"
+msgstr "Report not saved: try again"
+
+
+msgid "ZXCVBNM,.?"
+msgstr "ZXCVBNM,.?"
+
+msgid "ÀÈÉÌÒÙ-"
+msgstr "ÀÈÉÌÒÙ-"
+
+msgid "Report"
+msgstr "Report"
+
+msgid "Report salvati: %d"
+msgstr "Reports saved: %d"
+
+msgid "Scrivi cosa non va. Si salvano gli ultimi 20 secondi di partita."
+msgstr "Write what went wrong. The last 20 seconds of the match are saved."
+
+msgid "Report salvato"
+msgstr "Report saved"

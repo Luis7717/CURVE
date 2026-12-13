@@ -8,7 +8,7 @@ const POT := "res://lingue/testi.pot"
 const CARTELLE := ["res://scripts/", "res://sim/"]
 # file che non scrivono niente a schermo per chi gioca (prove, strumenti di sviluppo)
 const SALTA_FILE := ["app_prove.gd", "prova_campo.gd", "estrai.gd", "lingua.gd", "cartelloni.gd", "maxischermo.gd", "bandiere.gd",
-	"pubblico.gd", "disegno_svg.gd", "svg.gd", "icone.gd", "bandiera.gd"]
+	"pubblico.gd", "disegno_svg.gd", "svg.gd", "icone.gd", "bandiera.gd", "registrazione.gd"]
 # liste di nomi inventati (persone, città, squadre): restano uguali in tutte le lingue
 const SALTA_CONST := {"carriera.gd": ["NOMI", "COGNOMI", "PRE", "TOWN", "TOWN2", "KITS"], "champions.gd": ["CITTA", "PRE"]}
 # file dove si traduce solo il contenuto di queste costanti

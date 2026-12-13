@@ -5047,3 +5047,40 @@ msgstr "Bei Wechsel von Position oder Typ wandern die Werte dorthin, wo sie gebr
 
 msgid "Le zone di sempre del ruolo."
 msgstr "Die üblichen Zonen der Position."
+
+msgid "REPORT"
+msgstr "MELDEN"
+
+
+
+
+msgid "Tocca qui per scrivere il motivo"
+msgstr "Tippe hier, um den Grund zu schreiben"
+
+msgid "SALVA REPORT"
+msgstr "MELDUNG SPEICHERN"
+
+msgid "MOTIVO DEL REPORT"
+msgstr "GRUND DER MELDUNG"
+
+msgid "Report non salvato: riprova"
+msgstr "Meldung nicht gespeichert: versuch es nochmal"
+
+
+msgid "ZXCVBNM,.?"
+msgstr "ZXCVBNM,.?"
+
+msgid "ÀÈÉÌÒÙ-"
+msgstr "ÀÈÉÌÒÙ-"
+
+msgid "Report"
+msgstr "Melden"
+
+msgid "Report salvati: %d"
+msgstr "Gespeicherte Meldungen: %d"
+
+msgid "Scrivi cosa non va. Si salvano gli ultimi 20 secondi di partita."
+msgstr "Schreib, was nicht stimmt. Die letzten 20 Sekunden des Spiels werden gespeichert."
+
+msgid "Report salvato"
+msgstr "Meldung gespeichert"

@@ -1325,3 +1325,28 @@ func test_rosa_alle_riserve_e_posto_vuoto() -> bool:
 		eq(n.find_children("TastoAlleRiserve", "", true, false).size(), 0, "il campione non va tra le riserve")
 	_finisci(n)
 	return done()
+
+
+## riquadro del report della pausa (Luis 2026-12-13): motivo con la tastiera del gioco, Salva manda il motivo
+func test_riquadro_report_della_pausa() -> bool:
+	var r := RiquadroReport.new(Rect2(0, 0, 390, 844))
+	_root().add_child(r)
+	var salvati: Array = []
+	r.salva.connect(func(t: String) -> void: salvati.append(t))
+	var ok: Button = r.find_child("TastoSalvaReport", true, false)
+	check(ok != null and ok.disabled, "senza motivo SALVA REPORT è spento")
+	r.apri_tastiera()
+	var k: Object = r.tastiera
+	check(k != null and k.frase, "tastiera del gioco in modo frase")
+	for l: String in "IL REPLAY. NON VA":
+		k._scrivi(l)
+	eq(k.testo, "Il replay. Non va", "maiuscola solo a inizio frase")
+	k._conferma()
+	check(r.tastiera == null, "Fatto chiude la tastiera")
+	ok = r.find_child("TastoSalvaReport", true, false)
+	check(ok != null and not ok.disabled, "col motivo si salva")
+	ok.pressed.emit()
+	eq(salvati, ["Il replay. Non va"], "il motivo va a chi salva")
+	r.get_parent().remove_child(r)
+	r.free()
+	return done()

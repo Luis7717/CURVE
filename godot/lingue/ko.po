@@ -5046,3 +5046,40 @@ msgstr "포지션이나 유형을 바꾸면 능력치가 필요한 곳으로 옮
 
 msgid "Le zone di sempre del ruolo."
 msgstr "포지션의 평소 구역."
+
+msgid "REPORT"
+msgstr "신고"
+
+
+
+
+msgid "Tocca qui per scrivere il motivo"
+msgstr "여기를 눌러 이유를 적으세요"
+
+msgid "SALVA REPORT"
+msgstr "신고 저장"
+
+msgid "MOTIVO DEL REPORT"
+msgstr "신고 이유"
+
+msgid "Report non salvato: riprova"
+msgstr "신고를 저장하지 못했습니다: 다시 시도하세요"
+
+
+msgid "ZXCVBNM,.?"
+msgstr "ZXCVBNM,.?"
+
+msgid "ÀÈÉÌÒÙ-"
+msgstr "ÀÈÉÌÒÙ-"
+
+msgid "Report"
+msgstr "신고"
+
+msgid "Report salvati: %d"
+msgstr "저장한 신고: %d"
+
+msgid "Scrivi cosa non va. Si salvano gli ultimi 20 secondi di partita."
+msgstr "문제를 적어 주세요. 경기의 마지막 20초가 저장됩니다."
+
+msgid "Report salvato"
+msgstr "신고 저장됨"

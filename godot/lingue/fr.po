@@ -5047,3 +5047,40 @@ msgstr "En changeant de poste ou de type, les statistiques vont là où elles se
 
 msgid "Le zone di sempre del ruolo."
 msgstr "Les zones habituelles du poste."
+
+msgid "REPORT"
+msgstr "SIGNALER"
+
+
+
+
+msgid "Tocca qui per scrivere il motivo"
+msgstr "Touche ici pour écrire la raison"
+
+msgid "SALVA REPORT"
+msgstr "ENREGISTRER"
+
+msgid "MOTIVO DEL REPORT"
+msgstr "RAISON DU SIGNALEMENT"
+
+msgid "Report non salvato: riprova"
+msgstr "Signalement non enregistré : réessaie"
+
+
+msgid "ZXCVBNM,.?"
+msgstr "ZXCVBNM,.?"
+
+msgid "ÀÈÉÌÒÙ-"
+msgstr "ÀÈÉÌÒÙ-"
+
+msgid "Report"
+msgstr "Signaler"
+
+msgid "Report salvati: %d"
+msgstr "Signalements enregistrés : %d"
+
+msgid "Scrivi cosa non va. Si salvano gli ultimi 20 secondi di partita."
+msgstr "Écris ce qui ne va pas. Les 20 dernières secondes du match sont enregistrées."
+
+msgid "Report salvato"
+msgstr "Signalement enregistré"

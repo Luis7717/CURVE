@@ -27,6 +27,7 @@ const MAX_CAMBI := 5
 const ORDINE_RUOLI := "PADC"   # come Carriera.autoLineup: prima il portiere, poi attacco, difesa, centrocampo
 
 var fatti := 0                 # sostituzioni di questa partita: confermati + in attesa
+var registra_motore := Callable()     # func(nome, args): comandi dati al motore, per il report (gioco.gd _registra)
 var confermati := 0            # sostituzioni già portate nel motore
 var usciti: Array = []         # id di chi è uscito davvero dal campo (non rientra)
 var in_campo: Array = []       # id dei giocatori nel motore (leggi_in_campo; [] = presi dai titolari al primo scambio)
@@ -245,6 +246,9 @@ func applica(m: Object, me: int, c: Object) -> Variant:
 			src["istr"] = ist
 		srcs.append(src)
 	m.teams[me]["piazzati"] = c.piazzati() # battitori dei calci piazzati scelti nella pausa
+	if registra_motore.is_valid():
+		registra_motore.call("piazzati", [m.teams[me].piazzati])
+		registra_motore.call("cambia", [srcs, str(s.formation), c.stileAtt(), c.stileDif()])
 	var fatti_ora: Variant = m.cambiaSquadra(me, srcs, str(s.formation), c.stileAtt(), c.stileDif())
 	if fatti_ora is Array:
 		da_mostrare.append_array(fatti_ora)
