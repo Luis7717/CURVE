@@ -45,6 +45,16 @@ func test_nel_replay_il_pallone_tocca_la_testa() -> bool:
 	check(Vector3(m.ball.x, m.ball.y, m.ball.h).distance_to(atteso) < 0.02, "al contatto il pallone è sulla fronte (%s)" % Vector3(m.ball.x, m.ball.y, m.ball.h))
 	check(p.kickAnim > 0.0 and p.kickAnim < r.KICK_T, "al contatto è già in salto (kickAnim %.2f)" % p.kickAnim)
 	r.buffer.ripristina(m)
+	# salto anticipato: prima del contatto il campione non ha kickTesta, ma la figura deve fare il colpo di testa e
+	# non il calcio a gamba alzata (Luis 2026-12-13)
+	var t1 := tc - r.TESTA_ANTICIPO + 0.05
+	r._t = t1
+	r.buffer.applica(m, t1)
+	check(not p.kickTesta, "il campione prima del contatto non è segnato di testa")
+	r._testa_sul_pallone(m, v)
+	check(p.kickAnim > 0.0 and p.kickTesta, "salto anticipato segnato come colpo di testa")
+	r.buffer.ripristina(m)
+	check(not p.kickTesta, "ripristinato il valore vero")
 	# lontano dal contatto il pallone è quello registrato
 	var t2 := tc - r.TESTA_TIRA - 0.05
 	r._t = t2

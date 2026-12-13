@@ -296,10 +296,14 @@ func _testa_sul_pallone(m: Object, vista: Node) -> void:
 			continue
 		var tc: float = ev.t
 		var s0 := tc - TESTA_ANTICIPO
+		# kickTesta: prima del contatto il campione registrato non l'ha ancora (lo mette il motore al contatto) e la
+		# figura avrebbe preso la clip del calcio, gamba alzata (Luis 2026-12-13); buffer.ripristina lo rimette
 		if _t >= s0 and _t < s0 + KICK_T:
 			p.kickAnim = KICK_T - (_t - s0)
+			p.kickTesta = true
 		elif _t >= s0 + KICK_T and _t <= tc + KICK_T:
 			p.kickAnim = 0.0 # il salto vero del motore (dal contatto) non riparte
+			p.kickTesta = true
 		var d := absf(_t - tc)
 		if d >= TESTA_TIRA:
 			continue
