@@ -4,11 +4,15 @@
 # partita (sopra Obiettivi); il video per ora è una PROVA a schermo (hub.gd), nessuna pubblicità vera: la rete
 # (es. AdMob, video "rewarded") si collega solo per l'uscita sull'App Store e chiamerà guardato() a video finito.
 # Salvataggio: chiave nuova s.videoPremio {giorno: "AAAA-MM-GG", visti: n} (assente = nessun video visto).
+# Premio secondo la divisione (Luis 2026-12-13, "collegati alla divisione in cui si è"): CREDITI_DIV per Prima,
+# Seconda, Terza, nella stessa proporzione degli incassi delle partite (DIV_INCOME 300 / 140 / 70): un video vale
+# circa una partita vinta.
 class_name VideoPremio
 extends RefCounted
 
 const MAX_GIORNO := 2      # video a premio al giorno
-const CREDITI := 100       # crediti per video
+const CREDITI := 100       # crediti per video in Terza (e senza divisione)
+const CREDITI_DIV := [400, 200, 100]  # crediti per video: Prima, Seconda, Terza
 const DURATA_PROVA := 5.0  # s: durata del video finto di prova
 
 
@@ -20,6 +24,17 @@ static func _stato(s: Dictionary) -> Dictionary:
 
 static func _oggi(oggi: String) -> String:
 	return oggi if oggi != "" else Time.get_date_string_from_system()
+
+
+## crediti di un video nella divisione attuale (s.divs: quella con "me")
+static func crediti(s: Dictionary) -> int:
+	var divs: Variant = s.get("divs")
+	if divs is Array:
+		for d in (divs as Array).size():
+			var dv: Variant = divs[d]
+			if (dv is Array and (dv as Array).has("me")) or (dv is Dictionary and (dv as Dictionary).has("me")):
+				return int(CREDITI_DIV[clampi(d, 0, CREDITI_DIV.size() - 1)])
+	return CREDITI
 
 
 ## video ancora disponibili oggi (oggi = "AAAA-MM-GG"; vuoto = data del telefono)
@@ -41,6 +56,7 @@ static func guardato(c: RefCounted, oggi: String = "") -> int:
 		v["giorno"] = d
 		v["visti"] = 0
 	v["visti"] = int(v.visti) + 1
-	s.money = int(s.money) + CREDITI
+	var premio := crediti(s)
+	s.money = int(s.money) + premio
 	c.save()
-	return CREDITI
+	return premio

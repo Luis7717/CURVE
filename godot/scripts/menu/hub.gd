@@ -320,7 +320,7 @@ func _tasto_video(s: Dictionary) -> Control:
 		v.add_child(U.testo("Torna domani per altri crediti", 12.5, T.DIM, T.PESO_MEDIO))
 	h.add_child(v)
 	if resto > 0:
-		var premio := U.testo("+%s" % D.fmt_money(float(VideoPremioScript.CREDITI)), 15, T.GOLD, T.PESO_NERO)
+		var premio := U.testo("+%s" % D.fmt_money(float(VideoPremioScript.crediti(stato()))), 15, T.GOLD, T.PESO_NERO)
 		premio.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(premio)
 	b.add_child(h)
@@ -342,7 +342,7 @@ func _guarda_video() -> void:
 	v.add_child(U.testo("PUBBLICITÀ DI PROVA", 13, T.DIM, T.PESO_NERO, HORIZONTAL_ALIGNMENT_CENTER))
 	var conta := U.testo(str(int(VideoPremioScript.DURATA_PROVA)), 64, T.TXT, T.PESO_NERO, HORIZONTAL_ALIGNMENT_CENTER)
 	v.add_child(conta)
-	v.add_child(U.testo(Lingua.t("Al termine: +%s") % D.fmt_money(float(VideoPremioScript.CREDITI)), 15, T.GOLD, T.PESO_FORTE, HORIZONTAL_ALIGNMENT_CENTER))
+	v.add_child(U.testo(Lingua.t("Al termine: +%s") % D.fmt_money(float(VideoPremioScript.crediti(stato()))), 15, T.GOLD, T.PESO_FORTE, HORIZONTAL_ALIGNMENT_CENTER))
 	velo.add_child(v)
 	add_child(velo)
 	_video = velo

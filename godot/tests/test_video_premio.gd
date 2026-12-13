@@ -43,3 +43,23 @@ func test_salvataggio_vecchio_e_ricaricato() -> bool:
 	check(c2.load(), "ricaricato")
 	eq(VP.rimasti(c2.s, "2026-12-03"), 1, "ricaricato: ne resta 1")
 	return done()
+
+
+func test_premio_secondo_la_divisione() -> bool:
+	var c := _nuova("video_divisione.json")
+	var d := c.div()
+	eq(VP.crediti(c.s), VP.CREDITI_DIV[d], "premio della divisione di partenza")
+	var premi := []
+	for k in 3:
+		c.s.divs[d].erase("me")
+		c.s.divs[k].append("me")
+		d = k
+		premi.append(VP.crediti(c.s))
+	eq(premi, [400, 200, 100], "Prima 400, Seconda 200, Terza 100")
+	var soldi := int(c.s.money)
+	c.s.divs[d].erase("me")
+	c.s.divs[1].append("me")
+	eq(VP.guardato(c, "2026-12-13"), 200, "in Seconda il video dà 200")
+	eq(int(c.s.money), soldi + 200, "soldi in più")
+	eq(VP.crediti({}), VP.CREDITI, "senza divisione: 100")
+	return done()
