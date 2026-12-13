@@ -9,7 +9,8 @@ extends Control
 const T := preload("res://scripts/menu/tema_menu.gd")
 const U := preload("res://scripts/menu/ui.gd")
 const TEMA := "res://assets/tema/tema.tres"
-const MOTIVO_MAX := 300        # lettere del motivo
+const MOTIVO_MAX := 600        # lettere del motivo
+const CAMPO_VISTO := 260       # lettere del motivo mostrate nella casella (il resto con …)
 const VELO := Color(0.02, 0.035, 0.07, 0.86)
 
 signal salva(motivo: String)
@@ -52,10 +53,12 @@ func costruisci() -> void:
 	var v := U.vbox(12)
 	box.add_child(v)
 	v.add_child(U.testo("REPORT", 15, T.TXT, T.PESO_NERO))
-	var spiega := U.testo("Scrivi cosa non va. Si salvano gli ultimi 20 secondi di partita.", 13, T.DIM, T.PESO_MEDIO)
+	var spiega := U.testo("Si salvano il video degli ultimi 10 secondi, i tocchi e tutto quello che è successo in partita.", 13, T.DIM, T.PESO_MEDIO)
 	spiega.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(spiega)
-	var campo := U.bottone(motivo if motivo != "" else Lingua.t("Tocca qui per scrivere il motivo"), "Scheda", apri_tastiera, 92)
+	v.add_child(U.testo("IL PROBLEMA", 13, T.GOLD, T.PESO_NERO))
+	var vista := motivo if motivo.length() <= CAMPO_VISTO else motivo.left(CAMPO_VISTO) + "…"
+	var campo := U.bottone(vista if motivo != "" else Lingua.t("Tocca qui e scrivi cosa è successo, perché secondo te succede e cosa invece dovrebbe succedere"), "Scheda", apri_tastiera, 120)
 	campo.name = "CampoMotivo"
 	campo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	campo.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -78,7 +81,7 @@ func apri_tastiera() -> void:
 		tastiera = null
 		costruisci(), func() -> void:
 		_togli(tastiera)
-		tastiera = null, "MOTIVO DEL REPORT", true)
+		tastiera = null, "IL PROBLEMA", true)
 	add_child(tastiera)
 
 

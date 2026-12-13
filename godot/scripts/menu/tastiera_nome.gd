@@ -29,6 +29,7 @@ var _tasto_maiusc: Button
 var _riquadro: PanelContainer
 var _area := Rect2()
 var titolo := "NOME DEL CAMPIONE"
+const FRASE_VISTA := 110 # lettere della fine di un testo lungo mostrate mentre si scrive
 var frase := false   # testo libero (motivo del report): maiuscola solo dopo il punto, anche , e ?
 
 
@@ -161,7 +162,8 @@ func _conferma() -> void:
 
 
 func _aggiorna() -> void:
-	_schermo.text = testo + "|"
+	# testo lungo (report): si vede la fine, il riquadro resta di tre righe
+	_schermo.text = ("…" + testo.right(FRASE_VISTA) if frase and testo.length() > FRASE_VISTA else testo) + "|"
 	for b: Button in _tasti_lettere:
 		b.text = b.text.to_upper() if maiuscolo else b.text.to_lower()
 	_tasto_maiusc.theme_type_variation = "SchedaOn" if maiuscolo else "Scheda"

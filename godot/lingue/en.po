@@ -5054,14 +5054,10 @@ msgstr "REPORT"
 
 
 
-msgid "Tocca qui per scrivere il motivo"
-msgstr "Tap here to write the reason"
 
 msgid "SALVA REPORT"
 msgstr "SAVE REPORT"
 
-msgid "MOTIVO DEL REPORT"
-msgstr "REASON FOR THE REPORT"
 
 msgid "Report non salvato: riprova"
 msgstr "Report not saved: try again"
@@ -5079,8 +5075,15 @@ msgstr "Report"
 msgid "Report salvati: %d"
 msgstr "Reports saved: %d"
 
-msgid "Scrivi cosa non va. Si salvano gli ultimi 20 secondi di partita."
-msgstr "Write what went wrong. The last 20 seconds of the match are saved."
 
 msgid "Report salvato"
 msgstr "Report saved"
+
+msgid "Si salvano il video degli ultimi 10 secondi, i tocchi e tutto quello che è successo in partita."
+msgstr "The video of the last 10 seconds, your touches and everything that happened in the match are saved."
+
+msgid "IL PROBLEMA"
+msgstr "THE PROBLEM"
+
+msgid "Tocca qui e scrivi cosa è successo, perché secondo te succede e cosa invece dovrebbe succedere"
+msgstr "Tap here and write what happened, why you think it happens and what should happen instead"

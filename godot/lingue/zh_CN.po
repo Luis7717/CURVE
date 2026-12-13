@@ -5054,14 +5054,10 @@ msgstr "报告"
 
 
 
-msgid "Tocca qui per scrivere il motivo"
-msgstr "点这里写下原因"
 
 msgid "SALVA REPORT"
 msgstr "保存报告"
 
-msgid "MOTIVO DEL REPORT"
-msgstr "报告原因"
 
 msgid "Report non salvato: riprova"
 msgstr "报告未保存：请重试"
@@ -5079,8 +5075,15 @@ msgstr "报告"
 msgid "Report salvati: %d"
 msgstr "已保存的报告：%d"
 
-msgid "Scrivi cosa non va. Si salvano gli ultimi 20 secondi di partita."
-msgstr "写下哪里有问题。会保存比赛的最后20秒。"
 
 msgid "Report salvato"
 msgstr "报告已保存"
+
+msgid "Si salvano il video degli ultimi 10 secondi, i tocchi e tutto quello che è successo in partita."
+msgstr "会保存最后10秒的视频、你的触控以及比赛中发生的一切。"
+
+msgid "IL PROBLEMA"
+msgstr "问题"
+
+msgid "Tocca qui e scrivi cosa è successo, perché secondo te succede e cosa invece dovrebbe succedere"
+msgstr "点这里写下发生了什么、你认为为什么会这样，以及本应怎样"

@@ -206,8 +206,9 @@ var _rivedi_da := -1.0              # secondi veri da rivedere (dal report: gli 
 var _report: RiquadroReport = null  # riquadro del report aperto dalla pausa
 var _report_layer: CanvasLayer = null
 var _report_fatti := 0              # report salvati in questa partita
+var _report_video: ReportVideo = null # video, tocchi ed eventi degli ultimi 10 s veri (report_video.gd)
 var _foto_pausa: Image = null       # lo schermo appena prima della pausa (va nel report)
-const REPORT_ULTIMI_S := 20.0       # secondi veri di partita da rivedere nel report (Luis 2026-12-13)
+const REPORT_ULTIMI_S := ReportVideo.DURATA # secondi veri nel report: video, diario e rigioco (Luis 2026-12-13: 10)
 
 
 ## avvio dall'app: da chiamare prima di aggiungere la scena all'albero o entro il primo fotogramma
@@ -377,6 +378,12 @@ func _crea_partita() -> void:
 		av["seme"] = seme
 		av["durata_tempo"] = tempo
 		registrazione = Registrazione.new(av, opz_m, me)
+		_report_video = ReportVideo.new()
+		_report_video.name = "ReportVideo"
+		_report_video.attivo = func() -> bool: return stato == "partita" and not paused
+		_report_video.stato = func() -> String: return ReportVideo.stato_partita(m, me, _velocita)
+		registrazione.al_comando = _report_video.comando
+		add_child(_report_video)
 	m = SimMatchScript.new(opz_m)
 	if _opzioni.has("rete-prova"): # prova del 1 contro 1 senza rete: l'altro telefono è una partita ombra qui dentro
 		_ombra = SimMatchScript.new(opz_m.duplicate(true))
@@ -725,6 +732,8 @@ func _eventi() -> void:
 		elif e.type == "foul":
 			_fallo_nel_passo = true
 	for e: Dictionary in m.events:
+		if _report_video != null:
+			_report_video.evento(e, float(m.time))
 		_drib.evento(e, me)
 		_evento(e, adv)
 		tifo_eventi.applica(e, vista, audio)
@@ -1451,7 +1460,8 @@ func _salva_report(motivo: String) -> void:
 	var info := info_report()
 	info["ultimi_s"] = REPORT_ULTIMI_S
 	info["report"] = _report_fatti + 1
-	var p := registrazione.salva(motivo, info, Registrazione.CARTELLA, _foto_pausa)
+	var p := registrazione.salva(motivo, info, Registrazione.CARTELLA, _foto_pausa,
+		_report_video.righe() if _report_video != null else "", _report_video)
 	if p != "":
 		_report_fatti += 1
 	_chiudi_report()

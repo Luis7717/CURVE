@@ -146,3 +146,54 @@ func test_salvato_e_ricaricato() -> bool:
 		DirAccess.remove_absolute(dir.path_join(f))
 	DirAccess.remove_absolute(dir)
 	return done()
+
+
+## video del report: AVI MJPEG leggibile (RIFF, fotogrammi e indice giusti) coi JPEG dentro uguali
+func test_video_avi() -> bool:
+	var jpgs: Array = []
+	for k in 3:
+		var img := Image.create(32, 64, false, Image.FORMAT_RGB8)
+		img.fill(Color(0.1 * k, 0.5, 0.2))
+		jpgs.append(img.save_jpg_to_buffer(0.7))
+	var d: PackedByteArray = ReportVideo.Avi.mjpeg(jpgs, 32, 64, 12.0)
+	eq(d.slice(0, 4).get_string_from_ascii(), "RIFF", "RIFF")
+	eq(d.decode_u32(4) + 8, d.size(), "lunghezza del RIFF")
+	eq(d.slice(8, 12).get_string_from_ascii(), "AVI ", "AVI")
+	var movi := _trova(d, "movi")
+	var idx := _trova(d, "idx1")
+	check(movi > 0 and idx > movi, "movi e poi idx1")
+	eq(d.decode_u32(idx + 4), 16 * 3, "indice di 3 fotogrammi")
+	for k in 3:
+		var off := d.decode_u32(idx + 8 + 16 * k + 8)
+		var n := d.decode_u32(idx + 8 + 16 * k + 12)
+		eq(d.slice(movi + off - 0, movi + off + 4).get_string_from_ascii(), "00dc", "fotogramma %d dove dice l'indice" % k)
+		eq(d.slice(movi + off + 8, movi + off + 8 + n), jpgs[k], "JPEG %d intero" % k)
+	return done()
+
+
+static func _trova(d: PackedByteArray, fcc: String) -> int:
+	var b := fcc.to_ascii_buffer()
+	for i in d.size() - 4:
+		if d[i] == b[0] and d[i + 1] == b[1] and d[i + 2] == b[2] and d[i + 3] == b[3]:
+			return i
+	return -1
+
+
+## diario del report: solo gli ultimi 10 s, giocatori col nome
+func test_diario_report() -> bool:
+	var v := ReportVideo.new()
+	v.scrivi("vecchio")
+	v._t = 4.0
+	var p := R.Player.new()
+	p.name = "L. Rossi"
+	p.i = 7
+	v.evento({"type": "tackle", "p": p, "ok": true}, 65.0)
+	v._t = 12.5
+	v.comando("kick", [p, {"x": 1.5}])
+	var r := v.righe()
+	check(not r.contains("vecchio"), "più vecchio di 10 s: fuori")
+	check(r.contains("evento tackle · 1:05 · {p=L. Rossi (n.7, squadra 0), ok=true}"), "evento col nome: " + r)
+	check(r.contains("-8.50 s"), "tempo rispetto alla fine")
+	check(r.contains("comando kick [L. Rossi (n.7, squadra 0), {x=1.50}]"), "comando")
+	v.free()
+	return done()

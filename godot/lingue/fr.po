@@ -5054,14 +5054,10 @@ msgstr "SIGNALER"
 
 
 
-msgid "Tocca qui per scrivere il motivo"
-msgstr "Touche ici pour écrire la raison"
 
 msgid "SALVA REPORT"
 msgstr "ENREGISTRER"
 
-msgid "MOTIVO DEL REPORT"
-msgstr "RAISON DU SIGNALEMENT"
 
 msgid "Report non salvato: riprova"
 msgstr "Signalement non enregistré : réessaie"
@@ -5079,8 +5075,15 @@ msgstr "Signaler"
 msgid "Report salvati: %d"
 msgstr "Signalements enregistrés : %d"
 
-msgid "Scrivi cosa non va. Si salvano gli ultimi 20 secondi di partita."
-msgstr "Écris ce qui ne va pas. Les 20 dernières secondes du match sont enregistrées."
 
 msgid "Report salvato"
 msgstr "Signalement enregistré"
+
+msgid "Si salvano il video degli ultimi 10 secondi, i tocchi e tutto quello che è successo in partita."
+msgstr "La vidéo des 10 dernières secondes, tes touches et tout ce qui s'est passé dans le match sont enregistrés."
+
+msgid "IL PROBLEMA"
+msgstr "LE PROBLÈME"
+
+msgid "Tocca qui e scrivi cosa è successo, perché secondo te succede e cosa invece dovrebbe succedere"
+msgstr "Touche ici et écris ce qui s'est passé, pourquoi selon toi ça arrive et ce qui devrait arriver"

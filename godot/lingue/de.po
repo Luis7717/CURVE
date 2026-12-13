@@ -5054,14 +5054,10 @@ msgstr "MELDEN"
 
 
 
-msgid "Tocca qui per scrivere il motivo"
-msgstr "Tippe hier, um den Grund zu schreiben"
 
 msgid "SALVA REPORT"
 msgstr "MELDUNG SPEICHERN"
 
-msgid "MOTIVO DEL REPORT"
-msgstr "GRUND DER MELDUNG"
 
 msgid "Report non salvato: riprova"
 msgstr "Meldung nicht gespeichert: versuch es nochmal"
@@ -5079,8 +5075,15 @@ msgstr "Melden"
 msgid "Report salvati: %d"
 msgstr "Gespeicherte Meldungen: %d"
 
-msgid "Scrivi cosa non va. Si salvano gli ultimi 20 secondi di partita."
-msgstr "Schreib, was nicht stimmt. Die letzten 20 Sekunden des Spiels werden gespeichert."
 
 msgid "Report salvato"
 msgstr "Meldung gespeichert"
+
+msgid "Si salvano il video degli ultimi 10 secondi, i tocchi e tutto quello che è successo in partita."
+msgstr "Das Video der letzten 10 Sekunden, deine Berührungen und alles, was im Spiel passiert ist, werden gespeichert."
+
+msgid "IL PROBLEMA"
+msgstr "DAS PROBLEM"
+
+msgid "Tocca qui e scrivi cosa è successo, perché secondo te succede e cosa invece dovrebbe succedere"
+msgstr "Tippe hier und schreib, was passiert ist, warum es deiner Meinung nach passiert und was stattdessen passieren sollte"

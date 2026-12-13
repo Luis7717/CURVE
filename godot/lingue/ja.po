@@ -5054,14 +5054,10 @@ msgstr "レポート"
 
 
 
-msgid "Tocca qui per scrivere il motivo"
-msgstr "ここをタップして理由を書く"
 
 msgid "SALVA REPORT"
 msgstr "レポートを保存"
 
-msgid "MOTIVO DEL REPORT"
-msgstr "レポートの理由"
 
 msgid "Report non salvato: riprova"
 msgstr "レポートを保存できませんでした：もう一度"
@@ -5079,8 +5075,15 @@ msgstr "レポート"
 msgid "Report salvati: %d"
 msgstr "保存したレポート：%d"
 
-msgid "Scrivi cosa non va. Si salvano gli ultimi 20 secondi di partita."
-msgstr "問題を書いてください。試合の最後の20秒が保存されます。"
 
 msgid "Report salvato"
 msgstr "レポートを保存しました"
+
+msgid "Si salvano il video degli ultimi 10 secondi, i tocchi e tutto quello che è successo in partita."
+msgstr "最後の10秒の動画、タッチ、試合で起きたことがすべて保存されます。"
+
+msgid "IL PROBLEMA"
+msgstr "問題"
+
+msgid "Tocca qui e scrivi cosa è successo, perché secondo te succede e cosa invece dovrebbe succedere"
+msgstr "ここをタップして、何が起きたか、なぜ起きると思うか、本来どうなるべきかを書いてください"

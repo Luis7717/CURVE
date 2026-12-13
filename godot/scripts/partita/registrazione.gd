@@ -51,8 +51,13 @@ static func _copia(v: Variant) -> Variant:
 	return bytes_to_var(var_to_bytes(v))
 
 
+var al_comando := Callable()            # (nome, args): anche al diario del report (report_video.gd)
+
+
 func comando(nome: String, args: Array = []) -> void:
 	comandi.append([passi.size(), nome, _copia(args)])
+	if al_comando.is_valid():
+		al_comando.call(nome, args)
 
 
 ## cambi (SimMatch.cambiaSquadra): chi resta in campo il motore lo riconosce dallo stesso dizionario (is_same), quindi
@@ -272,7 +277,9 @@ static func da_dati(d: Dictionary) -> RegistrazionePartita:
 
 
 ## salva il report: ritorna il percorso del file .partita ("" se non riesce); foto = schermo (PNG accanto)
-func salva(motivo: String, info: Dictionary = {}, cartella: String = CARTELLA, foto: Image = null) -> String:
+## extra = righe in più nel .txt (diario del report); video = chi scrive il video (salva_avi(percorso) -> bool)
+func salva(motivo: String, info: Dictionary = {}, cartella: String = CARTELLA, foto: Image = null, extra := "",
+		video: Object = null) -> String:
 	DirAccess.make_dir_recursive_absolute(cartella)
 	var ora := Time.get_datetime_string_from_system().replace("-", "").replace(":", "").replace("T", "_")
 	var base := cartella.path_join("report_" + ora)
@@ -288,10 +295,13 @@ func salva(motivo: String, info: Dictionary = {}, cartella: String = CARTELLA, f
 	f.close()
 	if foto != null and not foto.is_empty():
 		foto.save_png(base + ".png")
+	var con_video: bool = video != null and bool(video.call("salva_avi", base + ".avi"))
 	var t := FileAccess.open(base + ".txt", FileAccess.WRITE)
 	if t != null:
-		t.store_string("CURVE %s · %s\n%s\n\nMotivo:\n%s\n" % [ProjectSettings.get_setting("application/config/version", ""),
-			Time.get_datetime_string_from_system(), JSON.stringify(info), motivo])
+		t.store_string("CURVE %s · %s · %s %s\n\nIL PROBLEMA (scritto da chi gioca):\n%s\n\n%s\nvideo: %s\n\n%s\n" % [
+			ProjectSettings.get_setting("application/config/version", ""), Time.get_datetime_string_from_system(),
+			OS.get_name(), OS.get_model_name(), motivo, JSON.stringify(info),
+			(base + ".avi").get_file() if con_video else "nessuno", extra])
 		t.close()
 	return base + ".partita"
 

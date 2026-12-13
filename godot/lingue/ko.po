@@ -5053,14 +5053,10 @@ msgstr "신고"
 
 
 
-msgid "Tocca qui per scrivere il motivo"
-msgstr "여기를 눌러 이유를 적으세요"
 
 msgid "SALVA REPORT"
 msgstr "신고 저장"
 
-msgid "MOTIVO DEL REPORT"
-msgstr "신고 이유"
 
 msgid "Report non salvato: riprova"
 msgstr "신고를 저장하지 못했습니다: 다시 시도하세요"
@@ -5078,8 +5074,15 @@ msgstr "신고"
 msgid "Report salvati: %d"
 msgstr "저장한 신고: %d"
 
-msgid "Scrivi cosa non va. Si salvano gli ultimi 20 secondi di partita."
-msgstr "문제를 적어 주세요. 경기의 마지막 20초가 저장됩니다."
 
 msgid "Report salvato"
 msgstr "신고 저장됨"
+
+msgid "Si salvano il video degli ultimi 10 secondi, i tocchi e tutto quello che è successo in partita."
+msgstr "마지막 10초 영상, 터치, 경기에서 일어난 모든 것이 저장됩니다."
+
+msgid "IL PROBLEMA"
+msgstr "문제"
+
+msgid "Tocca qui e scrivi cosa è successo, perché secondo te succede e cosa invece dovrebbe succedere"
+msgstr "여기를 눌러 무슨 일이 있었는지, 왜 그런 것 같은지, 원래 어떻게 되어야 하는지 적어 주세요"
