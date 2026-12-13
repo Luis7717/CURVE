@@ -486,6 +486,10 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   muovi il controllato. Le linee di difesa sono lunghe al massimo 14 m (**7 m nel gioco**, Luis 2026-12-04: "riduci della metà
   la distanza di questa freccia, voglio che possano fare meno strada": `RUN_MAX_LEN_RIF` con le rifiniture,
   `runMaxLen()` in `sim/match.gd`, anche la linea a schermo in `gesti.gd`; test in `tests/test_defense.gd`); finita la linea il giocatore torna alla CPU.
+  **Lontano dal portatore la linea sparisce** (Luis 2026-12-13, "continuano a muoversi avanti e indietro sulla linea", con
+  `rifiniture`, `followRun`): oltre `RUN_LIBERA_M` 15 m dal portatore avversario (o dal pallone libero) la linea finisce
+  e il giocatore torna alla CPU; l'ultimo punto lontano dal pallone (oltre `RUN_FINE_PALLA_M` 3 m) vale raggiunto a
+  `PATH_REACH` (prima ci girava intorno fino ai 20 s di `PATH_TTL`).
   Senza linea la CPU difende (2026-11-20): uno (due vicino alla nostra porta) pressa il portatore, gli altri rientrano
   dietro la palla nella loro posizione; la linea disegnata ha sempre la precedenza. Contrasto un po' "magnetico" per chi
   muove la persona; un passaggio avversario intercettato dà il possesso. La scivolata del giocatore è stata tolta. Raggio di

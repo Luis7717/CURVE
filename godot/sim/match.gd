@@ -107,6 +107,13 @@ const RUN_MAX_LEN := 14.0 # lunghezza massima di una linea di difesa, misurata d
 # Luis 2026-12-04 ("riduci della metà la distanza di questa freccia, voglio che possano fare meno strada"): con le
 # rifiniture la linea di difesa è lunga al massimo la metà (runMaxLen); senza resta RUN_MAX_LEN come il JS
 const RUN_MAX_LEN_RIF := 7.0
+# Luis 2026-12-13 ("se sono lontani dal portatore avversario continuano a muoversi avanti e indietro sulla linea di
+# pressing disegnata: dopo una certa distanza la linea scompare e il giocatore torna libero"), con le rifiniture:
+# oltre RUN_LIBERA_M dal portatore avversario (o dal pallone libero) la linea finisce e il giocatore torna alla CPU;
+# l'ultimo punto lontano dal pallone (oltre RUN_FINE_PALLA_M) vale raggiunto già a PATH_REACH, non a RUN_END_REACH
+# (prima ci girava intorno avanti e indietro fino ai 20 s di PATH_TTL)
+const RUN_LIBERA_M := 15.0
+const RUN_FINE_PALLA_M := 3.0
 const SPRINT_DIST := 6.0 # dito più lontano di così dal giocatore controllato (m) = scatto
 # Fischio di fine tempo (Luis 2026-11-25, solo con "rifiniture"): a tempo scaduto, col pallone in gioco nell'ultimo
 # quarto di campo (entro FISCHIO_ZONA dalla linea di fondo di una delle due porte) si lascia finire l'azione. Il fischio
@@ -1359,7 +1366,15 @@ func followRun(p: R.Player, r: R.Run) -> bool:
 	while r.i < r.path.size() - 1 and C.hyp(r.path[r.i].x - p.x, r.path[r.i].y - p.y) < PATH_REACH:
 		r.i += 1
 	var q: Dictionary = r.path[r.i]
-	if r.ttl <= 0.0 or (r.i == r.path.size() - 1 and C.hyp(q.x - p.x, q.y - p.y) < RUN_END_REACH):
+	var fine := RUN_END_REACH
+	if rifiniture:
+		var bx: float = b.owner.x if b.owner != null else b.x
+		var by: float = b.owner.y if b.owner != null else b.y
+		if C.hyp(bx - p.x, by - p.y) > RUN_LIBERA_M:
+			r.ttl = 0.0
+		elif C.hyp(bx - q.x, by - q.y) > RUN_FINE_PALLA_M:
+			fine = PATH_REACH
+	if r.ttl <= 0.0 or (r.i == r.path.size() - 1 and C.hyp(q.x - p.x, q.y - p.y) < fine):
 		runs[p.team] = runs[p.team].filter(func(z: R.Run) -> bool: return z != r)
 		runEnded(p)
 		return false

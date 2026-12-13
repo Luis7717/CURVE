@@ -573,3 +573,54 @@ func test_recupera_palla_senza_autodef_restano_fermi() -> bool:
 		var p: R.Player = s[0]
 		check(C.hyp(p.x - s[1], p.y - s[2]) < 1, "giocatore %d fermo" % p.i)
 	return done()
+
+
+# Luis 2026-12-13: lontano dal portatore avversario la linea di difesa sparisce e il giocatore torna libero
+func test_linea_lontana_dal_portatore_sparisce() -> bool:
+	var m := newM()
+	m.rifiniture = true
+	m.phase = "play"
+	m.restart = null
+	var c: R.Player = m.players[18]
+	m.place(c, 0, -15)
+	m.ball.owner = c
+	m.att = 1
+	var lontano: R.Player = m.players[3]
+	m.place(lontano, 20, 10)
+	var vicino: R.Player = m.players[4]
+	m.place(vicino, 0, -5)
+	check(m.userRun(0, lontano, [{"x": 20.0, "y": 13.0}, {"x": 20.0, "y": 16.0}]), "linea lontana accettata")
+	check(m.userRun(0, vicino, [{"x": 0.0, "y": -9.0}, {"x": 0.0, "y": -12.0}]), "linea vicina accettata")
+	for o: R.Player in m.team(1):
+		o.stun = 0.2
+	c.protect = 1
+	m.step(DT)
+	eq(m.runOf(lontano), null, "oltre RUN_LIBERA_M la linea è finita")
+	check(m.runOf(vicino) != null, "vicino al portatore la linea resta")
+	return done()
+
+
+# l'ultimo punto lontano dal pallone vale raggiunto a PATH_REACH: niente avanti e indietro fino a PATH_TTL
+func test_fine_linea_lontana_dal_pallone_non_gira_intorno() -> bool:
+	var m := newM()
+	m.rifiniture = true
+	m.phase = "play"
+	m.restart = null
+	var c: R.Player = m.players[18]
+	m.place(c, 0, -15)
+	m.ball.owner = c
+	m.att = 1
+	var d: R.Player = m.players[3]
+	m.place(d, 8, -5)
+	m.userRun(0, d, [{"x": 8.0, "y": -10.0}])
+	var i := 0
+	while i < 5 * 60 and m.runOf(d) != null:
+		for o: R.Player in m.team(1):
+			o.stun = 0.2
+		c.protect = 1
+		m.move[0] = null
+		m.step(DT)
+		m.events.clear()
+		i += 1
+	check(i < 3 * 60, "linea finita in fretta (%d passi)" % i)
+	return done()
