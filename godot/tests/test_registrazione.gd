@@ -197,3 +197,15 @@ func test_diario_report() -> bool:
 	check(r.contains("comando kick [L. Rossi (n.7, squadra 0), {x=1.50}]"), "comando")
 	v.free()
 	return done()
+
+
+## stato alla pausa del report: linea del fuorigioco e una riga per ognuno dei 22 giocatori (Luis 2026-12-14)
+func test_stato_con_tutti_i_giocatori() -> bool:
+	var m: Object = SimMatchScript.new(_opz(5))
+	for i in 600:
+		m.step(DT)
+	var righe := ReportVideo.stato_partita(m, 0, 1.0).split("\n")
+	check(righe[1].begins_with("  linea del fuorigioco"), "linea del fuorigioco")
+	eq(righe.size(), 2 + m.players.size(), "una riga per giocatore")
+	check(righe[2].contains("meta (") and righe[2].contains("squadra 0"), "posizione e meta: " + righe[2])
+	return done()

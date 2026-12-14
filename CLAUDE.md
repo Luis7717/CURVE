@@ -709,6 +709,27 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   `computeChasers` e non lo tocca; non il controllato della persona, non i tiri respinti), la CPU non dà il filtrante a
   chi è già oltre (`passOptions`, linea del momento meno `PASS_OFF_TOL`) e le sviste sono ×`MISREAD_RIF_K` 0,3. Dopo:
   6 fischi in 6 partite (uno a partita). Test `tests/test_fuorigioco_cpu.gd`.
+- **Fuorigioco dai report di Luis** (2026-12-14, report della 0.1.26 rigiocati con `tools/diag_report.gd -- --file=X.partita
+  --da=S --a=S [--chi=nomi]`, che stampa pallone, linea e giocatori; va rigiocato col motore di quella versione, sennò
+  la partita cambia): **passaggio della persona = per qualcuno** ("passaggio per Palumbo che si è disinteressato
+  dell'azione"): con `rifiniture` il calcio della persona (non il tiro) ha `Kick.mira` = il compagno più vicino alla
+  fine della linea entro `MIRA_UMANA_M` 18 m (`miraUmana` in `sim/motion.gd`), così chi era in fuorigioco e riceve il
+  passaggio ci va (e si fischia) invece di lasciarlo correre (`lasciaFuorigioco`). **Col passaggio in volo chi è in
+  fuorigioco rientra** ("Palumbo nonostante sia in fuorigioco continua a correre in avanti"): `rientroFuorigioco` in
+  `sim/zone.gd` vale anche col pallone in volo per chi era in fuorigioco al calcio e non è il destinatario (prima il
+  taglio continuava `CV_RUN_OLTRE` oltre la linea, `cervello.gd`). **Viene incontro meno giù** ("il Campione era in
+  fuorigioco ed è tornato indietro troppo", campione Falso 9 con Viene incontro): con `rifiniture` l'attaccante con
+  Viene incontro sta `INCONTRO_DIETRO_RIF` 4 m sotto la linea (prima `INCONTRO_DIETRO` 11 m: da 8 m oltre la linea
+  tornava 19 m indietro, in casa sua; `sim/istruzioni_gioco.gd`). Test in `tests/test_fuorigioco_cpu.gd`.
+- **Colpo di testa sul rinvio: fermatempo poco prima del colpo** (Luis 2026-12-14, report: "a cosa serve colpire sul
+  rinvio avversario se poi cambia tutto? fai che il rallenty del colpo di testa si avvii poco prima del colpo così che
+  posso passarla a un giocatore"): il fermatempo del rinvio si apriva fino a 1,6 s di partita prima del colpo e,
+  disegnata la linea, al colpo compagni e avversari erano altrove. Ora sul rinvio il colpo è **prenotato**
+  (`headPre` in `sim/base.gd`, `_headDuel` in `sim/testa.gd`: sorteggio del salto conteso come prima, chi colpisce
+  corre sul punto con `headRun`, i compagni non toccano il pallone, `headSkip`) e il fermatempo (`headWin`, evento
+  `head_win`) si apre solo quando al colpo mancano `HEAD_RINVIO_FERMA` 0,5 s (`_apriHead`). Il gioco non cambia
+  (legge `headWin` come prima). Cross e salti contesi come prima. Test `test_rinvio_fermatempo_poco_prima_del_colpo`
+  in `tests/test_testa_contesa.gd`.
 - **Compiti dei giocatori** (Luis 2026-12-06, "ti mando le immagini di ogni ruolo su FC, adattali al mio gioco", 100 foto
   dei ruoli di un gioco di calcio; `godot/sim/compiti.gd`): ogni ruolo ha 3-5 **compiti** (portiere: classico, abile coi
   piedi, fuori dai pali; terzino: Terzino, Tornante, Tornante offensivo, Falso difensore; DC: Difensore, Stopper,
@@ -907,12 +928,13 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   Esultanza); nell'ultima (Esultanza) diventa **Conferma tutto e prosegui** e parte l'allenamento guidato
   (`editor.gd` `testo_prosegui`/`_prosegui`, nodo `TastoProsegui`; `_conferma` resta il passo di modo per i test).
   Controllo `test_editor_prosegui_scheda_per_scheda`.
-- **Nome del campione con la tastiera del gioco** (Luis 2026-11-27, "se clicco Nome crasha l'app",
-  `scripts/menu/tastiera_nome.gd`): nell'editor del campione (scheda Nome) niente LineEdit né tastiera di iOS; il
-  nome è un tasto che apre una tastiera fatta di tasti del menu (QWERTY, accentate, ' . -, maiuscola automatica,
-  Cancella, Fatto; × o tocco fuori = nessun cambio). Il nome della squadra (`nuova_carriera.gd`) resta un LineEdit.
-  Controllo `test_editor_nuova_carriera_scheda_nome` (ogni scheda col suo tasto, nessun LineEdit, niente più largo
-  dello schermo).
+- **Scrittura con la tastiera del telefono** (Luis 2026-12-14, "quando bisogna scrivere nell'app fammi scrivere con
+  la tastiera di sistema non con quella creata da te"): nome del campione nell'editor (scheda Nome, LineEdit
+  `CampoNome`, `editor.gd scrivi_nome`: vuoto = resta il nome di prima) e problema del report (TextEdit `CampoMotivo`
+  in `riquadro_report.gd`, si apre già col cursore dentro, al massimo `MOTIVO_MAX` 600 lettere). La tastiera del gioco
+  (`tastiera_nome.gd`, fatta il 2026-11-27 per "se clicco Nome crasha l'app") è tolta: quel crash era la linea della
+  testata (`schermata.gd`, commit cfdbaac), non il LineEdit. Controlli `test_editor_nuova_carriera_scheda_nome`,
+  `test_riquadro_report_della_pausa`.
 - **Istruzioni ai giocatori** (Luis 2026-11-28, `sim/istruzioni.gd` dati, `sim/istruzioni_gioco.gd` motore, strato tra
   `attacco.gd` e `parata.gd`): nella Rosa (anche nella pausa) il pannello del giocatore ha il tasto **Istruzioni**
   (puntino giallo se ne ha di cambiate) che apre le istruzioni del ruolo del suo posto. **Tre per ruolo, una per
@@ -1040,8 +1062,8 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   resta in campo col posto, `comando_cambia`), impronta ogni 60 passi: serve a rigiocare la partita uguale sul PC.
   **Ogni nuovo comando dato al motore da fuori `sim/` va registrato**, sennò il rigioco non torna. Nel **menu di pausa**
   il tasto **Report** (`hud.mostra_pausa(..., report)`, sotto "Report salvati: N"; si può fare più volte) apre
-  `scripts/partita/riquadro_report.gd` (`RiquadroReport`): spiegazione, casella **IL PROBLEMA** (tastiera del gioco
-  `MenuTastiera` in modo `frase`, fino a 600 lettere: cosa è successo, perché, cosa dovrebbe succedere), SALVA REPORT,
+  `scripts/partita/riquadro_report.gd` (`RiquadroReport`): spiegazione, casella **IL PROBLEMA** (tastiera del telefono,
+  fino a 600 lettere: cosa è successo, perché, cosa dovrebbe succedere), SALVA REPORT,
   Annulla. Salva in `user://report/` `report_AAAAMMGG_HHMMSS` `.avi` (video), `.txt` (il problema, info, diario),
   `.partita` (zstd, la partita fin lì) e `.png` (schermo prima della pausa). Su iPhone la cartella si vede nell'app File
   (`user_data/accessible_from_files_app` e iTunes sharing nel preset iOS). Sul PC: `$G --path godot
@@ -1062,7 +1084,22 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   coi report, `/tutti.zip` (senza ricomprimere), `/f/<file>`, `/elenco.json`; solo file `report_*` della cartella,
   a pezzi da 256 KB a fotogramma; indirizzi a schermo da `ReteLan.miei_ip`, "File scaricati: N". Per prenderli io:
   `curl -o tutti.zip http://<ip>:47280/tutti.zip`. Test `tests/test_report_archivio.gd` (client HTTP vero su
-  127.0.0.1), controllo `test_report_salvati_elimina_ed_esporta`.
+  127.0.0.1), controllo `test_report_salvati_elimina_ed_esporta`. Ogni riga mostra la **versione** del gioco del
+  report (prima riga del `.txt`, "CURVE 0.1.26 · ...": Luis 2026-12-14, "così da non ricevere report di cose già
+  fixate"; i report di versioni più vecchie dell'ultima pubblicata possono riguardare cose già sistemate).
+- **Invio automatico dei report al PC** (Luis 2026-12-14, "puoi fare in modo che te li manda in automatico a te?"):
+  sul PC `node tools/ricevi_report.mjs` (HTTP 47290, ricerca UDP 47291; scrive in `report_ricevuti/` del progetto,
+  fuori da git; solo nomi `report_*.(txt|avi|partita|png)`, al massimo 40 MB; scrive la prima riga del `.txt` con la
+  versione). Nel gioco `scripts/rete/invio_report.gd` (`InvioReport.di(tree)`, nodo sulla radice): all'avvio
+  (`app.gd`), dopo ogni report salvato (`gioco.gd _salva_report`), aprendo Report salvati e ogni `RIPROVA_S` 180 s
+  cerca il PC (ultimo trovato in `user://report_pc.txt`, poi "CURVE-REPORT?" a tutti, poi gli indirizzi della rete a
+  gruppi di 32 con GET `/ciao`) e manda con PUT i file non ancora arrivati (`user://report_inviati.json`, nome →
+  byte). In Report salvati: riga di stato con Riprova e "✓ Arrivato al PC" per report. Spento senza schermo (test).
+  **A inizio lavoro guardare `report_ricevuti/`**: lì arrivano i report di Luis. Lo stato alla pausa nel `.txt` ha
+  la linea del fuorigioco e tutti i 22 giocatori (posizione, velocità, meta, stato: `ReportVideo.posizioni`). Il
+  `.partita` si rigioca uguale solo col motore della sua versione (prima riga del `.txt`): con un motore cambiato
+  `--rivedi` avvisa "non torna uguale"; per rigiocarlo usare un worktree temporaneo al commit di quella versione. Prova col ricevitore acceso:
+  `$G --headless --path godot -s res://tools/prova_invio_report.gd -- --da=CARTELLA [--modo=udp|giro]`.
 - Meteo e ora della partita: `scripts/partita/meteo.gd` (prove: `--meteo=sereno|nuvoloso|pioggia|neve`, `--ora=giorno|tramonto|notte`).
 - **Maniche lunghe d'inverno** (Luis 2026-12-03): nelle giornate d'inverno del campionato (`Meteo.inverno`: la fascia
   in mezzo, `PROB_INVERNO`) e con la neve (anche in amichevole) tutti giocano con le maniche lunghe, anche chi ha

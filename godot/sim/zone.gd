@@ -298,7 +298,7 @@ func zonaLibera(p: R.Player) -> bool:
 		return true
 	if runOf(p) != null:
 		return true
-	if headWin != null or headGive != null:
+	if headWin != null or headGive != null or headPre != null:
 		return true
 	if b.owner == null:
 		var ch: R.Chase = chase[tm]
@@ -322,17 +322,30 @@ func attaccaZona(p: R.Player) -> bool:
 	return (b.owner.team == p.team) if b.owner != null else (b.kick != null and b.kick.team == p.team)
 
 
-## vedi FUORI_OLTRE; non chi ha il pallone, chi segue una linea della persona o chi taglia apposta (attacco.gd _gamble)
+## vedi FUORI_OLTRE; non chi ha il pallone, chi segue una linea della persona o chi taglia apposta (attacco.gd _gamble).
+## Anche col passaggio di un compagno in volo (Luis 2026-12-14, report "Palumbo nonostante sia in fuorigioco continua a
+## correre in avanti"): chi era in fuorigioco al calcio e non è quello a cui va il pallone (motion.gd lasciaFuorigioco)
+## smette di correre avanti (cervello.gd CV_RUN_OLTRE, il taglio che continuava oltre) e rientra
 func rientroFuorigioco(p: R.Player) -> void:
 	var b := ball
 	var c := b.owner
 	var tm := p.team
-	if c == null or c.team != tm or c == p or runOf(p) != null or _gambling(p) or p.stickT > 0.0:
+	if runOf(p) != null or p.stickT > 0.0:
+		return
+	if c == null:
+		if b.kick != null and b.kick.team == tm and lasciaFuorigioco(p):
+			_rientra(p, tm)
+		return
+	if c.team != tm or c == p or _gambling(p):
 		return
 	if human[tm] and ctrl[tm] == p and move[tm] != null:
 		return
+	_rientra(p, tm)
+
+
+func _rientra(p: R.Player, tm: int) -> void:
 	var dir: float = -1.0 if tm else 1.0
-	var line: float = maxf(float(offLine[tm]), b.y * dir)
+	var line: float = maxf(float(offLine[tm]), ball.y * dir)
 	if p.y * dir <= line + FUORI_OLTRE:
 		return
 	if p.ty * dir > line - FUORI_RIENTRO:

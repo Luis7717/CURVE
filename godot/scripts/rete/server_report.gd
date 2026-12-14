@@ -211,7 +211,7 @@ func _pagina() -> String:
 		var link := PackedStringArray()
 		for f: String in r.file:
 			link.append("<a href='/f/%s'>%s</a>" % [f.uri_encode(), f.get_extension()])
-		righe.append("<li><b>%s</b> · %s %s<br>%s<br><small>%s · %.1f MB</small></li>" % [r.quando,
+		righe.append("<li><b>%s</b> · v%s · %s %s<br>%s<br><small>%s · %.1f MB</small></li>" % [r.quando, _html(r.versione),
 			_html(r.titolo), _html(r.risultato), _html(r.problema), " · ".join(link), float(r.byte) / 1048576.0])
 	righe.append("</ul></body></html>")
 	return "\n".join(righe)

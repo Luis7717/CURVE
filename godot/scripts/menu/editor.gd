@@ -46,7 +46,6 @@ var _anteprima: MenuAnteprima = null
 var _faccia: MenuFaccia = null
 var _stemma_grande: MenuStemma = null
 var _cartellino: Label = null
-var tastiera: MenuTastiera = null   # tastiera del nome aperta (scheda Nome)
 
 
 func prepara() -> void:
@@ -135,9 +134,6 @@ func colori_squadra() -> Array:
 
 
 func torna_indietro() -> void:
-	if tastiera != null and is_instance_valid(tastiera):   # prima si chiude la tastiera del nome
-		_chiudi_tastiera()
-		return
 	if flow == "new" and mode == "champ":
 		mode = "crest"
 		tab = "shape"
@@ -484,12 +480,17 @@ func _pannello_stemma() -> void:
 
 func _pannello_nome() -> void:
 	_riga("Nome", "")
-	# niente LineEdit né tastiera di iOS (Luis 2026-11-27: "se clicco Nome crasha l'app"): il nome è un tasto che
-	# apre la tastiera del gioco (tastiera_nome.gd)
-	var nome := U.bottone(Lingua.t("%s  ·  cambia") % str(d.name), "Riga", _apri_tastiera, 52)
-	nome.name = "TastoNome"
-	nome.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	# il nome si scrive con la tastiera del telefono (Luis 2026-12-14: "fammi scrivere con la tastiera di sistema non
+	# con quella creata da te"); il crash del 2026-11-27 toccando Nome era la linea della testata (schermata.gd)
+	var nome := LineEdit.new()
+	nome.name = "CampoNome"
+	nome.text = str(d.name)
+	nome.max_length = NOME_MAX
+	nome.custom_minimum_size.y = 52
 	nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nome.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_DEFAULT
+	nome.text_changed.connect(scrivi_nome)
+	nome.text_submitted.connect(func(_t: String) -> void: nome.release_focus())
 	corpo.add_child(nome)
 	if d.has("naz"): # nazionalità (solo nella creazione): bandiera e nome, il tocco apre l'elenco
 		_riga("Nazionalità", "")
@@ -612,15 +613,11 @@ func tipo_scelto() -> String:
 	return str(tt.keys()[0])
 
 
-## tastiera del gioco per il nome; Fatto con un nome vuoto lascia quello di prima
-func _apri_tastiera() -> void:
-	_chiudi_tastiera()
-	tastiera = MenuTastiera.nuova(str(d.name), NOME_MAX, sicura, func(t: String) -> void:
-		if t != "":
-			d.name = t.left(NOME_MAX)
-		_chiudi_tastiera()
-		ridisegna(), _chiudi_tastiera)
-	add_child(tastiera)
+## nome scritto nel campo (vuoto = resta quello di prima)
+func scrivi_nome(testo: String) -> void:
+	var n := testo.strip_edges().left(NOME_MAX)
+	if n != "":
+		d.name = n
 
 
 ## elenco delle nazioni (con bandiera) sopra tutto; la scelta va in d.naz
@@ -644,12 +641,6 @@ func _chiudi_nazioni() -> void:
 	if _menu_naz != null and is_instance_valid(_menu_naz):
 		_menu_naz.queue_free()
 	_menu_naz = null
-
-
-func _chiudi_tastiera() -> void:
-	if tastiera != null and is_instance_valid(tastiera):
-		tastiera.queue_free()
-	tastiera = null
 
 
 ## altezza e corporatura scelte (fisico.gd)

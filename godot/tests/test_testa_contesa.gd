@@ -384,3 +384,34 @@ func test_rinvio_del_portiere_apre_il_colpo_di_testa_anche_a_centrocampo() -> bo
 	var d := rinvio(1, false, false)
 	eq(fino_a(d[0], ["head_win", "head_give"], 4.0), null, "senza opzione testa come prima")
 	return done()
+
+
+# rinvio (Luis 2026-12-14, report: "fai che il rallenty del colpo di testa si avvii poco prima del colpo così che posso
+# passarla a un giocatore"): il colpo è prenotato subito (il nostro corre sul punto, tempo normale), il fermatempo si
+# apre quando al colpo mancano HEAD_RINVIO_FERMA s, non 1,6 s prima
+func test_rinvio_fermatempo_poco_prima_del_colpo() -> bool:
+	var aperti := 0
+	for sd in range(1, 7):
+		var a := rinvio(sd, false)
+		var m: SimMatchScript = a[0]
+		var prenotato := false
+		var e: Variant = null
+		for i in 240:
+			m.step(DT)
+			if m.headPre != null:
+				prenotato = true
+				check(not m.headFor(0), "seme %d: prenotato, niente fermatempo ancora" % sd)
+			for ev: Dictionary in m.events:
+				if ev.type == "head_win":
+					e = ev
+			m.events.clear()
+			if e != null:
+				break
+		if e == null:
+			continue
+		aperti += 1
+		check(prenotato, "seme %d: prima prenotato" % sd)
+		check(float(e.t) <= m.HEAD_RINVIO_FERMA + 0.02, "seme %d: si apre a %.2f s dal colpo" % [sd, float(e.t)])
+		check(a[1].tx == m.headWin.x and a[1].ty == m.headWin.y, "seme %d: intanto corre sul punto" % sd)
+	eq(aperti, 6, "fermatempo a ogni rinvio")
+	return done()

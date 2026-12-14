@@ -45,6 +45,10 @@ const HEAD_CROSS_ANG := 35.0 # ... o che arriva di traverso, più di tanto dalla
 const HEAD_PASS_MAX := 30.0 # passaggio di testa della persona nel salto conteso: lungo al massimo tanto (m)
 const HEAD_RIVAL_PASS := 24.0 # colpo dell'avversario senza tiro né respinta: di testa a un compagno entro tanto (m) ...
 const HEAD_RIVAL_FREE := 3.0 # ... che non ha avversari entro tanto (m), altrimenti avanti verso la fascia ...
+const HEAD_RINVIO_FERMA := 0.5 # rinvio del portiere: il fermatempo si apre quando al colpo manca tanto (s); prima il
+                             # colpo è solo prenotato (headPre) e chi deve colpire corre sul punto a tempo normale
+                             # (Luis 2026-12-14: "fai che il rallenty del colpo di testa si avvii poco prima del colpo
+                             # così che posso passarla a un giocatore": aperto 1,6 s prima, al colpo era tutto cambiato)
 const HEAD_RIVAL_FWD := 18.0 # ... di tanto (m)
 
 
@@ -94,7 +98,7 @@ func headLeft() -> float:
 ## durante il fermatempo i compagni non toccano il pallone (senza linea nessuno, con la linea solo chi colpisce);
 ## nel salto conteso l'avversario che l'ha perso aspetta; salto ceduto: chi doveva colpire per noi non lo tocca
 func headSkip(p: R.Player) -> bool:
-	var hw := headWin
+	var hw := headWin if headWin != null else headPre
 	if hw != null and ((p.team == hw.team and (not hw.aimed or p != hw.p)) or p == hw.rival):
 		return true
 	return headGive != null and p == headGive.p
@@ -108,7 +112,7 @@ func headGiven(p: R.Player) -> bool:
 ## chi deve colpire corre sul punto del colpo (chiamata da assign); true se l'ha guidato. Nel salto conteso ci va
 ## anche l'avversario attaccato (salta con lui)
 func headRun(p: R.Player) -> bool:
-	var hw := headWin
+	var hw := headWin if headWin != null else headPre
 	if headGive != null and headGive.rival == p:
 		hw = headGive
 	elif hw == null or (hw.p != p and hw.rival != p):
@@ -122,6 +126,15 @@ func headRun(p: R.Player) -> bool:
 ## a ogni passo: chiude il fermatempo quando non vale più, o lo apre su un lancio alto della squadra umana
 func updateHead(dt: float) -> void:
 	var b := ball
+	var hp := headPre
+	if hp != null:
+		hp.age += dt
+		if phase != "play" or b.owner != null or b.kick != hp.kick or headWin != null:
+			headPre = null
+		elif hp.tc - hp.age <= HEAD_RINVIO_FERMA:
+			headPre = null
+			_apriHead(hp)
+		return
 	var hg := headGive
 	if hg != null:
 		hg.age += dt
@@ -214,10 +227,18 @@ func _headDuel(k: R.Kick, tm: int, kind: String) -> void:
 	if w.rival != null and not headDuelRoll(w):
 		_giveHead(w)
 		return
+	if rinvio and w.tc > HEAD_RINVIO_FERMA:
+		headPre = w # corre sul punto a tempo normale, il fermatempo si apre poco prima del colpo (HEAD_RINVIO_FERMA)
+		return
+	_apriHead(w)
+
+
+func _apriHead(w: R.HeadWin) -> void:
+	var tm := w.team
 	headWin = w
 	ctrl[tm] = w.p
 	move[tm] = null
-	ev("head_win", {"team": tm, "p": w.p, "t": w.tc, "h": w.h, "kind": kind, "o": w.rival})
+	ev("head_win", {"team": tm, "p": w.p, "t": w.tc - w.age, "h": w.h, "kind": w.kind, "o": w.rival})
 
 
 ## lancio alto del portiere (rinvio dal fondo o dalle mani)

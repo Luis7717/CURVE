@@ -11,7 +11,7 @@ const PROBLEMA_DA := "IL PROBLEMA (scritto da chi gioca):"   # .txt dalla 0.1.26
 const MOTIVO_DA := "Motivo:"                                 # .txt della 0.1.25
 
 
-## i report della cartella, dal più nuovo: [{nome, file: [nomi], byte, quando, problema, titolo, risultato}]
+## i report della cartella, dal più nuovo: [{nome, file: [nomi], byte, quando, problema, titolo, risultato, versione}]
 static func elenco(cartella: String) -> Array:
 	var gruppi := {}
 	for f: String in DirAccess.get_files_at(cartella):
@@ -83,12 +83,15 @@ static func _quando(nome: String) -> String:
 
 ## dal .txt: il problema scritto, titolo e risultato della partita
 static func _leggi_txt(percorso: String) -> Dictionary:
-	var out := {"problema": "", "titolo": "", "risultato": ""}
+	var out := {"problema": "", "titolo": "", "risultato": "", "versione": ""}
 	if not FileAccess.file_exists(percorso):
 		return out
 	var dentro := false
 	var problema := PackedStringArray()
 	for r: String in FileAccess.get_file_as_string(percorso).split("\n"):
+		if out.versione == "" and r.begins_with("CURVE "):   # prima riga: "CURVE 0.1.26 · data · telefono"
+			out.versione = r.get_slice(" ", 1)
+			continue
 		if r.begins_with("{") and out.titolo == "":
 			var info: Variant = JSON.parse_string(r)
 			if info is Dictionary:

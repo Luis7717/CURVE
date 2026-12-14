@@ -5147,3 +5147,21 @@ msgstr "同じWi-FiのPCでブラウザを開いてアクセス："
 
 msgid "Wi-Fi non trovata: collega il telefono a una rete Wi-Fi."
 msgstr "Wi-Fiが見つかりません：電話をWi-Fiに接続してください。"
+
+msgid "Invio automatico al PC: PC non trovato (sul PC deve essere acceso il ricevitore, stessa Wi-Fi)"
+msgstr "PCへの自動送信：PCが見つかりません（PCで受信プログラムを起動し、同じWi-Fiにしてください）"
+
+msgid "Invio automatico al PC: cerco il PC…"
+msgstr "PCへの自動送信：PCを探しています…"
+
+msgid "Invio automatico al PC: invio non finito"
+msgstr "PCへの自動送信：送信が終わっていません"
+
+msgid "Invio automatico al PC: tutto arrivato"
+msgstr "PCへの自動送信：すべて届きました"
+
+msgid "v%s · "
+msgstr "v%s · "
+
+msgid "✓ Arrivato al PC"
+msgstr "✓ PCに届きました"

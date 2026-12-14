@@ -30,6 +30,7 @@ func test_elenco_e_cancella() -> bool:
 	eq(e[0].nome, "report_20261214_101010", "il più nuovo per primo")
 	eq(e[0].problema, "Vecchio formato", "formato 0.1.25")
 	eq(e[0].titolo, "Terza Divisione", "titolo")
+	eq([e[0].versione, e[1].versione], ["0.1.25", "0.1.26"], "versione dalla prima riga")
 	eq(e[1].quando, "13/12 22:45", "data")
 	eq(e[1].problema, "Il replay non va. Riga due.", "problema su più righe")
 	eq(e[1].risultato, "0-1", "risultato")

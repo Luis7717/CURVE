@@ -73,6 +73,8 @@ const PALO_X := 1.5            # Attacca il secondo palo: tanto oltre il palo lo
 const PALO_FONDO := 6.0        # ... a tanti metri dalla linea di fondo
 const INCONTRO_GIU := -0.07    # Viene incontro: più basso ...
 const INCONTRO_DIETRO := 11.0  # ... almeno tanti metri sotto la linea del fuorigioco ...
+const INCONTRO_DIETRO_RIF := 4.0 # ... con le rifiniture (Luis 2026-12-14, report "il Campione era in fuorigioco ed è
+                               # tornato indietro troppo": falso 9 a 8 m oltre la linea, rientrava 19 m, in casa sua)
 const INCONTRO_PALLA := 0.4    # ... verso il pallone di questa frazione
 const PROF_TAGLI := 2.5        # Attacco della profondità: tagli oltre la linea così più spesso (CPU) ...
 const PROF_GAP := 0.4          # ... e sempre a tanto dalla linea
@@ -261,7 +263,7 @@ func support(p: R.Player) -> void:
 		"ATT":
 			var v := _iv(p, "movimento")
 			if v < 0: # viene incontro: sotto la linea, verso il pallone
-				_sottoLinea(p, line - INCONTRO_DIETRO, INCONTRO_PALLA)
+				_sottoLinea(p, line - (INCONTRO_DIETRO_RIF if rifiniture else INCONTRO_DIETRO), INCONTRO_PALLA)
 			elif v > 0: # profondità: sempre sulla linea del fuorigioco
 				_sullaLinea(p, PROF_GAP)
 		"ED", "ES":

@@ -109,6 +109,7 @@ var goalT: float = 0.0
 var headCtl: bool = false
 var headWin: R.HeadWin = null
 var headGive: R.HeadWin = null # testa.gd: salto conteso ceduto all'avversario (ha vinto lui, o la persona non ha disegnato)
+var headPre: R.HeadWin = null # testa.gd: colpo di testa sul rinvio prenotato, il fermatempo si apre a HEAD_RINVIO_FERMA
 var nextKick: int = 0
 # stili di gioco (campi facoltativi "stileAtt" / "stileDif" della squadra, stili.gd): con .on = false il motore
 # non entra in nessun ramo degli stili ed è identico a prima

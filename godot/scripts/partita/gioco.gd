@@ -1464,6 +1464,7 @@ func _salva_report(motivo: String) -> void:
 		_report_video.righe() if _report_video != null else "", _report_video)
 	if p != "":
 		_report_fatti += 1
+		InvioReport.di(get_tree()).invia()   # al PC, se il ricevitore è acceso (Luis 2026-12-14)
 	_chiudi_report()
 	hud.big("Report salvato" if p != "" else "Report non salvato: riprova", "", 1400)
 

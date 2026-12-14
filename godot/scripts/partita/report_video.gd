@@ -223,8 +223,26 @@ static func stato_partita(m: Object, me: int, velocita: float) -> String:
 		if b.owner != null:
 			pal += " di " + _semplici(b.owner)
 	var c: Variant = m.ctrl[me]
-	return "%s · %d-%d · fase %s · io squadra %d · %s · controllato %s · velocità %.2f" % [_minuto(float(m.time)),
+	var testa := "%s · %d-%d · fase %s · io squadra %d · %s · controllato %s · velocità %.2f" % [_minuto(float(m.time)),
 		m.score[0], m.score[1], m.phase, me, pal, _semplici(c) if c != null else "nessuno", velocita]
+	return testa + "\n" + "\n".join(posizioni(m))
+
+
+## dove sono tutti alla pausa (Luis 2026-12-14, report di fuorigioco): linea del fuorigioco di ogni squadra, poi un
+## giocatore per riga con posizione, velocità, meta dell'IA e stato (la squadra 0 attacca verso +y)
+static func posizioni(m: Object) -> PackedStringArray:
+	var righe := PackedStringArray()
+	if m.has_method("offsideY"):
+		righe.append("  linea del fuorigioco: per la squadra 0 y %.1f · per la squadra 1 y %.1f" % [m.offsideY(0), m.offsideY(1)])
+	var gio: Variant = m.get("players")
+	if not gio is Array:
+		return righe
+	for p: Variant in gio:
+		if p == null:
+			continue
+		righe.append("  %s %s · (%.1f, %.1f) v (%.1f, %.1f) · meta (%.1f, %.1f) · %s" % [_semplici(p), p.get("ruolo"),
+			p.x, p.y, p.vx, p.vy, p.tx, p.ty, p.state])
+	return righe
 
 
 static func _minuto(t: float) -> String:

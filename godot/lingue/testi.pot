@@ -66,7 +66,7 @@ msgstr ""
 msgid " · [color=#ff7079]piena: scarta qualcuno[/color]"
 msgstr ""
 
-#: app.gd:305, gioco.gd:1215
+#: app.gd:307, gioco.gd:1215
 msgid " · abbandonata"
 msgstr ""
 
@@ -98,7 +98,7 @@ msgstr ""
 msgid " · torna domani per averne di più"
 msgstr ""
 
-#: report_salvati.gd:54
+#: report_salvati.gd:57
 msgid "%.1f MB"
 msgstr ""
 
@@ -114,7 +114,7 @@ msgstr ""
 msgid "%d anni · valore %s"
 msgstr ""
 
-#: editor.gd:429
+#: editor.gd:425
 msgid "%d di %d"
 msgstr ""
 
@@ -126,7 +126,7 @@ msgstr ""
 msgid "%d° su 10"
 msgstr ""
 
-#: editor.gd:489, editor.gd:506
+#: editor.gd:507
 msgid "%s  ·  cambia"
 msgstr ""
 
@@ -274,11 +274,11 @@ msgstr ""
 msgid ".tmp"
 msgstr ""
 
-#: app.gd:200, app.gd:219, hub.gd:93
+#: app.gd:202, app.gd:221, hub.gd:93
 msgid "1 contro 1"
 msgstr ""
 
-#: editor.gd:78
+#: editor.gd:77
 msgid "1 di 2"
 msgstr ""
 
@@ -290,7 +290,7 @@ msgstr ""
 msgid "10 vecchia scuola"
 msgstr ""
 
-#: editor.gd:78
+#: editor.gd:77
 msgid "2 di 2"
 msgstr ""
 
@@ -410,7 +410,7 @@ msgstr ""
 msgid "ALLENAMENTO · %d DI %d"
 msgstr ""
 
-#: app.gd:163, dopo_partita.gd:145
+#: app.gd:165, dopo_partita.gd:145
 msgid "AMI"
 msgstr ""
 
@@ -420,10 +420,6 @@ msgstr ""
 
 #: sigla, carriera.gd:140, obiettivi.gd:81
 msgid "AS"
-msgstr ""
-
-#: tastiera_nome.gd:13, tastiera_nome.gd:19
-msgid "ASDFGHJKL'"
 msgstr ""
 
 #: sigla, carriera.gd:59, carriera.gd:140
@@ -440,10 +436,6 @@ msgstr ""
 
 #: nuova_carriera.gd:86
 msgid "AVANTI: STEMMA E CAMPIONE"
-msgstr ""
-
-#: tastiera_nome.gd:91
-msgid "Aa"
 msgstr ""
 
 #: gioco.gd:1019
@@ -586,15 +578,15 @@ msgstr ""
 msgid "Allenamento"
 msgstr ""
 
-#: gioco.gd:2156
+#: gioco.gd:2157
 msgid "Allenamento finito!"
 msgstr ""
 
-#: app.gd:172
+#: app.gd:174
 msgid "Allenamento guidato"
 msgstr ""
 
-#: app.gd:180, allenamento_libero.gd:16, hub.gd:104
+#: app.gd:182, allenamento_libero.gd:16, hub.gd:104
 msgid "Allenamento libero"
 msgstr ""
 
@@ -610,7 +602,7 @@ msgstr ""
 msgid "Alone"
 msgstr ""
 
-#: editor.gd:662
+#: editor.gd:653
 msgid "Altezza"
 msgstr ""
 
@@ -650,7 +642,7 @@ msgstr ""
 msgid "Ambrata"
 msgstr ""
 
-#: app.gd:163, app.gd:164, amichevole.gd:10
+#: app.gd:165, app.gd:166, amichevole.gd:10
 msgid "Amichevole"
 msgstr ""
 
@@ -786,7 +778,7 @@ msgstr ""
 msgid "Aspetto"
 msgstr ""
 
-#: editor.gd:831
+#: editor.gd:822
 msgid "Aspetto salvato"
 msgstr ""
 
@@ -886,7 +878,7 @@ msgstr ""
 msgid "Austria"
 msgstr ""
 
-#: gioco.gd:834, match.gd:991
+#: gioco.gd:834, match.gd:993
 msgid "Autogol"
 msgstr ""
 
@@ -994,7 +986,7 @@ msgstr ""
 msgid "Bandierina"
 msgstr ""
 
-#: editor.gd:421
+#: editor.gd:417
 msgid "Barba"
 msgstr ""
 
@@ -1242,7 +1234,7 @@ msgstr ""
 msgid "Cambi: %d/%d"
 msgstr ""
 
-#: editor.gd:454
+#: editor.gd:450
 msgid "Cambiando ruolo o tipo le statistiche si spostano dove servono: la valutazione resta la stessa."
 msgstr ""
 
@@ -1272,10 +1264,6 @@ msgstr ""
 
 #: meteo.gd:175
 msgid "Campo"
-msgstr ""
-
-#: tastiera_nome.gd:97
-msgid "Cancella"
 msgstr ""
 
 #: segnaposto.gd:72
@@ -1358,7 +1346,7 @@ msgstr ""
 msgid "Castano scuro"
 msgstr ""
 
-#: editor.gd:694
+#: editor.gd:685
 msgid "Casuale"
 msgstr ""
 
@@ -1426,7 +1414,7 @@ msgstr ""
 msgid "Champions vinta!"
 msgstr ""
 
-#: app.gd:147
+#: app.gd:149
 msgid "Champions · Turno %d"
 msgstr ""
 
@@ -1522,7 +1510,7 @@ msgstr ""
 msgid "Classifica"
 msgstr ""
 
-#: app.gd:345
+#: app.gd:347
 msgid "Clic"
 msgstr ""
 
@@ -1582,19 +1570,19 @@ msgstr ""
 msgid "Colombia"
 msgstr ""
 
-#: editor.gd:431
+#: editor.gd:427
 msgid "Colore"
 msgstr ""
 
-#: editor.gd:417
+#: editor.gd:413
 msgid "Colore degli occhi"
 msgstr ""
 
-#: editor.gd:426
+#: editor.gd:422
 msgid "Colore della barba"
 msgstr ""
 
-#: editor.gd:459
+#: editor.gd:455
 msgid "Colori presi dalla maglia (%s)."
 msgstr ""
 
@@ -1706,7 +1694,7 @@ msgstr ""
 msgid "Conferma +%d"
 msgstr ""
 
-#: editor.gd:779
+#: editor.gd:770
 msgid "Conferma tutto e prosegui"
 msgstr ""
 
@@ -1782,7 +1770,7 @@ msgstr ""
 msgid "Corpo"
 msgstr ""
 
-#: editor.gd:664
+#: editor.gd:655
 msgid "Corporatura"
 msgstr ""
 
@@ -1938,7 +1926,7 @@ msgstr ""
 msgid "Derby perso o pareggiato: niente premio in più."
 msgstr ""
 
-#: app.gd:145
+#: app.gd:147
 msgid "Derby · "
 msgstr ""
 
@@ -2026,11 +2014,11 @@ msgstr ""
 msgid "Divisa"
 msgstr ""
 
-#: editor.gd:823
+#: editor.gd:814
 msgid "Divisa salvata"
 msgstr ""
 
-#: editor.gd:670
+#: editor.gd:661
 msgid "Dopo ogni suo gol il campione esulta così, con la telecamera su di lui. Tocca una scelta per vederla; in partita un tocco la salta."
 msgstr ""
 
@@ -2150,11 +2138,11 @@ msgstr ""
 msgid "Elevazione"
 msgstr ""
 
-#: report_salvati.gd:60, report_salvati.gd:61
+#: report_salvati.gd:65, report_salvati.gd:66
 msgid "Elimina"
 msgstr ""
 
-#: report_salvati.gd:33
+#: report_salvati.gd:35
 msgid "Elimina tutti"
 msgstr ""
 
@@ -2238,15 +2226,15 @@ msgstr ""
 msgid "Esci dalla sfida"
 msgstr ""
 
-#: report_salvati.gd:29
+#: report_salvati.gd:31
 msgid "Esporta tutti"
 msgstr ""
 
-#: report_salvati.gd:71
+#: report_salvati.gd:76
 msgid "Esportazione accesa"
 msgstr ""
 
-#: report_salvati.gd:98
+#: report_salvati.gd:103
 msgid "Esportazione non riuscita: riprova"
 msgstr ""
 
@@ -2286,7 +2274,7 @@ msgstr ""
 msgid "Esterno sinistro"
 msgstr ""
 
-#: editor.gd:19, editor.gd:672
+#: editor.gd:19, editor.gd:663
 msgid "Esultanza"
 msgstr ""
 
@@ -2302,7 +2290,7 @@ msgstr ""
 msgid "F. Zanella"
 msgstr ""
 
-#: carriera.gd:307, editor.gd:59, nuova_carriera.gd:9
+#: carriera.gd:307, editor.gd:58, nuova_carriera.gd:9
 msgid "FC Tiro a Giro"
 msgstr ""
 
@@ -2426,15 +2414,11 @@ msgstr ""
 msgid "Fase offensiva"
 msgstr ""
 
-#: tastiera_nome.gd:103
-msgid "Fatto"
-msgstr ""
-
 #: guida.gd:102
 msgid "Fatto! Premi ‹ per tornare indietro."
 msgstr ""
 
-#: report_salvati.gd:82
+#: report_salvati.gd:87
 msgid "Ferma l'esportazione"
 msgstr ""
 
@@ -2446,11 +2430,11 @@ msgstr ""
 msgid "Figura"
 msgstr ""
 
-#: report_salvati.gd:81
+#: report_salvati.gd:86
 msgid "File scaricati: %d"
 msgstr ""
 
-#: app.gd:147, dopo_partita.gd:224
+#: app.gd:149, dopo_partita.gd:224
 msgid "Finale di Champions"
 msgstr ""
 
@@ -2554,7 +2538,7 @@ msgstr ""
 msgid "Formazioni salvate  ▾"
 msgstr ""
 
-#: editor.gd:589
+#: editor.gd:590
 msgid "Forte: %s · Debole: %s"
 msgstr ""
 
@@ -2714,7 +2698,7 @@ msgstr ""
 msgid "Gioco sulle fasce"
 msgstr ""
 
-#: app.gd:145
+#: app.gd:147
 msgid "Giornata %d · %s"
 msgstr ""
 
@@ -2850,7 +2834,7 @@ msgstr ""
 msgid "II"
 msgstr ""
 
-#: riquadro_report.gd:59, riquadro_report.gd:84
+#: riquadro_report.gd:63
 msgid "IL PROBLEMA"
 msgstr ""
 
@@ -2866,7 +2850,7 @@ msgstr ""
 msgid "IN TRASFERTA"
 msgstr ""
 
-#: editor.gd:557
+#: editor.gd:558
 msgid "Il campione entra in rosa come un giovane forte della Terza Divisione (%s), con l'aspetto che hai scelto."
 msgstr ""
 
@@ -2978,7 +2962,7 @@ msgstr ""
 msgid "In panchina"
 msgstr ""
 
-#: editor.gd:666
+#: editor.gd:657
 msgid "In partita: %s. Alto = più forte di testa (e il portiere copre di più), meno agile; basso = più agile nel dribbling, meno forte di testa e nei contrasti; robusto = più forte nei contrasti, meno veloce; snello = più veloce e resistente, meno forte."
 msgstr ""
 
@@ -3026,7 +3010,7 @@ msgstr ""
 msgid "Indietro"
 msgstr ""
 
-#: report_salvati.gd:78, uno_contro_uno.gd:131
+#: report_salvati.gd:83, uno_contro_uno.gd:131
 msgid "Indirizzo"
 msgstr ""
 
@@ -3056,6 +3040,22 @@ msgstr ""
 
 #: gioco.gd:1034, hud_partita.gd:834
 msgid "Intervallo"
+msgstr ""
+
+#: report_salvati.gd:146
+msgid "Invio automatico al PC: PC non trovato (sul PC deve essere acceso il ricevitore, stessa Wi-Fi)"
+msgstr ""
+
+#: report_salvati.gd:144
+msgid "Invio automatico al PC: cerco il PC…"
+msgstr ""
+
+#: report_salvati.gd:147
+msgid "Invio automatico al PC: invio non finito"
+msgstr ""
+
+#: report_salvati.gd:145
+msgid "Invio automatico al PC: tutto arrivato"
 msgstr ""
 
 #: nazioni.gd:20
@@ -3254,7 +3254,7 @@ msgstr ""
 msgid "Lo stemma"
 msgstr ""
 
-#: editor.gd:437
+#: editor.gd:433
 msgid "Lo stile vale per tutta la squadra; i colori sono quelli scelti per la maglia."
 msgstr ""
 
@@ -3270,7 +3270,7 @@ msgstr ""
 msgid "Lupo"
 msgstr ""
 
-#: report_salvati.gd:80
+#: report_salvati.gd:85
 msgid "Lì c'è «Scarica tutti (zip)». Tieni aperta questa schermata finché il PC ha finito."
 msgstr ""
 
@@ -3346,7 +3346,7 @@ msgstr ""
 msgid "Marrone scuro"
 msgstr ""
 
-#: app.gd:383
+#: app.gd:385
 msgid "Master"
 msgstr ""
 
@@ -3438,16 +3438,12 @@ msgstr ""
 msgid "Motivo"
 msgstr ""
 
-#: app.gd:348, impostazioni.gd:30
+#: app.gd:350, impostazioni.gd:30
 msgid "Musica"
 msgstr ""
 
 #: squadre_prova.gd:15
 msgid "N. Corradi"
-msgstr ""
-
-#: tastiera_nome.gd:31, tastiera_nome.gd:40
-msgid "NOME DEL CAMPIONE"
 msgstr ""
 
 #: nuova_carriera.gd:49
@@ -3458,7 +3454,7 @@ msgstr ""
 msgid "Naturali"
 msgstr ""
 
-#: editor.gd:495, editor.gd:635
+#: editor.gd:496, editor.gd:632
 msgid "Nazionalità"
 msgstr ""
 
@@ -3506,7 +3502,7 @@ msgstr ""
 msgid "Nessun record"
 msgstr ""
 
-#: report_salvati.gd:40
+#: report_salvati.gd:42
 msgid "Nessun report. In partita: pausa → Report."
 msgstr ""
 
@@ -3558,11 +3554,11 @@ msgstr ""
 msgid "Nocciola"
 msgstr ""
 
-#: editor.gd:25, editor.gd:486
+#: editor.gd:25, editor.gd:482
 msgid "Nome"
 msgstr ""
 
-#: gioco.gd:523, gioco.gd:2166
+#: gioco.gd:523, gioco.gd:2167
 msgid "Nomi"
 msgstr ""
 
@@ -3606,7 +3602,7 @@ msgstr ""
 msgid "Numeri della partita"
 msgstr ""
 
-#: editor.gd:534
+#: editor.gd:535
 msgid "Numero di maglia"
 msgstr ""
 
@@ -3662,7 +3658,7 @@ msgstr ""
 msgid "Occasione per {n}, respinta da {o}!"
 msgstr ""
 
-#: editor.gd:415
+#: editor.gd:411
 msgid "Occhi"
 msgstr ""
 
@@ -3722,7 +3718,7 @@ msgstr ""
 msgid "Ogni pacchetto ha giocatori nuovi: più costa, più sono forti. Ogni 10 dello stesso tipo, uno forte è assicurato."
 msgstr ""
 
-#: report_salvati.gd:25
+#: report_salvati.gd:26
 msgid "Ogni report ha il video degli ultimi 10 secondi, i tocchi e il problema che hai scritto. Esportali sul PC, poi cancellali per fare spazio."
 msgstr ""
 
@@ -3762,11 +3758,11 @@ msgstr ""
 msgid "Onda"
 msgstr ""
 
-#: editor.gd:466, tema_menu.gd:177
+#: editor.gd:462, tema_menu.gd:177
 msgid "Opzione"
 msgstr ""
 
-#: gioco.gd:2156
+#: gioco.gd:2157
 msgid "Ora sei pronto per il campionato"
 msgstr ""
 
@@ -3990,7 +3986,7 @@ msgstr ""
 msgid "Pedalata"
 msgstr ""
 
-#: editor.gd:413
+#: editor.gd:409
 msgid "Pelle"
 msgstr ""
 
@@ -4242,7 +4238,7 @@ msgstr ""
 msgid "Promozione (primi 2 posti)"
 msgstr ""
 
-#: editor.gd:780
+#: editor.gd:771
 msgid "Prosegui"
 msgstr ""
 
@@ -4312,10 +4308,6 @@ msgstr ""
 
 #: compiti.gd:171, zone.gd:23, zone.gd:128
 msgid "QS"
-msgstr ""
-
-#: tastiera_nome.gd:13, tastiera_nome.gd:19
-msgid "QWERTYUIOP"
 msgstr ""
 
 #: stemma_dati.gd:20
@@ -4442,7 +4434,7 @@ msgstr ""
 msgid "RECORD"
 msgstr ""
 
-#: riquadro_report.gd:55
+#: riquadro_report.gd:59
 msgid "REPORT"
 msgstr ""
 
@@ -4534,23 +4526,23 @@ msgstr ""
 msgid "Report"
 msgstr ""
 
-#: report_salvati.gd:38
+#: report_salvati.gd:40
 msgid "Report (%d)"
 msgstr ""
 
-#: report_salvati.gd:120
+#: report_salvati.gd:125
 msgid "Report cancellati"
 msgstr ""
 
-#: report_salvati.gd:120
+#: report_salvati.gd:125
 msgid "Report cancellato"
 msgstr ""
 
-#: gioco.gd:1468
+#: gioco.gd:1469
 msgid "Report non salvato: riprova"
 msgstr ""
 
-#: report_salvati.gd:17
+#: report_salvati.gd:18
 msgid "Report salvati"
 msgstr ""
 
@@ -4562,7 +4554,7 @@ msgstr ""
 msgid "Report salvati: %d"
 msgstr ""
 
-#: gioco.gd:1468
+#: gioco.gd:1469
 msgid "Report salvato"
 msgstr ""
 
@@ -4698,7 +4690,7 @@ msgstr ""
 msgid "Riflessi"
 msgstr ""
 
-#: editor.gd:489, editor.gd:496, mercato.gd:129
+#: editor.gd:497, mercato.gd:129, tema_menu.gd:187
 msgid "Riga"
 msgstr ""
 
@@ -4754,7 +4746,7 @@ msgstr ""
 msgid "Riprendi"
 msgstr ""
 
-#: prove_tiro_hud.gd:114
+#: report_salvati.gd:152, prove_tiro_hud.gd:114
 msgid "Riprova"
 msgstr ""
 
@@ -4938,7 +4930,7 @@ msgstr ""
 msgid "Rovesciata!"
 msgstr ""
 
-#: editor.gd:21, editor.gd:528
+#: editor.gd:21, editor.gd:529
 msgid "Ruolo"
 msgstr ""
 
@@ -4958,7 +4950,7 @@ msgstr ""
 msgid "S. Galvani"
 msgstr ""
 
-#: riquadro_report.gd:66
+#: riquadro_report.gd:76
 msgid "SALVA REPORT"
 msgstr ""
 
@@ -5030,7 +5022,7 @@ msgstr ""
 msgid "Saluto militare"
 msgstr ""
 
-#: editor.gd:777
+#: editor.gd:768
 msgid "Salva"
 msgstr ""
 
@@ -5066,11 +5058,11 @@ msgstr ""
 msgid "Scambia"
 msgstr ""
 
-#: editor.gd:26, editor.gd:434
+#: editor.gd:26, editor.gd:430
 msgid "Scarpe"
 msgstr ""
 
-#: editor.gd:442
+#: editor.gd:438
 msgid "Scarpe del campione"
 msgstr ""
 
@@ -5118,7 +5110,7 @@ msgstr ""
 msgid "Sceglie se rientrare o pressare."
 msgstr ""
 
-#: editor.gd:313, tastiera_nome.gd:113, tema_menu.gd:173
+#: editor.gd:309, tema_menu.gd:173
 msgid "Scheda"
 msgstr ""
 
@@ -5350,7 +5342,7 @@ msgstr ""
 msgid "Si muove su tutta la larghezza del campo."
 msgstr ""
 
-#: riquadro_report.gd:56
+#: riquadro_report.gd:60
 msgid "Si salvano il video degli ultimi 10 secondi, i tocchi e tutto quello che è successo in partita."
 msgstr ""
 
@@ -5374,7 +5366,7 @@ msgstr ""
 msgid "Sicuro? Si riparte dalla Terza Divisione"
 msgstr ""
 
-#: report_salvati.gd:60
+#: report_salvati.gd:65
 msgid "Sicuro? Tocca di nuovo"
 msgstr ""
 
@@ -5382,7 +5374,7 @@ msgstr ""
 msgid "Sicuro? Tocca di nuovo per cancellare tutto"
 msgstr ""
 
-#: report_salvati.gd:33
+#: report_salvati.gd:35
 msgid "Sicuro? Tocca di nuovo per cancellarli tutti"
 msgstr ""
 
@@ -5430,7 +5422,7 @@ msgstr ""
 msgid "Sombrero"
 msgstr ""
 
-#: editor.gd:419
+#: editor.gd:415
 msgid "Sopracciglia"
 msgstr ""
 
@@ -5550,7 +5542,7 @@ msgstr ""
 msgid "Stemma"
 msgstr ""
 
-#: editor.gd:820
+#: editor.gd:811
 msgid "Stemma salvato"
 msgstr ""
 
@@ -5598,7 +5590,7 @@ msgstr ""
 msgid "Sud"
 msgstr ""
 
-#: report_salvati.gd:72
+#: report_salvati.gd:77
 msgid "Sul PC collegato alla stessa Wi-Fi apri nel browser:"
 msgstr ""
 
@@ -5670,7 +5662,7 @@ msgstr ""
 msgid "Taglia al centro e si inserisce in area."
 msgstr ""
 
-#: editor.gd:429
+#: editor.gd:425
 msgid "Taglio"
 msgstr ""
 
@@ -5762,7 +5754,7 @@ msgstr ""
 msgid "Tinta unita"
 msgstr ""
 
-#: editor.gd:567
+#: editor.gd:568
 msgid "Tipo di giocatore"
 msgstr ""
 
@@ -5830,7 +5822,7 @@ msgstr ""
 msgid "Tocca per saltare"
 msgstr ""
 
-#: riquadro_report.gd:61
+#: riquadro_report.gd:67
 msgid "Tocca qui e scrivi cosa è successo, perché secondo te succede e cosa invece dovrebbe succedere"
 msgstr ""
 
@@ -6254,7 +6246,7 @@ msgstr ""
 msgid "Vuota: tocca per salvarci la squadra di adesso."
 msgstr ""
 
-#: editor.gd:386, tema_menu.gd:193
+#: editor.gd:382, tema_menu.gd:193
 msgid "Vuoto"
 msgstr ""
 
@@ -6262,20 +6254,12 @@ msgstr ""
 msgid "Weekend"
 msgstr ""
 
-#: report_salvati.gd:75
+#: report_salvati.gd:80
 msgid "Wi-Fi non trovata: collega il telefono a una rete Wi-Fi."
 msgstr ""
 
 #: squadre_prova.gd:20
 msgid "Y. Moreau"
-msgstr ""
-
-#: tastiera_nome.gd:19
-msgid "ZXCVBNM,.?"
-msgstr ""
-
-#: tastiera_nome.gd:13
-msgid "ZXCVBNM.-"
 msgstr ""
 
 #: nazioni.gd:24
@@ -6394,7 +6378,7 @@ msgstr ""
 msgid "^.*\\.\\s*"
 msgstr ""
 
-#: gioco.gd:2227
+#: gioco.gd:2228
 msgid "allenamento: %s · lezione %d di %d · prove riuscite %d · per lezione %s"
 msgstr ""
 
@@ -6422,7 +6406,7 @@ msgstr ""
 msgid "color:a"
 msgstr ""
 
-#: editor.gd:466
+#: editor.gd:462
 msgid "crest."
 msgstr ""
 
@@ -6482,7 +6466,7 @@ msgstr ""
 msgid "in casa con"
 msgstr ""
 
-#: gioco.gd:1245, gioco.gd:2228, prove_tiro_regia.gd:131
+#: gioco.gd:1245, gioco.gd:2229, prove_tiro_regia.gd:131
 msgid "in corso"
 msgstr ""
 
@@ -6574,7 +6558,7 @@ msgstr ""
 msgid "squadra %d"
 msgstr ""
 
-#: editor.gd:440
+#: editor.gd:436
 msgid "style."
 msgstr ""
 
@@ -6584,6 +6568,10 @@ msgstr ""
 
 #: mercato.gd:272
 msgid "ultima giornata"
+msgstr ""
+
+#: report_salvati.gd:56
+msgid "v%s · "
 msgstr ""
 
 #: hud.gd:89
@@ -6702,14 +6690,6 @@ msgstr ""
 msgid "«Tieni» mette il giocatore nella tua rosa. Se lo trovi doppio, «Potenzia» lo rende più forte."
 msgstr ""
 
-#: tastiera_nome.gd:13
-msgid "ÀÈÉÌÒÙ"
-msgstr ""
-
-#: tastiera_nome.gd:19
-msgid "ÀÈÉÌÒÙ-"
-msgstr ""
-
 #: hud_partita.gd:52
 msgid "‹ › Trascina il campo per girare la visuale"
 msgstr ""
@@ -6744,6 +6724,10 @@ msgstr ""
 
 #: dopo_partita.gd:307
 msgid "★ Traguardo:"
+msgstr ""
+
+#: report_salvati.gd:63
+msgid "✓ Arrivato al PC"
 msgstr ""
 
 #: dopo_partita.gd:307

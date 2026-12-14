@@ -90,6 +90,8 @@ func _ready() -> void:
 		Lingua.forzata = str(opzioni.lingua)
 	Lingua.applica(_lingua())
 	_prepara_audio()
+	# report salvati e non ancora arrivati al PC: partono da soli se il ricevitore è acceso (invio_report.gd)
+	(func() -> void: InvioReport.di(get_tree()).invia()).call_deferred()   # dopo: la radice sta ancora aggiungendo i figli
 	# a ogni cambio di schermata: musica sì/no (niente nella partita) e impostazioni di una carriera appena
 	# creata o cancellata
 	schermata_cambiata.connect(func(_nome: String) -> void: impostazioni())

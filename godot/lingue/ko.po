@@ -5146,3 +5146,21 @@ msgstr "같은 Wi-Fi에 연결된 PC의 브라우저에서 여세요:"
 
 msgid "Wi-Fi non trovata: collega il telefono a una rete Wi-Fi."
 msgstr "Wi-Fi를 찾을 수 없습니다: 휴대폰을 Wi-Fi에 연결하세요."
+
+msgid "Invio automatico al PC: PC non trovato (sul PC deve essere acceso il ricevitore, stessa Wi-Fi)"
+msgstr "PC로 자동 전송: PC를 찾을 수 없음 (PC에서 수신기가 실행 중이어야 하며 같은 Wi-Fi여야 함)"
+
+msgid "Invio automatico al PC: cerco il PC…"
+msgstr "PC로 자동 전송: PC 찾는 중…"
+
+msgid "Invio automatico al PC: invio non finito"
+msgstr "PC로 자동 전송: 전송 미완료"
+
+msgid "Invio automatico al PC: tutto arrivato"
+msgstr "PC로 자동 전송: 모두 도착함"
+
+msgid "v%s · "
+msgstr "v%s · "
+
+msgid "✓ Arrivato al PC"
+msgstr "✓ PC에 도착함"

@@ -11,6 +11,7 @@ var cartella := Reg.CARTELLA
 var _server: ServerReport = null
 var _scaricati := 0
 var _conferma := ""          # nome del report (o "*" = tutti) che aspetta il secondo tocco
+var _invio: InvioReport = null
 
 
 func prepara() -> void:
@@ -23,6 +24,7 @@ func prepara() -> void:
 func costruisci() -> void:
 	var tutti := ReportArchivio.elenco(cartella)
 	corpo.add_child(U.paragrafo("Ogni report ha il video degli ultimi 10 secondi, i tocchi e il problema che hai scritto. Esportali sul PC, poi cancellali per fare spazio.", 13, T.NOTE, T.PESO_MEDIO))
+	corpo.add_child(_riga_invio())
 	if _server != null and _server.acceso():
 		corpo.add_child(_riquadro_esporta())
 	else:
@@ -51,11 +53,14 @@ func _riga(r: Dictionary) -> Control:
 	var t := U.testo("%s · %s %s" % [r.quando, Lingua.t(String(r.titolo)) if r.titolo != "" else "", r.risultato], 14, T.TXT, T.PESO_FORTE)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	su.add_child(t)
-	su.add_child(U.testo("%.1f MB" % (float(r.byte) / 1048576.0), 12, T.DIM, T.PESO_MEDIO))
+	var ver := ("v%s · " % r.versione) if String(r.get("versione", "")) != "" else ""
+	su.add_child(U.testo(ver + "%.1f MB" % (float(r.byte) / 1048576.0), 12, T.DIM, T.PESO_MEDIO))
 	v.add_child(su)
 	var problema := String(r.problema)
 	if problema != "":
 		v.add_child(U.paragrafo(problema if problema.length() <= 160 else problema.left(160) + "…", 13, T.NOTE, T.PESO_MEDIO))
+	if _invio != null and _invio.report_inviato(r):
+		v.add_child(U.testo("✓ Arrivato al PC", 12.5, T.GOOD, T.PESO_FORTE))
 	var conferma := _conferma == String(r.nome)
 	var el := U.bottone("Sicuro? Tocca di nuovo" if conferma else "Elimina", "BtnFantasma", func() -> void: _elimina(String(r.nome)), 40)
 	el.name = "Elimina"
@@ -119,6 +124,37 @@ func _elimina(nome: String) -> void:
 		ReportArchivio.elimina(cartella, nome)
 	toast("Report cancellato" if nome != "*" else "Report cancellati")
 	ridisegna()
+
+
+## invio automatico al PC (invio_report.gd): stato e tasto per riprovare
+func _riga_invio() -> Control:
+	if _invio == null:
+		_invio = InvioReport.di(get_tree()) if is_inside_tree() else null
+		if _invio == null:
+			return Control.new()
+		_invio.cartella = cartella
+		_invio.finito.connect(func(_n: int, _pc: String) -> void:
+			if is_inside_tree():
+				ridisegna())
+		_invio.inviato.connect(func(_f: String) -> void:
+			if is_inside_tree():
+				ridisegna())
+		_invio.invia()
+	var h := U.hbox(8)
+	var stato := "Invio automatico al PC: cerco il PC…" if _invio.occupato else (
+		"Invio automatico al PC: tutto arrivato" if _invio.da_inviare().is_empty() else (
+		"Invio automatico al PC: PC non trovato (sul PC deve essere acceso il ricevitore, stessa Wi-Fi)" if _invio.ultimo_esito == "nessun_pc"
+		else "Invio automatico al PC: invio non finito"))
+	var t := U.paragrafo(stato, 12.5, T.GOOD if _invio.da_inviare().is_empty() else T.DIM, T.PESO_MEDIO)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(t)
+	if not _invio.occupato and not _invio.da_inviare().is_empty():
+		var b := U.bottone("Riprova", "BtnFantasma", func() -> void:
+			_invio.invia()
+			ridisegna(), 40)
+		b.name = "TastoRiprovaInvio"
+		h.add_child(b)
+	return h
 
 
 ## server dell'esportazione (prove)

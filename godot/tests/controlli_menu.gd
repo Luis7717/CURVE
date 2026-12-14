@@ -836,8 +836,8 @@ func test_editor_nuova_squadra_crea_la_carriera_e_va_all_allenamento() -> bool:
 
 
 ## Nuova carriera → stemma → campione: ogni scheda (Viso, Capelli, Divisa, Nome, Esultanza) si apre col tasto vero,
-## senza LineEdit (niente tastiera di iOS) e senza uscire di lato dallo schermo; nella scheda Nome il nome si cambia
-## con la tastiera del gioco (Luis 2026-11-27: "se clicco Nome crasha l'app")
+## senza uscire di lato dallo schermo; nella scheda Nome il nome si scrive in un campo con la tastiera del telefono
+## (Luis 2026-12-14), solo lì un LineEdit
 func test_editor_nuova_carriera_scheda_nome() -> bool:
 	var c := Carriera.new()
 	c.percorso = SALVA
@@ -855,7 +855,7 @@ func test_editor_nuova_carriera_scheda_nome() -> bool:
 		tasto.button_up.emit()   # come il dito vero: dopo pressed arriva button_up (tasto già tolto)
 		eq(n.tab, str(sk[0]), "scheda %s aperta" % sk[1])
 		check(n.corpo.get_child_count() > 0, "scheda %s non vuota" % sk[1])
-		eq(n.find_children("*", "LineEdit", true, false).size(), 0, "scheda %s senza LineEdit" % sk[1])
+		eq(n.find_children("*", "LineEdit", true, false).size(), 1 if sk[0] == "me" else 0, "LineEdit solo nella scheda Nome (%s)" % sk[1])
 		var w := n.corpo.get_combined_minimum_size().x
 		check(w <= largo, "scheda %s larga %.0f su %.0f" % [sk[1], w, largo])
 		if sk[0] == "me":
@@ -973,37 +973,18 @@ func test_aspetto_ruolo_e_tipo_del_campione() -> bool:
 	return done()
 
 
-# scheda Nome: tasto del nome → tastiera del gioco → cancella, scrive, Fatto; poi × chiude senza cambiare
+# scheda Nome: campo del nome (tastiera del telefono); vuoto = resta il nome di prima
 func _scrivi_nome(n: MenuSchermata) -> void:
-	var tasto_nome := n.corpo.find_child("TastoNome", true, false) as Button
-	check(tasto_nome != null, "tasto del nome")
-	if tasto_nome == null:
+	var campo := n.corpo.find_child("CampoNome", true, false) as LineEdit
+	check(campo != null, "campo del nome")
+	if campo == null:
 		return
-	tasto_nome.pressed.emit()
-	var k: MenuTastiera = n.tastiera
-	check(k != null and k.is_inside_tree(), "tastiera aperta")
-	if k == null:
-		return
-	for i in 30:
-		_tasto_con_testo(k, "Cancella").pressed.emit()
-	eq(k.testo, "", "tutto cancellato")
-	for t: String in ["D", "e", "spazio", "R", "o", "s", "s", "i"]:
-		var b := _tasto_con_testo(k, t)
-		check(b != null, "tasto %s" % t)
-		if b != null:
-			b.pressed.emit()
-	eq(k.testo, "De Rossi", "maiuscola da sola all'inizio e dopo lo spazio")
-	_tasto_con_testo(k, "Fatto").pressed.emit()
+	eq(campo.text, str(n.d.name), "il campo mostra il nome")
+	campo.text = "De Rossi"
+	campo.text_changed.emit("De Rossi")
 	eq(str(n.d.name), "De Rossi", "il nome scritto va al campione")
-	check(n.tastiera == null, "tastiera chiusa")
-	var dopo := n.corpo.find_child("TastoNome", true, false) as Button
-	check(dopo != null and dopo.text.begins_with("De Rossi"), "il tasto mostra il nome nuovo")
-	if dopo == null:
-		return
-	dopo.pressed.emit()
-	_tasto_con_testo(n.tastiera, "x").pressed.emit()   # dopo "i" minuscola
-	_tasto_con_testo(n.tastiera, "×").pressed.emit()
-	eq(str(n.d.name), "De Rossi", "× chiude senza cambiare")
+	campo.text_changed.emit("   ")
+	eq(str(n.d.name), "De Rossi", "vuoto: resta quello di prima")
 	n._casuale()   # Casuale nella scheda Nome: nome nuovo
 	check(str(n.d.name) != "" and str(n.d.name) != "De Rossi", "nome a caso")
 
@@ -1327,7 +1308,7 @@ func test_rosa_alle_riserve_e_posto_vuoto() -> bool:
 	return done()
 
 
-## riquadro del report della pausa (Luis 2026-12-13): motivo con la tastiera del gioco, Salva manda il motivo
+## riquadro del report della pausa (Luis 2026-12-13): motivo con la tastiera del telefono (2026-12-14), Salva lo manda
 func test_riquadro_report_della_pausa() -> bool:
 	var r := RiquadroReport.new(Rect2(0, 0, 390, 844))
 	_root().add_child(r)
@@ -1335,18 +1316,14 @@ func test_riquadro_report_della_pausa() -> bool:
 	r.salva.connect(func(t: String) -> void: salvati.append(t))
 	var ok: Button = r.find_child("TastoSalvaReport", true, false)
 	check(ok != null and ok.disabled, "senza motivo SALVA REPORT è spento")
-	r.apri_tastiera()
-	var k: Object = r.tastiera
-	check(k != null and k.frase, "tastiera del gioco in modo frase")
-	for l: String in "IL REPLAY. NON VA":
-		k._scrivi(l)
-	eq(k.testo, "Il replay. Non va", "maiuscola solo a inizio frase")
-	k._conferma()
-	check(r.tastiera == null, "Fatto chiude la tastiera")
-	ok = r.find_child("TastoSalvaReport", true, false)
-	check(ok != null and not ok.disabled, "col motivo si salva")
+	check(r.find_child("CampoMotivo", true, false) is TextEdit, "casella con la tastiera del telefono")
+	r.scrivi("Il replay non va")
+	check(not ok.disabled, "col motivo si salva")
+	r.scrivi("x".repeat(RiquadroReport.MOTIVO_MAX + 50))
+	eq(r.motivo.length(), RiquadroReport.MOTIVO_MAX, "al massimo MOTIVO_MAX lettere")
+	r.scrivi("  Il replay non va  ")
 	ok.pressed.emit()
-	eq(salvati, ["Il replay. Non va"], "il motivo va a chi salva")
+	eq(salvati, ["Il replay non va"], "il motivo va a chi salva")
 	r.get_parent().remove_child(r)
 	r.free()
 	return done()

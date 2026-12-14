@@ -809,6 +809,8 @@ func kick(p: R.Player, spec: Dictionary) -> void:
 				off.append(m)
 	b.kick = R.Kick.make(tm, p, type, 0.0, off, bool(spec.get("human", false)))
 	b.kick.mira = spec.get("per") as R.Player
+	if rifiniture and b.kick.mira == null and b.kick.human and type != "shot" and spec.has("tx"):
+		b.kick.mira = miraUmana(tm, p, float(spec.tx), float(spec.ty)) # motion.gd: il compagno a cui la persona passa
 	b.kick.x0 = Lc.sx
 	b.kick.y0 = Lc.sy
 	b.kick.rs = rsType
@@ -1611,6 +1613,7 @@ func cambiaSquadra(tm: int, srcs: Array, formation: String, stileAtt: Variant = 
 func dispose() -> void:
 	headWin = null
 	headGive = null
+	headPre = null
 	queued = [null, null]
 	calmP = [null, null]
 	cornerTaker = null

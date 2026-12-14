@@ -86,6 +86,9 @@ const GK_PARA_R_VICINO := 0.25
 const GK_FETTA_VICINO := 0.4
 const GK_PUNCH := 0.35      # pallone alto preso con un avversario a meno di GK_PUNCH_NEAR (m): respinta di pugno
 const GK_PUNCH_NEAR := 1.5
+# passaggio della persona (Luis 2026-12-14, report "passaggio per Palumbo che si è disinteressato dell'azione"): è
+# "per" il compagno più vicino alla fine della linea, entro tanto (m); lui, anche in fuorigioco, il pallone lo gioca
+const MIRA_UMANA_M := 18.0
 
 var largoP: R.Player = null # riprese.gd: battitore della scena di rinvio o angolo, arriva fino ai cartelloni (LARGO_*)
 
@@ -993,6 +996,21 @@ func _contactsOwned(dt: float, b: R.Ball) -> void:
 ## di un compagno lo lascia correre, non ci va e non lo tocca, se il passaggio non era per lui (il tiro respinto resta
 ## com'era). Non il controllato
 ## della persona: lì decide il dito.
+## passaggio della persona verso (tx, ty): il compagno a cui è diretto (il più vicino alla fine della linea entro
+## MIRA_UMANA_M, portiere escluso), null se nessuno
+func miraUmana(tm: int, kicker: R.Player, tx: float, ty: float) -> R.Player:
+	var best: R.Player = null
+	var bd: float = MIRA_UMANA_M
+	for m: R.Player in players:
+		if m.team != tm or m == kicker or m.pos == "P" or m.off:
+			continue
+		var d: float = C.hyp(m.x - tx, m.y - ty)
+		if d < bd:
+			bd = d
+			best = m
+	return best
+
+
 func lasciaFuorigioco(p: R.Player) -> bool:
 	var k := ball.kick
 	if not rifiniture or k == null or k.team != p.team or k.kicker == p or k.type == "shot" or not k.off.has(p):

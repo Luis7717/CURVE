@@ -5147,3 +5147,21 @@ msgstr "Öffne auf einem PC im selben WLAN im Browser:"
 
 msgid "Wi-Fi non trovata: collega il telefono a una rete Wi-Fi."
 msgstr "Kein WLAN gefunden: Verbinde das Telefon mit einem WLAN."
+
+msgid "Invio automatico al PC: PC non trovato (sul PC deve essere acceso il ricevitore, stessa Wi-Fi)"
+msgstr "Automatisches Senden an den PC: PC nicht gefunden (der Empfänger muss auf dem PC laufen, gleiches WLAN)"
+
+msgid "Invio automatico al PC: cerco il PC…"
+msgstr "Automatisches Senden an den PC: PC wird gesucht…"
+
+msgid "Invio automatico al PC: invio non finito"
+msgstr "Automatisches Senden an den PC: nicht abgeschlossen"
+
+msgid "Invio automatico al PC: tutto arrivato"
+msgstr "Automatisches Senden an den PC: alles angekommen"
+
+msgid "v%s · "
+msgstr "v%s · "
+
+msgid "✓ Arrivato al PC"
+msgstr "✓ Auf dem PC angekommen"
