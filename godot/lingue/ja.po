@@ -5087,3 +5087,63 @@ msgstr "問題"
 
 msgid "Tocca qui e scrivi cosa è successo, perché secondo te succede e cosa invece dovrebbe succedere"
 msgstr "ここをタップして、何が起きたか、なぜ起きると思うか、本来どうなるべきかを書いてください"
+
+msgid "%.1f MB"
+msgstr "%.1f MB"
+
+msgid "Elimina"
+msgstr "削除"
+
+msgid "Elimina tutti"
+msgstr "すべて削除"
+
+msgid "Esporta tutti"
+msgstr "すべてエクスポート"
+
+msgid "Esportazione accesa"
+msgstr "エクスポート中"
+
+msgid "Esportazione non riuscita: riprova"
+msgstr "エクスポートに失敗しました：もう一度試してください"
+
+msgid "Ferma l'esportazione"
+msgstr "エクスポートを停止"
+
+msgid "File scaricati: %d"
+msgstr "ダウンロードされたファイル：%d"
+
+msgid "Lì c'è «Scarica tutti (zip)». Tieni aperta questa schermata finché il PC ha finito."
+msgstr "そこに「すべてダウンロード（zip）」があります。PCが終わるまでこの画面を開いたままにしてください。"
+
+msgid "Nessun report. In partita: pausa → Report."
+msgstr "レポートはありません。試合中：ポーズ → レポート。"
+
+msgid "Ogni report ha il video degli ultimi 10 secondi, i tocchi e il problema che hai scritto. Esportali sul PC, poi cancellali per fare spazio."
+msgstr "各レポートには最後の10秒の動画、タッチ、書いた問題が入っています。PCにエクスポートしてから削除して容量を空けてください。"
+
+msgid "Report (%d)"
+msgstr "レポート（%d）"
+
+msgid "Report cancellati"
+msgstr "レポートを削除しました"
+
+msgid "Report cancellato"
+msgstr "レポートを削除しました"
+
+msgid "Report salvati"
+msgstr "保存したレポート"
+
+msgid "Report salvati (%d)"
+msgstr "保存したレポート（%d）"
+
+msgid "Sicuro? Tocca di nuovo"
+msgstr "本当に？もう一度タップ"
+
+msgid "Sicuro? Tocca di nuovo per cancellarli tutti"
+msgstr "本当に？もう一度タップするとすべて削除します"
+
+msgid "Sul PC collegato alla stessa Wi-Fi apri nel browser:"
+msgstr "同じWi-FiのPCでブラウザを開いてアクセス："
+
+msgid "Wi-Fi non trovata: collega il telefono a una rete Wi-Fi."
+msgstr "Wi-Fiが見つかりません：電話をWi-Fiに接続してください。"

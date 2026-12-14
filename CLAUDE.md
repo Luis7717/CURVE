@@ -1050,6 +1050,19 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   e PC fanno i conti in virgola diversi). Prove: `-- --bot --report-a=S[,S2]` (pausa, Report, Salva, Riprendi; con la
   finestra c'è anche il video) o `--salva-report=DIR` a fine partita. Test `tests/test_registrazione.gd` (rigioco, AVI,
   diario), controllo `test_riquadro_report_della_pausa`.
+- **Report salvati ed esportazione** (Luis 2026-12-14: "dammi un tasto nel gioco per esportare tutti i report...
+  nella stessa schermata posso cancellarli o esportarli... anche singoli"; su iPhone 15.2 con TrollStore la cartella
+  dell'app non compare nell'app File anche se l'IPA ha `UIFileSharingEnabled` e `LSSupportsOpeningDocumentsInPlace`,
+  e Godot su iOS non ha la finestra "salva in"): Impostazioni → **Report salvati (N)** → `scripts/menu/report_salvati.gd`
+  (`indietro` = impostazioni): un riquadro per report (data, partita, il problema, MB) con **Elimina**, in alto
+  **Esporta tutti** ed **Elimina tutti** (secondo tocco = conferma). File: `scripts/partita/report_archivio.gd`
+  (`ReportArchivio.elenco/elimina/elimina_tutti/zip`: un report = i file `report_*` con lo stesso nome, legge il
+  problema dal `.txt` nuovo e da quello della 0.1.25). Esporta = `scripts/rete/server_report.gd` (`ServerReport`,
+  porta `PORTA` 47280, acceso solo con la schermata aperta): dal PC sulla stessa Wi-Fi `http://<ip>:47280` = pagina
+  coi report, `/tutti.zip` (senza ricomprimere), `/f/<file>`, `/elenco.json`; solo file `report_*` della cartella,
+  a pezzi da 256 KB a fotogramma; indirizzi a schermo da `ReteLan.miei_ip`, "File scaricati: N". Per prenderli io:
+  `curl -o tutti.zip http://<ip>:47280/tutti.zip`. Test `tests/test_report_archivio.gd` (client HTTP vero su
+  127.0.0.1), controllo `test_report_salvati_elimina_ed_esporta`.
 - Meteo e ora della partita: `scripts/partita/meteo.gd` (prove: `--meteo=sereno|nuvoloso|pioggia|neve`, `--ora=giorno|tramonto|notte`).
 - **Maniche lunghe d'inverno** (Luis 2026-12-03): nelle giornate d'inverno del campionato (`Meteo.inverno`: la fascia
   in mezzo, `PROB_INVERNO`) e con la neve (anche in amichevole) tutti giocano con le maniche lunghe, anche chi ha

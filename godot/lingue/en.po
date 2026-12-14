@@ -5087,3 +5087,63 @@ msgstr "THE PROBLEM"
 
 msgid "Tocca qui e scrivi cosa è successo, perché secondo te succede e cosa invece dovrebbe succedere"
 msgstr "Tap here and write what happened, why you think it happens and what should happen instead"
+
+msgid "%.1f MB"
+msgstr "%.1f MB"
+
+msgid "Elimina"
+msgstr "Delete"
+
+msgid "Elimina tutti"
+msgstr "Delete all"
+
+msgid "Esporta tutti"
+msgstr "Export all"
+
+msgid "Esportazione accesa"
+msgstr "Export is on"
+
+msgid "Esportazione non riuscita: riprova"
+msgstr "Export failed: try again"
+
+msgid "Ferma l'esportazione"
+msgstr "Stop exporting"
+
+msgid "File scaricati: %d"
+msgstr "Files downloaded: %d"
+
+msgid "Lì c'è «Scarica tutti (zip)». Tieni aperta questa schermata finché il PC ha finito."
+msgstr "There you'll find «Download all (zip)». Keep this screen open until the PC is done."
+
+msgid "Nessun report. In partita: pausa → Report."
+msgstr "No reports. In a match: pause → Report."
+
+msgid "Ogni report ha il video degli ultimi 10 secondi, i tocchi e il problema che hai scritto. Esportali sul PC, poi cancellali per fare spazio."
+msgstr "Each report has the video of the last 10 seconds, your touches and the problem you wrote. Export them to the PC, then delete them to free up space."
+
+msgid "Report (%d)"
+msgstr "Reports (%d)"
+
+msgid "Report cancellati"
+msgstr "Reports deleted"
+
+msgid "Report cancellato"
+msgstr "Report deleted"
+
+msgid "Report salvati"
+msgstr "Saved reports"
+
+msgid "Report salvati (%d)"
+msgstr "Saved reports (%d)"
+
+msgid "Sicuro? Tocca di nuovo"
+msgstr "Sure? Tap again"
+
+msgid "Sicuro? Tocca di nuovo per cancellarli tutti"
+msgstr "Sure? Tap again to delete them all"
+
+msgid "Sul PC collegato alla stessa Wi-Fi apri nel browser:"
+msgstr "On a PC on the same Wi-Fi, open in the browser:"
+
+msgid "Wi-Fi non trovata: collega il telefono a una rete Wi-Fi."
+msgstr "No Wi-Fi found: connect the phone to a Wi-Fi network."

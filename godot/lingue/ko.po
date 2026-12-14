@@ -5086,3 +5086,63 @@ msgstr "문제"
 
 msgid "Tocca qui e scrivi cosa è successo, perché secondo te succede e cosa invece dovrebbe succedere"
 msgstr "여기를 눌러 무슨 일이 있었는지, 왜 그런 것 같은지, 원래 어떻게 되어야 하는지 적어 주세요"
+
+msgid "%.1f MB"
+msgstr "%.1f MB"
+
+msgid "Elimina"
+msgstr "삭제"
+
+msgid "Elimina tutti"
+msgstr "모두 삭제"
+
+msgid "Esporta tutti"
+msgstr "모두 내보내기"
+
+msgid "Esportazione accesa"
+msgstr "내보내기 켜짐"
+
+msgid "Esportazione non riuscita: riprova"
+msgstr "내보내기 실패: 다시 시도하세요"
+
+msgid "Ferma l'esportazione"
+msgstr "내보내기 중지"
+
+msgid "File scaricati: %d"
+msgstr "다운로드된 파일: %d"
+
+msgid "Lì c'è «Scarica tutti (zip)». Tieni aperta questa schermata finché il PC ha finito."
+msgstr "거기에 «모두 다운로드(zip)»가 있습니다. PC가 끝날 때까지 이 화면을 열어 두세요."
+
+msgid "Nessun report. In partita: pausa → Report."
+msgstr "신고가 없습니다. 경기 중: 일시정지 → 신고."
+
+msgid "Ogni report ha il video degli ultimi 10 secondi, i tocchi e il problema che hai scritto. Esportali sul PC, poi cancellali per fare spazio."
+msgstr "각 신고에는 마지막 10초 영상, 터치, 적은 문제가 들어 있습니다. PC로 내보낸 뒤 삭제해 공간을 확보하세요."
+
+msgid "Report (%d)"
+msgstr "신고 (%d)"
+
+msgid "Report cancellati"
+msgstr "신고 삭제됨"
+
+msgid "Report cancellato"
+msgstr "신고 삭제됨"
+
+msgid "Report salvati"
+msgstr "저장된 신고"
+
+msgid "Report salvati (%d)"
+msgstr "저장된 신고 (%d)"
+
+msgid "Sicuro? Tocca di nuovo"
+msgstr "확실한가요? 다시 누르세요"
+
+msgid "Sicuro? Tocca di nuovo per cancellarli tutti"
+msgstr "확실한가요? 다시 누르면 모두 삭제됩니다"
+
+msgid "Sul PC collegato alla stessa Wi-Fi apri nel browser:"
+msgstr "같은 Wi-Fi에 연결된 PC의 브라우저에서 여세요:"
+
+msgid "Wi-Fi non trovata: collega il telefono a una rete Wi-Fi."
+msgstr "Wi-Fi를 찾을 수 없습니다: 휴대폰을 Wi-Fi에 연결하세요."

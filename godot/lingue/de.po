@@ -5087,3 +5087,63 @@ msgstr "DAS PROBLEM"
 
 msgid "Tocca qui e scrivi cosa è successo, perché secondo te succede e cosa invece dovrebbe succedere"
 msgstr "Tippe hier und schreib, was passiert ist, warum es deiner Meinung nach passiert und was stattdessen passieren sollte"
+
+msgid "%.1f MB"
+msgstr "%.1f MB"
+
+msgid "Elimina"
+msgstr "Löschen"
+
+msgid "Elimina tutti"
+msgstr "Alle löschen"
+
+msgid "Esporta tutti"
+msgstr "Alle exportieren"
+
+msgid "Esportazione accesa"
+msgstr "Export aktiv"
+
+msgid "Esportazione non riuscita: riprova"
+msgstr "Export fehlgeschlagen: versuch es erneut"
+
+msgid "Ferma l'esportazione"
+msgstr "Export beenden"
+
+msgid "File scaricati: %d"
+msgstr "Heruntergeladene Dateien: %d"
+
+msgid "Lì c'è «Scarica tutti (zip)». Tieni aperta questa schermata finché il PC ha finito."
+msgstr "Dort findest du „Alle herunterladen (zip)“. Lass diesen Bildschirm offen, bis der PC fertig ist."
+
+msgid "Nessun report. In partita: pausa → Report."
+msgstr "Keine Meldungen. Im Spiel: Pause → Melden."
+
+msgid "Ogni report ha il video degli ultimi 10 secondi, i tocchi e il problema che hai scritto. Esportali sul PC, poi cancellali per fare spazio."
+msgstr "Jede Meldung enthält das Video der letzten 10 Sekunden, deine Berührungen und das Problem, das du geschrieben hast. Exportiere sie auf den PC und lösche sie dann, um Platz zu sparen."
+
+msgid "Report (%d)"
+msgstr "Meldungen (%d)"
+
+msgid "Report cancellati"
+msgstr "Meldungen gelöscht"
+
+msgid "Report cancellato"
+msgstr "Meldung gelöscht"
+
+msgid "Report salvati"
+msgstr "Gespeicherte Meldungen"
+
+msgid "Report salvati (%d)"
+msgstr "Gespeicherte Meldungen (%d)"
+
+msgid "Sicuro? Tocca di nuovo"
+msgstr "Sicher? Tippe erneut"
+
+msgid "Sicuro? Tocca di nuovo per cancellarli tutti"
+msgstr "Sicher? Tippe erneut, um alle zu löschen"
+
+msgid "Sul PC collegato alla stessa Wi-Fi apri nel browser:"
+msgstr "Öffne auf einem PC im selben WLAN im Browser:"
+
+msgid "Wi-Fi non trovata: collega il telefono a una rete Wi-Fi."
+msgstr "Kein WLAN gefunden: Verbinde das Telefon mit einem WLAN."

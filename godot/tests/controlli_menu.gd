@@ -15,7 +15,7 @@ const JS := preload("res://scripts/carriera/js.gd")
 const FIXTURE := "res://tests/fixtures/carriera_menu.json"
 const SALVA := "user://test_menu_schermate.json"
 const SCHERMATE := ["principale", "nuova_carriera", "hub", "rosa", "mercato", "classifica", "calendario", "amichevole",
-	"uno_contro_uno", "impostazioni", "come_si_gioca", "editor", "dopo_partita", "fine_stagione", "statistiche", "pacchetti", "obiettivi"]
+	"uno_contro_uno", "impostazioni", "come_si_gioca", "editor", "dopo_partita", "fine_stagione", "statistiche", "pacchetti", "obiettivi", "report_salvati"]
 const ProvaMenu := preload("res://tests/prova_menu.gd")
 const Ob := preload("res://scripts/carriera/obiettivi.gd")
 const Stili := preload("res://sim/stili.gd")
@@ -1349,4 +1349,38 @@ func test_riquadro_report_della_pausa() -> bool:
 	eq(salvati, ["Il replay. Non va"], "il motivo va a chi salva")
 	r.get_parent().remove_child(r)
 	r.free()
+	return done()
+
+
+## Report salvati (Luis 2026-12-14): elenco, Elimina con conferma, Esporta accende il server e mostra l'indirizzo
+func test_report_salvati_elimina_ed_esporta() -> bool:
+	var dir := "user://prove_report_menu"
+	DirAccess.make_dir_recursive_absolute(dir)
+	for f: String in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(f))
+	for nome: String in ["report_20261213_224540", "report_20261214_101010"]:
+		var f := FileAccess.open(dir.path_join(nome + ".txt"), FileAccess.WRITE)
+		f.store_string("x\n\nIL PROBLEMA (scritto da chi gioca):\nProblema di %s\n\n{\"titolo\": \"Amichevole\", \"risultato\": \"1-0\"}\n" % nome)
+		f.close()
+	var o := _apri("report_salvati", {"cartella": dir})
+	check(o.find_child("Report_report_20261213_224540", true, false) != null, "riga del report")
+	var riga: Node = o.find_child("Report_report_20261214_101010", true, false)
+	var el: Button = riga.find_child("Elimina", true, false) if riga != null else null
+	check(el != null, "tasto Elimina")
+	if el != null:
+		el.pressed.emit()
+		eq(ReportArchivio.elenco(dir).size(), 2, "primo tocco: ancora lì")
+		riga = o.find_child("Report_report_20261214_101010", true, false)
+		(riga.find_child("Elimina", true, false) as Button).pressed.emit()
+		eq(ReportArchivio.elenco(dir).size(), 1, "secondo tocco: cancellato")
+	var es: Button = o.find_child("TastoEsporta", true, false)
+	check(es != null and not es.disabled, "Esporta tutti")
+	if es != null:
+		es.pressed.emit()
+		check(o.server() != null and o.server().acceso(), "server acceso")
+		check(o.find_child("RiquadroEsporta", true, false) != null, "riquadro con l'indirizzo")
+		(o.find_child("TastoFerma", true, false) as Button).pressed.emit()
+		check(not o.server().acceso(), "fermato")
+	ReportArchivio.elimina_tutti(dir)
+	_finisci(o)
 	return done()

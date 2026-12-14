@@ -3,6 +3,7 @@
 # (secondo tocco = conferma). Ogni scelta si salva subito e avvisa App (App.impostazioni(), come api.settings).
 extends MenuSchermata
 
+const ReportSalvatiCartella := preload("res://scripts/partita/registrazione.gd").CARTELLA
 var _conferma := false
 var _conferma_rc := false
 
@@ -73,6 +74,12 @@ func costruisci() -> void:
 		carriera().reset()
 		vai("nuova_carriera"))
 	corpo.add_child(w)
+	# report della partita (Luis 2026-12-14): esportarli sul PC e cancellarli (report_salvati.gd)
+	corpo.add_child(U.sezione("Report"))
+	var n_report := ReportArchivio.elenco(ReportSalvatiCartella).size()
+	var rep := U.bottone(Lingua.t("Report salvati (%d)") % n_report, "", func() -> void: vai("report_salvati"), 48)
+	rep.name = "TastoReportSalvati"
+	corpo.add_child(rep)
 	# numero della versione (Luis 2026-12-01: "così almeno riesco a capire" se l'app si è aggiornata)
 	corpo.add_child(U.testo(Lingua.t("Versione %s") % versione(), 13.0, T.TXT, T.PESO_MEDIO, HORIZONTAL_ALIGNMENT_CENTER))
 

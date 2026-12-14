@@ -5087,3 +5087,63 @@ msgstr "O PROBLEMA"
 
 msgid "Tocca qui e scrivi cosa è successo, perché secondo te succede e cosa invece dovrebbe succedere"
 msgstr "Toque aqui e escreva o que aconteceu, por que você acha que acontece e o que deveria acontecer"
+
+msgid "%.1f MB"
+msgstr "%.1f MB"
+
+msgid "Elimina"
+msgstr "Excluir"
+
+msgid "Elimina tutti"
+msgstr "Excluir todos"
+
+msgid "Esporta tutti"
+msgstr "Exportar todos"
+
+msgid "Esportazione accesa"
+msgstr "Exportação ativa"
+
+msgid "Esportazione non riuscita: riprova"
+msgstr "Falha na exportação: tente de novo"
+
+msgid "Ferma l'esportazione"
+msgstr "Parar a exportação"
+
+msgid "File scaricati: %d"
+msgstr "Arquivos baixados: %d"
+
+msgid "Lì c'è «Scarica tutti (zip)». Tieni aperta questa schermata finché il PC ha finito."
+msgstr "Lá tem «Baixar todos (zip)». Deixe esta tela aberta até o PC terminar."
+
+msgid "Nessun report. In partita: pausa → Report."
+msgstr "Nenhum reporte. Na partida: pausa → Reportar."
+
+msgid "Ogni report ha il video degli ultimi 10 secondi, i tocchi e il problema che hai scritto. Esportali sul PC, poi cancellali per fare spazio."
+msgstr "Cada reporte tem o vídeo dos últimos 10 segundos, os toques e o problema que você escreveu. Exporte para o PC e depois apague para liberar espaço."
+
+msgid "Report (%d)"
+msgstr "Reportes (%d)"
+
+msgid "Report cancellati"
+msgstr "Reportes excluídos"
+
+msgid "Report cancellato"
+msgstr "Reporte excluído"
+
+msgid "Report salvati"
+msgstr "Reportes salvos"
+
+msgid "Report salvati (%d)"
+msgstr "Reportes salvos (%d)"
+
+msgid "Sicuro? Tocca di nuovo"
+msgstr "Tem certeza? Toque de novo"
+
+msgid "Sicuro? Tocca di nuovo per cancellarli tutti"
+msgstr "Tem certeza? Toque de novo para apagar todos"
+
+msgid "Sul PC collegato alla stessa Wi-Fi apri nel browser:"
+msgstr "No PC conectado ao mesmo Wi-Fi, abra no navegador:"
+
+msgid "Wi-Fi non trovata: collega il telefono a una rete Wi-Fi."
+msgstr "Wi-Fi não encontrado: conecte o telefone a uma rede Wi-Fi."

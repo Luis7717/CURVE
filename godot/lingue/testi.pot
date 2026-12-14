@@ -98,6 +98,10 @@ msgstr ""
 msgid " · torna domani per averne di più"
 msgstr ""
 
+#: report_salvati.gd:54
+msgid "%.1f MB"
+msgstr ""
+
 #: segnaposto.gd:69
 msgid "%2d %-6s %2d pt  %2d-%-2d  %dV %dN %dP"
 msgstr ""
@@ -458,11 +462,11 @@ msgstr ""
 msgid "Accentramento al tiro"
 msgstr ""
 
-#: impostazioni.gd:29, impostazioni.gd:30
+#: impostazioni.gd:30, impostazioni.gd:31
 msgid "Accesa"
 msgstr ""
 
-#: impostazioni.gd:28
+#: impostazioni.gd:29
 msgid "Acceso"
 msgstr ""
 
@@ -862,7 +866,7 @@ msgstr ""
 msgid "Audace"
 msgstr ""
 
-#: impostazioni.gd:28
+#: impostazioni.gd:29
 msgid "Audio"
 msgstr ""
 
@@ -890,11 +894,11 @@ msgstr ""
 msgid "Autogol! Sfortuna per {z}."
 msgstr ""
 
-#: impostazioni.gd:20
+#: impostazioni.gd:21
 msgid "Automatica (telefono)"
 msgstr ""
 
-#: impostazioni.gd:26, rosa.gd:1227
+#: impostazioni.gd:27, rosa.gd:1227
 msgid "Automatico"
 msgstr ""
 
@@ -1278,7 +1282,7 @@ msgstr ""
 msgid "Cancella carriera"
 msgstr ""
 
-#: impostazioni.gd:65
+#: impostazioni.gd:66
 msgid "Cancella la carriera salvata"
 msgstr ""
 
@@ -1294,7 +1298,7 @@ msgstr ""
 msgid "Capriola"
 msgstr ""
 
-#: impostazioni.gd:44
+#: impostazioni.gd:45
 msgid "Carriera"
 msgstr ""
 
@@ -1630,7 +1634,7 @@ msgstr ""
 msgid "Come si gioca"
 msgstr ""
 
-#: impostazioni.gd:64
+#: impostazioni.gd:65
 msgid "Come una nuova carriera, senza rifare squadra e campione: restano nome, maglie, stemma e l'aspetto e il ruolo del campione (le sue statistiche ripartono). Tutto il resto da zero: rosa, crediti, divisione, pacchetti e obiettivi. Il tutorial si salta."
 msgstr ""
 
@@ -1986,11 +1990,11 @@ msgstr ""
 msgid "Difesa alta"
 msgstr ""
 
-#: impostazioni.gd:25
+#: impostazioni.gd:26
 msgid "Difficile"
 msgstr ""
 
-#: impostazioni.gd:25
+#: impostazioni.gd:26
 msgid "Difficoltà avversari"
 msgstr ""
 
@@ -2082,7 +2086,7 @@ msgstr ""
 msgid "Duello e passaggio"
 msgstr ""
 
-#: impostazioni.gd:24
+#: impostazioni.gd:25
 msgid "Durata di un tempo"
 msgstr ""
 
@@ -2144,6 +2148,14 @@ msgstr ""
 
 #: sottostat.gd:26
 msgid "Elevazione"
+msgstr ""
+
+#: report_salvati.gd:60, report_salvati.gd:61
+msgid "Elimina"
+msgstr ""
+
+#: report_salvati.gd:33
+msgid "Elimina tutti"
 msgstr ""
 
 #: uno_contro_uno.gd:139
@@ -2226,6 +2238,18 @@ msgstr ""
 msgid "Esci dalla sfida"
 msgstr ""
 
+#: report_salvati.gd:29
+msgid "Esporta tutti"
+msgstr ""
+
+#: report_salvati.gd:71
+msgid "Esportazione accesa"
+msgstr ""
+
+#: report_salvati.gd:98
+msgid "Esportazione non riuscita: riprova"
+msgstr ""
+
 #: dopo_partita.gd:170, gioco.gd:1231
 msgid "Espulsioni"
 msgstr ""
@@ -2306,7 +2330,7 @@ msgstr ""
 msgid "FUORICLASSE"
 msgstr ""
 
-#: impostazioni.gd:25
+#: impostazioni.gd:26
 msgid "Facile"
 msgstr ""
 
@@ -2410,12 +2434,20 @@ msgstr ""
 msgid "Fatto! Premi ‹ per tornare indietro."
 msgstr ""
 
+#: report_salvati.gd:82
+msgid "Ferma l'esportazione"
+msgstr ""
+
 #: stemma_dati.gd:57
 msgid "Fiamma"
 msgstr ""
 
 #: sfondo_menu.gd:190
 msgid "Figura"
+msgstr ""
+
+#: report_salvati.gd:81
+msgid "File scaricati: %d"
 msgstr ""
 
 #: app.gd:147, dopo_partita.gd:224
@@ -2906,7 +2938,7 @@ msgstr ""
 msgid "Imposta il gioco dalla difesa."
 msgstr ""
 
-#: hub.gd:95, impostazioni.gd:11
+#: hub.gd:95, impostazioni.gd:12
 msgid "Impostazioni"
 msgstr ""
 
@@ -2994,7 +3026,7 @@ msgstr ""
 msgid "Indietro"
 msgstr ""
 
-#: uno_contro_uno.gd:131
+#: report_salvati.gd:78, uno_contro_uno.gd:131
 msgid "Indirizzo"
 msgstr ""
 
@@ -3214,7 +3246,7 @@ msgstr ""
 msgid "Linea dal pallone in porta, curvala per scavalcare la barriera."
 msgstr ""
 
-#: impostazioni.gd:23
+#: impostazioni.gd:24
 msgid "Lingua"
 msgstr ""
 
@@ -3236,6 +3268,10 @@ msgstr ""
 
 #: stemma_dati.gd:53
 msgid "Lupo"
+msgstr ""
+
+#: report_salvati.gd:80
+msgid "Lì c'è «Scarica tutti (zip)». Tieni aperta questa schermata finché il PC ha finito."
 msgstr ""
 
 #: squadre_prova.gd:14
@@ -3278,7 +3314,7 @@ msgstr ""
 msgid "Mantiene la posizione"
 msgstr ""
 
-#: impostazioni.gd:26
+#: impostazioni.gd:27
 msgid "Manuale (prova)"
 msgstr ""
 
@@ -3402,7 +3438,7 @@ msgstr ""
 msgid "Motivo"
 msgstr ""
 
-#: app.gd:348, impostazioni.gd:29
+#: app.gd:348, impostazioni.gd:30
 msgid "Musica"
 msgstr ""
 
@@ -3470,6 +3506,10 @@ msgstr ""
 msgid "Nessun record"
 msgstr ""
 
+#: report_salvati.gd:40
+msgid "Nessun report. In partita: pausa → Report."
+msgstr ""
+
 #: aspetto.gd:37
 msgid "Nessuna"
 msgstr ""
@@ -3494,7 +3534,7 @@ msgstr ""
 msgid "Nessuna risposta da %s: siete sulla stessa rete Wi-Fi?"
 msgstr ""
 
-#: impostazioni.gd:27
+#: impostazioni.gd:28
 msgid "Nessuno"
 msgstr ""
 
@@ -3526,7 +3566,7 @@ msgstr ""
 msgid "Nomi"
 msgstr ""
 
-#: impostazioni.gd:27
+#: impostazioni.gd:28
 msgid "Nomi sopra i giocatori"
 msgstr ""
 
@@ -3550,7 +3590,7 @@ msgstr ""
 msgid "Nord"
 msgstr ""
 
-#: fisico.gd:21, impostazioni.gd:25
+#: fisico.gd:21, impostazioni.gd:26
 msgid "Normale"
 msgstr ""
 
@@ -3680,6 +3720,10 @@ msgstr ""
 
 #: guida.gd:50, guida.gd:90
 msgid "Ogni pacchetto ha giocatori nuovi: più costa, più sono forti. Ogni 10 dello stesso tipo, uno forte è assicurato."
+msgstr ""
+
+#: report_salvati.gd:25
+msgid "Ogni report ha il video degli ultimi 10 secondi, i tocchi e il problema che hai scritto. Esportali sul PC, poi cancellali per fare spazio."
 msgstr ""
 
 #: guida.gd:97
@@ -4006,7 +4050,7 @@ msgstr ""
 msgid "Porta%s"
 msgstr ""
 
-#: come_si_gioca.gd:12, impostazioni.gd:26, menu_dati.gd:19
+#: come_si_gioca.gd:12, impostazioni.gd:27, menu_dati.gd:19
 msgid "Portiere"
 msgstr ""
 
@@ -4426,7 +4470,7 @@ msgstr ""
 msgid "Raccattapalle%d"
 msgstr ""
 
-#: impostazioni.gd:27
+#: impostazioni.gd:28
 msgid "Rallenty e portatore"
 msgstr ""
 
@@ -4486,12 +4530,32 @@ msgstr ""
 msgid "Regista largo"
 msgstr ""
 
-#: hud_partita.gd:816
+#: impostazioni.gd:78, hud_partita.gd:816
 msgid "Report"
+msgstr ""
+
+#: report_salvati.gd:38
+msgid "Report (%d)"
+msgstr ""
+
+#: report_salvati.gd:120
+msgid "Report cancellati"
+msgstr ""
+
+#: report_salvati.gd:120
+msgid "Report cancellato"
 msgstr ""
 
 #: gioco.gd:1468
 msgid "Report non salvato: riprova"
+msgstr ""
+
+#: report_salvati.gd:17
+msgid "Report salvati"
+msgstr ""
+
+#: impostazioni.gd:80
+msgid "Report salvati (%d)"
 msgstr ""
 
 #: hud_partita.gd:819
@@ -4606,7 +4670,7 @@ msgstr ""
 msgid "Ricevitore"
 msgstr ""
 
-#: impostazioni.gd:53
+#: impostazioni.gd:54
 msgid "Ricomincia da capo"
 msgstr ""
 
@@ -4778,7 +4842,7 @@ msgstr ""
 msgid "Ritratti"
 msgstr ""
 
-#: impostazioni.gd:46
+#: impostazioni.gd:47
 msgid "Rivedi la guida"
 msgstr ""
 
@@ -5178,7 +5242,7 @@ msgstr ""
 msgid "Sempre lungo la fascia, aiuta sulle fasce."
 msgstr ""
 
-#: impostazioni.gd:27
+#: impostazioni.gd:28
 msgid "Sempre pallone e controllato"
 msgstr ""
 
@@ -5306,12 +5370,20 @@ msgstr ""
 msgid "Si torna alla punizione"
 msgstr ""
 
-#: impostazioni.gd:59
+#: impostazioni.gd:60
 msgid "Sicuro? Si riparte dalla Terza Divisione"
 msgstr ""
 
-#: impostazioni.gd:71, segnaposto.gd:76
+#: report_salvati.gd:60
+msgid "Sicuro? Tocca di nuovo"
+msgstr ""
+
+#: impostazioni.gd:72, segnaposto.gd:76
 msgid "Sicuro? Tocca di nuovo per cancellare tutto"
+msgstr ""
+
+#: report_salvati.gd:33
+msgid "Sicuro? Tocca di nuovo per cancellarli tutti"
 msgstr ""
 
 #: nazioni.gd:24
@@ -5398,11 +5470,11 @@ msgstr ""
 msgid "Spazzola"
 msgstr ""
 
-#: impostazioni.gd:29, impostazioni.gd:30
+#: impostazioni.gd:30, impostazioni.gd:31
 msgid "Spenta"
 msgstr ""
 
-#: impostazioni.gd:28
+#: impostazioni.gd:29
 msgid "Spento"
 msgstr ""
 
@@ -5418,7 +5490,7 @@ msgstr ""
 msgid "Sporting"
 msgstr ""
 
-#: impostazioni.gd:32
+#: impostazioni.gd:33
 msgid "Squadra"
 msgstr ""
 
@@ -5474,7 +5546,7 @@ msgstr ""
 msgid "Stella"
 msgstr ""
 
-#: impostazioni.gd:40
+#: impostazioni.gd:41
 msgid "Stemma"
 msgstr ""
 
@@ -5486,7 +5558,7 @@ msgstr ""
 msgid "Stendardo"
 msgstr ""
 
-#: editor.gd:29, impostazioni.gd:34
+#: editor.gd:29, impostazioni.gd:35
 msgid "Stile della divisa"
 msgstr ""
 
@@ -5524,6 +5596,10 @@ msgstr ""
 
 #: campo.gd:302
 msgid "Sud"
+msgstr ""
+
+#: report_salvati.gd:72
+msgid "Sul PC collegato alla stessa Wi-Fi apri nel browser:"
 msgstr ""
 
 #: skill.gd:26
@@ -6066,7 +6142,7 @@ msgstr ""
 msgid "Versatile"
 msgstr ""
 
-#: impostazioni.gd:77
+#: impostazioni.gd:84
 msgid "Versione %s"
 msgstr ""
 
@@ -6078,7 +6154,7 @@ msgstr ""
 msgid "Versioni diverse del gioco: aggiornate tutti e due"
 msgstr ""
 
-#: impostazioni.gd:30
+#: impostazioni.gd:31
 msgid "Vibrazione"
 msgstr ""
 
@@ -6184,6 +6260,10 @@ msgstr ""
 
 #: pacchetti.gd:70
 msgid "Weekend"
+msgstr ""
+
+#: report_salvati.gd:75
+msgid "Wi-Fi non trovata: collega il telefono a una rete Wi-Fi."
 msgstr ""
 
 #: squadre_prova.gd:20
