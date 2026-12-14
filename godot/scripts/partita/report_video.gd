@@ -234,14 +234,25 @@ static func posizioni(m: Object) -> PackedStringArray:
 	var righe := PackedStringArray()
 	if m.has_method("offsideY"):
 		righe.append("  linea del fuorigioco: per la squadra 0 y %.1f · per la squadra 1 y %.1f" % [m.offsideY(0), m.offsideY(1)])
+	# squadre: modulo e stili; giocatori: compito e istruzioni del posto (Luis 2026-12-14: "devi sapere se il giocatore
+	# fa un movimento sensato per le istruzioni oppure no")
+	var sq: Variant = m.get("teams")
+	if sq is Array:
+		for t in (sq as Array).size():
+			var d: Variant = sq[t]
+			if d is Dictionary:
+				righe.append("  squadra %d: modulo %s · attacco %s · difesa %s" % [t, d.get("formation", "-"),
+					d.get("stileAtt", "-"), d.get("stileDif", "-")])
 	var gio: Variant = m.get("players")
 	if not gio is Array:
 		return righe
 	for p: Variant in gio:
 		if p == null:
 			continue
-		righe.append("  %s %s · (%.1f, %.1f) v (%.1f, %.1f) · meta (%.1f, %.1f) · %s" % [_semplici(p), p.get("ruolo"),
-			p.x, p.y, p.vx, p.vy, p.tx, p.ty, p.state])
+		var istr: Variant = p.src.get("istr") if p.get("src") is Dictionary else null
+		righe.append("  %s %s · (%.1f, %.1f) v (%.1f, %.1f) · meta (%.1f, %.1f) · %s%s" % [_semplici(p), p.get("ruolo"),
+			p.x, p.y, p.vx, p.vy, p.tx, p.ty, p.state,
+			(" · istruzioni " + _semplici(istr)) if istr is Dictionary and not (istr as Dictionary).is_empty() else ""])
 	return righe
 
 

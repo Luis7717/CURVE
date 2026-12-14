@@ -1,4 +1,4 @@
-# Maglia di casa e maglia da trasferta (Luis 2026-11-24: "ad ogni squadra viene assegnata una maglia in casa e una
+# Maglia di casa, trasferta e terza (Luis 2026-11-24: "ad ogni squadra viene assegnata una maglia in casa e una
 # maglia fuori casa, così quando giochi sono ben distinguibili le squadre").
 # Casa = i colori della squadra (Carriera.KITS: maglia del colore principale). Trasferta = una maglia fissa per colore
 # (TRASFERTA), chiara per le squadre scure e scura per quelle chiare. In partita la squadra di casa veste la maglia di
@@ -29,6 +29,23 @@ const TRASFERTA := [
 ]
 
 
+## terza maglia per indice di Carriera.KITS (Luis 2026-12-14, report HOP arancio contro BOR granata: "le maglie delle 2
+## squadre si confondono, crea 3 maglie per squadra con diversi colori e quando si gioca viene scelta la cromaticamente
+## più diversa"): un colore lontano sia da quella di casa sia dalla trasferta
+const TERZA := [
+	[0x1c1c22, 0xc8102e, 0x1c1c22], # Rosso → nera
+	[0xf2c200, 0x1746a2, 0xf2c200], # Blu → gialla
+	[0x1c1c22, 0x0b7a3e, 0x1c1c22], # Verde → nera
+	[0x0b7a3e, 0xf2c200, 0x0b7a3e], # Giallo → verde
+	[0xf2c200, 0x1c1c22, 0xf2c200], # Nero → gialla
+	[0xc8102e, 0xf2f2f2, 0xc8102e], # Bianco → rossa
+	[0xf4f4f4, 0xe8650a, 0xf4f4f4], # Arancio → bianca
+	[0xf2c200, 0x5b2a86, 0xf2c200], # Viola → gialla
+	[0xf4f4f4, 0x4aa3df, 0xf4f4f4], # Celeste → bianca
+	[0x4aa3df, 0x7a1230, 0x4aa3df], # Granata → celeste
+]
+
+
 ## [maglia, calzoncini, calzettoni] di casa e da trasferta della squadra col colore k (indice di KITS)
 static func casa(k: int) -> Array:
 	var c: Array = Car.KITS[_idx(k)]
@@ -37,6 +54,15 @@ static func casa(k: int) -> Array:
 
 static func trasferta(k: int) -> Array:
 	return TRASFERTA[_idx(k)]
+
+
+static func terza(k: int) -> Array:
+	return TERZA[_idx(k)]
+
+
+## le tre maglie della squadra col colore k: casa, trasferta, terza
+static func tre(k: int) -> Array:
+	return [casa(k), trasferta(k), terza(k)]
 
 
 static func simili(a: int, b: int) -> bool:
@@ -97,14 +123,19 @@ static func riserve(kb: int) -> Array:
 		[0xf2c200, NERO, 0xf2c200], [0x0b7a3e, BIANCO, 0x0b7a3e], [0x5b2a86, BIANCO, 0x5b2a86]]
 
 
-## colori che veste l'ospite (colore kb) contro la squadra di casa (colore ka, in maglia di casa): la prima tra
-## casa, trasferta e riserve che non si confonde; se si confondono tutte, quella che si distingue di più
+## colori che veste l'ospite (colore kb) contro la squadra di casa (colore ka, in maglia di casa): delle sue tre
+## maglie quella che si distingue di più (Luis 2026-12-14: prima teneva la maglia di casa appena superava SIMILI, e
+## arancio contro granata, distacco 64, in campo si confondeva); se anche quella si confonde, la prima riserva che si
+## distingue; se si confondono tutte, quella che si distingue di più
 static func scelta_ospite(ka: int, kb: int) -> Array:
 	var m_casa: Array = casa(ka)
-	var opzioni: Array = [casa(kb), trasferta(kb)]
-	opzioni.append_array(riserve(kb))
-	var meglio: Array = opzioni[0]
-	for opz: Array in opzioni:
+	var meglio: Array = []
+	for opz: Array in tre(kb):
+		if meglio.is_empty() or distacco(opz, m_casa) > distacco(meglio, m_casa):
+			meglio = opz
+	if not confuse(meglio, m_casa):
+		return meglio
+	for opz: Array in riserve(kb):
 		if not confuse(opz, m_casa):
 			return opz
 		if distacco(opz, m_casa) > distacco(meglio, m_casa):

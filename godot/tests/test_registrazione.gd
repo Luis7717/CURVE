@@ -206,6 +206,14 @@ func test_stato_con_tutti_i_giocatori() -> bool:
 		m.step(DT)
 	var righe := ReportVideo.stato_partita(m, 0, 1.0).split("\n")
 	check(righe[1].begins_with("  linea del fuorigioco"), "linea del fuorigioco")
-	eq(righe.size(), 2 + m.players.size(), "una riga per giocatore")
-	check(righe[2].contains("meta (") and righe[2].contains("squadra 0"), "posizione e meta: " + righe[2])
+	eq(righe.size(), 4 + m.players.size(), "due righe delle squadre e una per giocatore")
+	check(righe[2].begins_with("  squadra 0: modulo"), "modulo e stili della squadra: " + righe[2])
+	check(righe[4].contains("meta (") and righe[4].contains("squadra 0"), "posizione e meta: " + righe[4])
+	# istruzioni del posto nella riga del giocatore (Luis 2026-12-14: "ti salvi le istruzioni delle squadre e dei
+	# singoli giocatori vero?")
+	var o := _opz(5)
+	o.teams[0].players[9]["istr"] = {"compito": "falso9/offensivo", "movimento": "incontro"}
+	var m2: Object = SimMatchScript.new(o)
+	var r2 := ReportVideo.stato_partita(m2, 0, 1.0).split("\n")
+	check(r2[4 + 9].contains("istruzioni {compito=falso9/offensivo, movimento=incontro}"), "istruzioni: " + r2[4 + 9])
 	return done()

@@ -180,6 +180,8 @@ func support(p: R.Player) -> void:
 		return
 	var b := ball
 	var c := b.owner
+	if c == null and allungoDi(tm):
+		c = b.kick.kicker # pallone allungato dallo Scatto: per gli altri resta di chi lo rincorre
 	if c != null and c.team == tm and c != p:
 		_cvPensa(p, c)
 		return

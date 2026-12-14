@@ -394,7 +394,11 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   gli altri sì: chi sta subito dietro lo ruba. Circa 1,2 m più avanti del solito, ripreso dopo ~1,2 s. **Quanto si
   allunga lo decide il Controllo palla** (Luis 2026-12-02, `allungoV` in `sim/duel.gd`): `ALLUNGO_V` 3 m/s a `ctl` 60,
   `ALLUNGO_CTL_K` 0,05 m/s in meno per punto sopra (in più sotto), tra 1 e 4,5 m/s (ctl 95 ≈ 1,25, ctl 45 ≈ 3,75). Test
-  `tests/test_scatto_decentrato.gd`.
+  `tests/test_scatto_decentrato.gd`. **I compagni non corrono sul pallone allungato** (Luis 2026-12-14, report "perché il
+  campione mi correva incontro? Qui doveva andare verso la porta avversaria e creare spazio"): il pallone allungato è
+  senza portatore e il compagno più vicino ci correva sopra come su un pallone libero; ora finché è allungato
+  (`allungoDi` in `sim/ai.gd`) la squadra non manda nessuno (`chase` nullo: lo riprende chi ha fatto lo Scatto) e per il
+  cervello il portatore resta lui (`cervello.gd support`). Test `test_i_compagni_non_corrono_sul_pallone_allungato`.
   **Dopo lo Scatto non lo riprendono subito** (Luis 2026-12-04, "ci sta che lo raggiungano ma non così in fretta",
   con `portaAuto` e `rifiniture`, `SCATTO_SLANCIO` in `sim/duel.gd`): finito lo scatto, per `SCATTO_SLANCIO` 2,5 s
   (`p.dopoScatto`) la guida automatica corre ad andatura piena (`SCATTO_DOPO_SPD` 1) che scende piano ad `AUTO_SPD`, e
@@ -476,7 +480,10 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
 - **Calcio d'inizio** (Godot, Luis 2026-11-24, opzione `rifiniture`): nel cerchio di centrocampo (9,15 m) solo il
   battitore; tutti gli altri fuori dal cerchio e nella propria metà finché il pallone non è calciato (anche dopo un gol
   e nel secondo tempo): `kickoffClear` in `godot/sim/motion.gd` (messi in campo e ogni passo dell'attesa) e bersagli
-  dell'IA in `ai.gd`. Test: `tests/test_calcio_inizio.gd`.
+  dell'IA in `ai.gd`. Test: `tests/test_calcio_inizio.gd`. **Mai uno dietro l'altro sul bordo** (Luis 2026-12-14,
+  report "al calcio d'inizio il coc corre dietro il mio"): punta e trequartista centrali venivano spinti sullo stesso
+  punto del cerchio; `kickoffSparso` (motion.gd) li sposta lungo il bordo finché i compagni stanno ad almeno
+  `KO_DISTANZA` 3,5 m (posizioni messe in campo e mete dell'attesa).
 - **Niente doppio tocco** sui calci da fermo (2026-11-21): chi batte rimessa, angolo, punizione, rinvio, calcio d'inizio o
   rigore non può toccare il pallone finché non l'ha toccato un altro (compagno, avversario o portiere: dopo il palo il
   rigorista no, dopo la parata sì). Niente punizione indiretta: semplicemente non lo tocca (`b.dbl`, `dblBan`). La CPU
@@ -1002,8 +1009,10 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   prova: `--nomi=...`. Test `tests/test_nomi.gd`.
 - **Maglie di casa e trasferta** (Luis 2026-11-24, `scripts/carriera/divise.gd`, applicate in `app.gd` `_partita`):
   casa = colori della squadra, trasferta = maglia fissa per colore (`TRASFERTA`, chiara per le scure e scura per le
-  chiare). La squadra di casa veste quella di casa; l'ospite la sua di casa se si distingue (`SIMILI`), altrimenti la
-  trasferta, poi le riserve (nera col colore della squadra, nera, bianca, blu notte, gialla, verde, viola). Conta anche il
+  chiare), **terza** maglia (`TERZA`, Luis 2026-12-14, report HOP arancio contro BOR granata: "crea 3 maglie per squadra
+  con diversi colori e quando si gioca viene scelta la cromaticamente più diversa"). La squadra di casa veste quella di
+  casa; l'ospite la più diversa delle sue tre (`tre`, `scelta_ospite`; prima teneva quella di casa appena superava
+  `SIMILI`, e arancio contro granata, distacco 64, in campo si confondeva); se anche quella si confonde, le riserve (nera col colore della squadra, nera, bianca, blu notte, gialla, verde, viola). Conta anche il
   secondo colore (righe, maniche, calzoncini): si confondono maglie simili o due divise coi colori scambiati
   (biancorossa contro bianca a righe rosse, Luis 2026-11-25); distanza dei colori come la vede l'occhio (ΔE Lab,
   `Divise.dist`, `SIMILI` 50). In campionato fuori casa l'ospite sono io. Niente campi nuovi nel
@@ -1096,7 +1105,9 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   gruppi di 32 con GET `/ciao`) e manda con PUT i file non ancora arrivati (`user://report_inviati.json`, nome →
   byte). In Report salvati: riga di stato con Riprova e "✓ Arrivato al PC" per report. Spento senza schermo (test).
   **A inizio lavoro guardare `report_ricevuti/`**: lì arrivano i report di Luis. Lo stato alla pausa nel `.txt` ha
-  la linea del fuorigioco e tutti i 22 giocatori (posizione, velocità, meta, stato: `ReportVideo.posizioni`). Il
+  la linea del fuorigioco, modulo e stili delle due squadre e tutti i 22 giocatori (posizione, velocità, meta, stato,
+  compito e istruzioni del posto: `ReportVideo.posizioni`; Luis 2026-12-14, "devi sapere se il giocatore fa un movimento
+  sensato per le istruzioni oppure no"). Le istruzioni ci sono anche nel `.partita` (`p.src.istr`). Il
   `.partita` si rigioca uguale solo col motore della sua versione (prima riga del `.txt`): con un motore cambiato
   `--rivedi` avvisa "non torna uguale"; per rigiocarlo usare un worktree temporaneo al commit di quella versione. Prova col ricevitore acceso:
   `$G --headless --path godot -s res://tools/prova_invio_report.gd -- --da=CARTELLA [--modo=udp|giro]`.

@@ -22,6 +22,8 @@ const PARRY_FWD_V := 4.0    # ... e lontano dalla porta (m/s, più fino a 3)
 const BLOCK_OUT := 0.4      # tiri ribattuti vicino all'area che finiscono in angolo
 const KO_MARGIN := 0.3 # calcio d'inizio con "rifiniture": gli altri stanno almeno così fuori dal cerchio (m)
 const KO_HALF := 0.3   # ... e almeno così dentro la propria metà (m)
+const KO_DISTANZA := 3.5 # ... e due compagni sul bordo del cerchio almeno a tanto l'uno dall'altro (m, kickoffSparso)
+const KO_GIRI := 8       # ... spostandosi lungo il bordo al massimo tante volte
 const LARGO_X := 4.6 # battitore della scena di rinvio o angolo (riprese.gd, largoP): arriva fin qui fuori dalla linea
 const LARGO_Y := 5.0  # laterale e da quella di porta (m), cioè ai cartelloni dove si ferma il pallone; gli altri 3 e 2,5
 const DEFLECT_T_MAX := 1.4  # con "rifiniture": volo massimo della respinta mandata in angolo (s; pallone alto al più ~3 m)
@@ -233,6 +235,10 @@ func kickoffClear(taker: R.Player, still: bool) -> void:
 			else:
 				x = x / r * rr
 				y = y / r * rr
+		if still:
+			var sp := kickoffSparso(p, x, y, false)
+			x = sp[0]
+			y = sp[1]
 		if x == p.x and y == p.y:
 			continue
 		if still:
@@ -240,6 +246,46 @@ func kickoffClear(taker: R.Player, still: bool) -> void:
 		else:
 			p.x = x
 			p.y = y
+
+
+## Calcio d'inizio con "rifiniture" (Luis 2026-12-14, report "al calcio d'inizio il coc corre dietro il mio, evitiamo
+## questa cosa"): chi viene spinto sul bordo del cerchio dalla stessa parte (punta e trequartista entrambi al centro)
+## finiva sullo stesso punto, uno dietro l'altro. Il punto (x, y) vicino al cerchio si sposta lungo il bordo finché
+## nessun compagno con indice più basso (le mete se `mete`, sennò le posizioni) sta a meno di KO_DISTANZA.
+func kickoffSparso(p: R.Player, x: float, y: float, mete: bool) -> PackedFloat64Array:
+	var rr: float = CIRCLE + KO_MARGIN
+	var d: float = -1.0 if p.team else 1.0
+	if C.hyp(x, y) > rr + KO_DISTANZA:
+		return PackedFloat64Array([x, y])
+	for giro in KO_GIRI:
+		var vx: float = 0.0
+		var trovato := false
+		for q: R.Player in players:
+			if q.team != p.team or q.i >= p.i or q.off or q.pos == "P":
+				continue
+			var qx: float = q.tx if mete else q.x
+			var qy: float = q.ty if mete else q.y
+			if C.hyp(qx - x, qy - y) < KO_DISTANZA:
+				vx = qx
+				trovato = true
+				break
+		if not trovato:
+			break
+		var r: float = C.orf(C.hyp(x, y), 1.0)
+		var lato: float = 1.0 if x >= vx else -1.0
+		var ux: float = -y / r # lungo il bordo, verso il lato lontano dal compagno
+		var uy: float = x / r
+		if ux * lato < 0.0:
+			ux = -ux
+			uy = -uy
+		var nx: float = x + ux * KO_DISTANZA
+		var ny: float = y + uy * KO_DISTANZA
+		var nr: float = C.orf(C.hyp(nx, ny), 1.0)
+		x = nx / nr * maxf(rr, r)
+		y = ny / nr * maxf(rr, r)
+		if y * d > -KO_HALF:
+			y = -KO_HALF * d
+	return PackedFloat64Array([x, y])
 
 
 ## il portiere (senza pallone) vicino alla sua porta che va indietro o di lato: resta girato verso il pallone

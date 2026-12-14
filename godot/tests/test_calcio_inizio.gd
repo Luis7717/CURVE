@@ -96,3 +96,47 @@ func test_senza_rifiniture_come_prima() -> bool:
 	note("partite con qualcuno nel cerchio senza l'opzione: %d su 6" % dentro)
 	check(dentro > 0, "senza l'opzione la regola nuova non deve valere")
 	return done()
+
+
+# Luis 2026-12-14, report "al calcio d'inizio il coc corre dietro il mio, evitiamo questa cosa": punta e trequartista
+# al centro venivano spinti tutti e due sullo stesso punto del bordo del cerchio, uno dietro l'altro (motion.gd
+# kickoffSparso). Ora sul bordo i compagni stanno ad almeno KO_DISTANZA, da fermi e nelle mete dell'attesa.
+func test_sul_bordo_del_cerchio_mai_uno_dietro_l_altro() -> bool:
+	const Mo := preload("../sim/motion.gd")
+	var vicino: float = C.CIRCLE + Mo.KO_MARGIN + 1.0
+	for modulo: String in ["4-2-3-1", "4-3-2-1", "4-4-2"]:
+		for sd in 4:
+			for ko in 2:
+				var m := H.newMatch(sd + 1, 9999.0, [true, false], H.mkTeam("A", 60.0, sd * 7 + 1, modulo),
+					H.mkTeam("B", 60.0, sd * 13 + 5, modulo), "", {"rifiniture": true, "kickoff": ko})
+				for passo in 120: # 2 s di attesa: le mete sono già scelte
+					for usa_mete: bool in [false, true]:
+						var f := _attaccati(m, vicino, Mo.KO_DISTANZA - 0.3, usa_mete)
+						if f != "":
+							check(false, "%s seme %d batte %d dopo %d passi: %s" % [modulo, sd + 1, ko, passo, f])
+							return done()
+					m.step(DT)
+					if m.phase != "restart":
+						break
+				m.dispose()
+	check(true, "nessun compagno attaccato a un altro sul bordo del cerchio")
+	return done()
+
+
+static func _attaccati(m: SimMatchScript, vicino: float, minimo: float, mete: bool) -> String:
+	var tk: R.Player = m.restart.taker
+	for a: R.Player in m.players:
+		if a.off or a == tk or a.pos == "P":
+			continue
+		var ax: float = a.tx if mete else a.x
+		var ay: float = a.ty if mete else a.y
+		if C.hyp(ax, ay) > vicino:
+			continue
+		for b: R.Player in m.players:
+			if b.team != a.team or b.i <= a.i or b.off or b == tk or b.pos == "P":
+				continue
+			var bx: float = b.tx if mete else b.x
+			var by: float = b.ty if mete else b.y
+			if C.hyp(bx, by) <= vicino and C.hyp(ax - bx, ay - by) < minimo:
+				return "%s e %s a %.2f m (%s)" % [a.name, b.name, C.hyp(ax - bx, ay - by), "mete" if mete else "posizioni"]
+	return ""

@@ -474,14 +474,14 @@ func test_con_la_palla_cpu_e_guida() -> bool:
 
 
 func test_marcatura_stretta_in_partita() -> bool:
-	# sei partite da 1,5 minuti per scelta: con un avversario entro 16 m e il pallone nella nostra metà, i centrali con
+	# diciotto partite da 1,5 minuti per scelta: con un avversario entro 16 m e il pallone nella nostra metà, i centrali con
 	# marcatura stretta gli stanno più vicini di quelli che coprono lo spazio (misura completa: tools/misura_istruzioni.gd)
 	var c := _carriera()
 	var dist := []
 	for scelta: String in ["copre", "stretta"]:
 		var somma := 0.0
 		var n := 0
-		for seme: int in [9, 28, 5, 13, 41, 77]: # 6 partite più corte (2026-12-12: con 2 il risultato dipendeva dal caso)
+		for seme: int in [9, 28, 5, 13, 41, 77, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15, 16]: # 18 partite (con 2, e dal 2026-12-14 con 6, dipendeva dal caso: copre 5,2 m, stretta 4,4 m)
 			var mia := c.squadraPartita()
 			var avv := c.avversarioPartita(c.team(c.s.divs[2][1]))
 			for q: Variant in avv.players:

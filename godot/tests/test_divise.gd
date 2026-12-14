@@ -1,5 +1,5 @@
 # Maglia di casa e da trasferta (scripts/carriera/divise.gd, Luis 2026-11-24): le due squadre in campo sono sempre ben
-# distinguibili; in casa si veste la maglia di casa, l'ospite cambia solo se si confonde.
+# distinguibili; in casa si veste la maglia di casa, l'ospite la più diversa delle sue tre (dal 2026-12-14).
 extends "test_base.gd"
 
 const Dv := preload("res://scripts/carriera/divise.gd")
@@ -34,21 +34,41 @@ func test_tutte_le_coppie_si_distinguono() -> bool:
 	return done()
 
 
-func test_ospite_cambia_solo_se_serve() -> bool:
+func test_ospite_veste_la_piu_diversa_delle_tre() -> bool:
 	var mia := {"kit": kit_di(0)} # Rosso
-	var avv := {"kit": kit_di(1)} # Blu: si distingue
-	Dv.assegna(mia, 0, avv, 1, true)
-	eq(avv.kit.shirt, Dv.casa(1)[0], "Blu contro Rosso: in maglia di casa")
 	var avv2 := {"kit": kit_di(9)} # Granata: si confonde col rosso
 	Dv.assegna(mia, 0, avv2, 9, true)
-	check(avv2.kit.shirt != Dv.casa(9)[0], "Granata contro Rosso: cambia maglia")
-	eq(avv2.kit.shirt, Dv.NERO, "e non la bianca a righe granata (colori scambiati della biancorossa): la nera")
+	eq(avv2.kit.shirt, Dv.terza(9)[0], "Granata contro Rosso: la terza (celeste), non la bianca a righe granata")
 	var mia3 := {"kit": kit_di(0)}
 	var avv3 := {"kit": kit_di(9)}
 	Dv.assegna(mia3, 0, avv3, 9, false)
 	eq(avv3.kit.shirt, Dv.casa(9)[0], "fuori casa: il Granata padrone di casa in maglia di casa")
 	check(mia3.kit.shirt != Dv.casa(0)[0], "e io (Rosso) cambio maglia")
 	eq(Dv.indice_di(kit_di(7)), 7, "colore ricavato dallo stemma")
+	return done()
+
+
+# Luis 2026-12-14, report HOP (arancio) contro BOR (granata): "le maglie delle 2 squadre si confondono, crea 3 maglie
+# per squadra con diversi colori e quando si gioca viene scelta la cromaticamente piu diversa"
+func test_arancio_contro_granata_l_ospite_cambia() -> bool:
+	var mia := {"kit": kit_di(6)} # Arancio in casa
+	var avv := {"kit": kit_di(9)} # Granata ospite
+	Dv.assegna(mia, 6, avv, 9, true)
+	check(avv.kit.shirt != Dv.casa(9)[0], "il Granata non gioca in granata contro l'arancio")
+	var ka: Array = [mia.kit.shirt, mia.kit.shorts, mia.kit.socks]
+	for opz: Array in Dv.tre(9):
+		check(Dv.distacco([avv.kit.shirt, avv.kit.shorts, avv.kit.socks], ka) >= Dv.distacco(opz, ka) - 0.01,
+			"scelta la più diversa delle tre (distacco %.0f)" % Dv.distacco([avv.kit.shirt, avv.kit.shorts], ka))
+	return done()
+
+
+func test_tre_maglie_tutte_diverse() -> bool:
+	eq(Dv.TERZA.size(), Car.KITS.size(), "una terza maglia per ogni colore")
+	for k in Car.KITS.size():
+		var t: Array = Dv.tre(k)
+		for i in 3:
+			for j in range(i + 1, 3):
+				check(not Dv.simili(int(t[i][0]), int(t[j][0])), "%s: maglie %d e %d di colore diverso" % [Car.KITS[k][0], i, j])
 	return done()
 
 

@@ -150,3 +150,35 @@ func test_il_controllo_palla_decide_quanto_si_allunga() -> bool:
 	check(gap[45.0] > gap[60.0] + 0.3 and gap[60.0] > gap[95.0] + 0.3,
 		"più controllo, pallone più vicino (45: %.2f, 60: %.2f, 95: %.2f m)" % [gap[45.0], gap[60.0], gap[95.0]])
 	return done()
+
+
+# Luis 2026-12-14, report "perché il campione mi correva incontro? Qui doveva andare verso la porta avversaria": il
+# pallone allungato dallo Scatto è senza portatore e il compagno più vicino ci correva sopra come su un pallone libero.
+# Ora finché è allungato lo rincorre solo chi ha fatto lo Scatto (ai.gd allungoDi).
+func test_i_compagni_non_corrono_sul_pallone_allungato() -> bool:
+	for sd in [5, 6, 7]:
+		var s := _scena(sd, 2.5, 1.5)
+		var m: SimMatchScript = s[0]
+		var p: R.Player = s[1]
+		_apri(s)
+		check(m.userSprint(0), "seme %d: Scatto" % sd)
+		var b := m.ball
+		var v: float = maxf(C.hyp(b.vx, b.vy), 0.1)
+		var q: R.Player = m.players[10] # compagno davanti, un po' di lato rispetto alla strada del pallone
+		H.wake(q, b.x + b.vx / v * 7.0 + b.vy / v * 3.0, b.y + b.vy / v * 7.0 - b.vx / v * 3.0)
+		var sul_pallone := 0
+		var libero := 0
+		for i in 90:
+			m.step(1.0 / 60.0)
+			m.events.clear()
+			if m.ball.owner != null:
+				break
+			libero += 1
+			check(m.chase[0] == null, "seme %d: nessun compagno manda a prendere il pallone allungato" % sd)
+			if C.hyp(q.tx - m.ball.x, q.ty - m.ball.y) < 2.5:
+				sul_pallone += 1
+		check(libero > 5, "seme %d: pallone davvero allungato (%d passi)" % [sd, libero])
+		eq(sul_pallone, 0, "seme %d: il compagno non corre sul pallone allungato" % sd)
+		check(m.ball.owner == p, "seme %d: lo riprende chi ha fatto lo Scatto" % sd)
+		m.dispose()
+	return done()

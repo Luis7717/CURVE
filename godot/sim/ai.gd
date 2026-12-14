@@ -578,6 +578,13 @@ func _aggrBlocker(c: R.Player, tm: int) -> R.Player:
 	return bp
 
 
+# pallone allungato dallo Scatto della squadra tm, ancora libero (Luis 2026-12-14, report "perché il campione mi correva
+# incontro?": il pallone senza portatore faceva correre sul pallone il compagno più vicino, anche l'attaccante)
+func allungoDi(tm: int) -> bool:
+	var b := ball
+	return b.owner == null and b.kick != null and b.kick.type == "allungo" and b.kick.team == tm and b.kick.kicker != null
+
+
 # pallone libero: previsione del volo e, per ogni squadra, chi ci arriva prima (seconda parte di computeChasers)
 func _computeChase(b: R.Ball) -> void:
 	var N := CHASE_N
@@ -601,6 +608,9 @@ func _computeChase(b: R.Ball) -> void:
 		oppT[1 - b.kick.team] = _firstHeader(b.kick, px, py, ph)
 	var cornerX: bool = cross and cornerLive()
 	for tm in 2:
+		if allungoDi(tm):
+			chase[tm] = null # pallone allungato dallo Scatto: lo riprende solo chi l'ha allungato (duel.gd allungoStep)
+			continue
 		var dir: float = -1.0 if tm else 1.0
 		var best: R.Chase = null
 		var bestO: R.Chase = null
@@ -842,6 +852,10 @@ func assign(p: R.Player) -> void:
 		if kd < kr:
 			p.tx = p.tx / C.orf(kd, 1.0) * kr if kd > 0.01 else 0.0
 			p.ty = p.ty / kd * kr if kd > 0.01 else -dir * kr
+		if restart.taker != p:
+			var sp := kickoffSparso(p, p.tx, p.ty, true) # motion.gd: non uno dietro l'altro sul bordo del cerchio
+			p.tx = sp[0]
+			p.ty = sp[1]
 
 
 # giocatore mosso dalla persona vicino al pallone (avversario col pallone o pallone libero): l'ultimo tratto va dritto
