@@ -474,8 +474,8 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
 - **Rigore con la rincorsa** (Luis 2026-12-02, "nel rigore i giocatori avversari entrano in area e si mettono davanti
   alla porta", "nel rigore metti la rincorsa", con `rifiniture`, `setRestart("penalty")` in `sim/match.gd`): finché non
   si calcia tutti (portieri a parte) restano fermi al posto fuori area dato da `setRestart` (`assign` in `sim/ai.gd`);
-  il pallone è sul dischetto (`posato`) e il rigorista aspetta `PEN_RUNUP` 3,5 m indietro, un po' di lato
-  (`PEN_RUNUP_ANG`); al calcio (dito o CPU) prende la rincorsa e calcia dal pallone (`rinc`/`pend` di `riprese.gd`,
+  il pallone è sul dischetto (`posato`) e il rigorista aspetta `PEN_RUNUP` 6 m indietro (3,5 fino al 2026-12-15, report "corsa del rigore inesistente": da dietro quasi non
+  si vedeva), un po' di lato (`PEN_RUNUP_ANG`); al calcio (dito o CPU) prende la rincorsa e calcia dal pallone (`rinc`/`pend` di `riprese.gd`,
   `runupHit`). Test `tests/test_rigore_rincorsa.gd`.
 - **Calcio d'inizio** (Godot, Luis 2026-11-24, opzione `rifiniture`): nel cerchio di centrocampo (9,15 m) solo il
   battitore; tutti gli altri fuori dal cerchio e nella propria metà finché il pallone non è calciato (anche dopo un gol
@@ -716,6 +716,13 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   `computeChasers` e non lo tocca; non il controllato della persona, non i tiri respinti), la CPU non dà il filtrante a
   chi è già oltre (`passOptions`, linea del momento meno `PASS_OFF_TOL`) e le sviste sono ×`MISREAD_RIF_K` 0,3. Dopo:
   6 fischi in 6 partite (uno a partita). Test `tests/test_fuorigioco_cpu.gd`.
+- **Niente rimpalli tra compagni** (Luis 2026-12-15, report "serie di rimpalli a centrocampo", con `rifiniture`,
+  `MATE_PASS_T` 0,25 s in `sim/motion.gd`): un passaggio con destinatario (`Kick.mira`) non lo fermano gli altri
+  compagni appena calciato (due della CPU a 0,7 m se lo fermavano a vicenda 4 volte in mezzo secondo). Test
+  `tests/test_rimpalli.gd`.
+- **Esultanza senza statua** (Luis 2026-12-15, "a fine esultanza il giocatore si blocca"): finita l'esultanza prima
+  della festa del gol la figura torna sfumando (`ESCE`) a muoversi col motore (`esultanza_regia.gd`); test
+  `test_finita_l_esultanza_niente_statua`. Cronaca: col vantaggio il fallo non dice più "punizione" (`Cronaca.vantaggio`).
 - **Fuorigioco dai report di Luis** (2026-12-14, report della 0.1.26 rigiocati con `tools/diag_report.gd -- --file=X.partita
   --da=S --a=S [--chi=nomi]`, che stampa pallone, linea e giocatori; va rigiocato col motore di quella versione, sennò
   la partita cambia): **passaggio della persona = per qualcuno** ("passaggio per Palumbo che si è disinteressato
@@ -1015,7 +1022,9 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   `SIMILI`, e arancio contro granata, distacco 64, in campo si confondeva); se anche quella si confonde, le riserve (nera col colore della squadra, nera, bianca, blu notte, gialla, verde, viola). Conta anche il
   secondo colore (righe, maniche, calzoncini): si confondono maglie simili o due divise coi colori scambiati
   (biancorossa contro bianca a righe rosse, Luis 2026-11-25); distanza dei colori come la vede l'occhio (ΔE Lab,
-  `Divise.dist`, `SIMILI` 50). In campionato fuori casa l'ospite sono io. Niente campi nuovi nel
+  `Divise.dist`, `SIMILI` 50). **Il secondo colore conta da solo** (Luis 2026-12-15, report HOP in nera a maniche
+  arancio contro MON rosso, "colori delle maglie simili ancora"): `distacco` = il più piccolo tra maglia-maglia e
+  secondo colore di una contro maglia dell'altra (prima solo i due colori scambiati insieme). In campionato fuori casa l'ospite sono io. Niente campi nuovi nel
   salvataggio. Test `tests/test_divise.gd`.
 - I **Momenti chiave** sono stati tolti (Luis 2026-11-23): resta solo la partita intera. Il campo `settings.momenti` dei
   salvataggi vecchi resta ma non conta più.
@@ -1063,7 +1072,9 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   sopra, `FPS` 12, letta dalla GPU senza aspettarla con `texture_get_data_async`, JPEG fatto da un thread; costo
   misurato sul PC 0,03 ms a fotogramma, scritto anche nel report) e un **diario** coi tempi: tocchi (giù, trascina, su,
   posizione in punti), eventi del motore (`_eventi`), comandi al motore (`registrazione.al_comando`) e lo stato alla
-  pausa (`stato_partita`). `salva_avi` scrive un **AVI MJPEG** (`ReportVideo.Avi.mjpeg`; si apre sul PC con VLC o il
+  pausa (`stato_partita`). `salva_avi` scrive un **AVI MJPEG** (`ReportVideo.Avi.mjpeg`; i compiti di `WorkerThreadPool` si aspettano tutti, `_chiudi_compiti`: senza, dalla 0.1.26
+  alla 0.1.29 la memoria cresceva di ~8 MB al secondo e su iPhone il gioco si chiudeva dopo qualche minuto, Luis
+  2026-12-15 "il gioco dopo un po' di tempo crasha"; test `test_video_compiti_dei_thread_aspettati`; si apre sul PC con VLC o il
   lettore di Windows, non sull'iPhone). **`scripts/partita/registrazione.gd`** (`RegistrazionePartita`): opzioni della
   partita, durata di ogni passo del motore, fotogrammi (passi, velocità del tempo, secondi veri) e ogni comando col
   passo prima del quale è arrivato (dito: `ComandiRegistrati` davanti a `gesti.out`; `gioco.gd` `_registra`: calm,

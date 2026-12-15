@@ -731,6 +731,8 @@ func _eventi() -> void:
 			adv = true
 		elif e.type == "foul":
 			_fallo_nel_passo = true
+	if cronaca != null:
+		cronaca.vantaggio = adv
 	for e: Dictionary in m.events:
 		if _report_video != null:
 			_report_video.evento(e, float(m.time))

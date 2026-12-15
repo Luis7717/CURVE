@@ -77,6 +77,9 @@ const HUM_REACH_FREE := 0.25 # pallone libero (non calciato da nessuno) aggancia
 # "por" sopra 60, tra MIN e MAX), poi blocca o, con un avversario addosso, a volte respinge di pugno
 const GK_CLAIM_WIN := 0.7
 const MATE_SHOT_T := 0.3     # con "rifiniture": per tanto dopo il tiro i compagni non toccano il pallone (s)
+const MATE_PASS_T := 0.25    # con "rifiniture": per tanto dopo un passaggio per un compagno (Kick.mira) gli altri compagni non lo
+                             # fermano (Luis 2026-12-15, report "serie di rimpalli a centrocampo": due della CPU a 0,7 m si
+                             # passavano il pallone per un terzo e se lo fermavano a vicenda, 4 volte in mezzo secondo)
 const GK_CLAIM_POR := 0.01
 const GK_CLAIM_MIN := 0.5
 const GK_CLAIM_MAX := 0.9
@@ -815,6 +818,9 @@ func contacts(dt: float) -> void:
 		# con "rifiniture": il tiro appena partito passa accanto ai compagni (prima un compagno davanti lo "stoppava"
 		# nello stesso passo e tirava a sua volta: due attaccanti si tiravano addosso all'infinito, 400 tiri a partita)
 		if rifiniture and b.kick != null and b.kick.type == "shot" and b.kick.team == p.team and b.kick.age < MATE_SHOT_T:
+			continue
+		if rifiniture and b.kick != null and b.kick.team == p.team and b.kick.mira != null and b.kick.mira != p \
+				and b.kick.type != "shot" and b.kick.age < MATE_PASS_T:
 			continue
 		var given: bool = headGive != null and headGiven(p) and not isGk
 		if d >= (GK_BOX_REACH if isGk else (maxf(reachOf(p), HEAD_GIVE_REACH) if given else reachOf(p))) or d >= bd:

@@ -45,8 +45,9 @@ func test_nessuno_in_area_e_rincorsa() -> bool:
 	for seme in [1, 2, 3]:
 		var r := rigore(seme, true)
 		eq(int(r.dentro), 0, "seme %d: nessuno in area prima del calcio" % seme)
-		check(float(r.dist0) > 3.0, "seme %d: il rigorista aspetta indietro (%.1f m)" % [seme, r.dist0])
-		check(float(r.corsa) > 2.0, "seme %d: prende la rincorsa (%.1f m)" % [seme, r.corsa])
+		# Luis 2026-12-15 ("corsa del rigore inesistente"): con 3,5 m da dietro la rincorsa quasi non si vedeva
+		check(float(r.dist0) > 5.5, "seme %d: il rigorista aspetta indietro (%.1f m)" % [seme, r.dist0])
+		check(float(r.corsa) > 4.5, "seme %d: prende la rincorsa (%.1f m)" % [seme, r.corsa])
 		check(bool(r.tiro), "seme %d: il rigore viene calciato" % seme)
 	return done()
 

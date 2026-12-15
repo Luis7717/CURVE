@@ -9,8 +9,8 @@
 #   camera(vista)           DOPO vista.update_view: sposta la telecamera (sopra quella calcolata, sfumando)
 #   salta()                 tocco sullo schermo mentre è in corso
 #   segnale finita          alla fine dell'esultanza (o al tocco), una volta per gol: lì si aggancia il replay
-# Finita, la posa finale resta finché dura la pausa del gol (poi il calcio d'inizio rimette tutti a posto); al tocco
-# invece la figura e la telecamera tornano normali sfumando. Si ferma da sola se la fase "goal" finisce prima.
+# Finita (o al tocco) la figura e la telecamera tornano normali sfumando, anche se la pausa del gol non è finita (dal
+# 2026-12-15: prima la posa finale restava ferma fino al replay). Si ferma da sola se la fase "goal" finisce prima.
 extends Node
 
 signal finita
@@ -115,6 +115,10 @@ func aggiorna(dt: float, m: Object) -> void:
 			_emetti_finita()
 			if not attiva or _p == null or not is_instance_valid(_fig):
 				return # chi ascolta "finita" (dopo_esultanza → ferma) ha già chiuso tutto
+			# la festa del motore non è ancora finita: niente statua nella posa finale (Luis 2026-12-15, report "a fine
+			# esultanza il giocatore si blocca"), la figura torna sfumando a muoversi col motore
+			_uscita = true
+			_scritta.visible = false
 	var po := E.posa(id, t)
 	var yaw_fig := _fig.rotation.y   # verso della figura a schermo (lisciato da figura.gd gira, non quello del motore)
 	var giro := wrapf(_verso - yaw_fig, -PI, PI) * smoothstep(0.0, GIRO_T, t)

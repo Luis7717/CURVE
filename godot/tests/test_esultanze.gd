@@ -237,3 +237,40 @@ static func _dist_segmento(p: Vector3, a: Vector3, b: Vector3) -> float:
 	var ab := b - a
 	var k := clampf((p - a).dot(ab) / maxf(1e-9, ab.length_squared()), 0.0, 1.0)
 	return p.distance_to(a + ab * k)
+
+
+## Luis 2026-12-15, report "a fine esultanza il giocatore si blocca" (aeroplano): finita prima della festa del gol, la
+## figura non resta ferma nella posa finale ma torna a muoversi col motore
+func test_finita_l_esultanza_niente_statua() -> bool:
+	var r := Regia.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(r)
+	var f := Figura.new()
+	f.prepara({"maglia": Color.RED}, {"pelle": Color.TAN}, 0.0, TV.avviso())
+	var p := R.Player.new()
+	r.id = "aeroplano"
+	r._p = p
+	r._fig = f
+	r.attiva = true
+	var finite := [0]
+	r.finita.connect(func() -> void: finite[0] += 1)
+	var m := FintoMatch.new()
+	var t := 0.0
+	while t < E.durata("aeroplano") + 0.05:
+		r.aggiorna(PASSO, m)
+		t += PASSO
+	eq(finite[0], 1, "finita emessa una volta")
+	var tenuta := 0.0
+	while r.attiva and tenuta < 2.0:
+		r.aggiorna(PASSO, m)
+		tenuta += PASSO
+	check(not r.attiva, "la festa continua ma l'esultanza è chiusa (dopo %.2f s)" % tenuta)
+	check(tenuta <= Regia.ESCE + 0.1, "sfumata in %.2f s, non tenuta fino al replay" % tenuta)
+	check(f.esultanza == null, "la figura torna normale")
+	eq(finite[0], 1, "finita non emessa due volte")
+	f.free()
+	r.free()
+	return done()
+
+
+class FintoMatch:
+	var phase := "goal"

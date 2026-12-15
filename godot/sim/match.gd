@@ -26,7 +26,8 @@ class_name SimMatch
 extends "parata.gd"
 
 # Calci da fermo (Luis 2026-11-21): chi batte non può toccare il pallone una seconda volta finché non l'ha toccato un altro.
-const PEN_RUNUP := 3.5     # rigore con "rifiniture": il rigorista aspetta a tanto dal pallone per la rincorsa (m) ...
+const PEN_RUNUP := 6.0     # rigore con "rifiniture": il rigorista aspetta a tanto dal pallone per la rincorsa (m) ...
+                           # (3,5 fino al 2026-12-15, report di Luis "corsa del rigore inesistente": da dietro quasi non si vedeva)
 const PEN_RUNUP_ANG := 0.45 # ... un po' di lato (rad)
 const GK_GOALKICK_Y := 1.2 # rinvio dal fondo avversario con "rifiniture": l'altro portiere sta a tanto dalla sua linea (m, come gkAI a gioco fermo)
 # statistiche dettagliate (sottostat.gd) nei calci (subCalcio)

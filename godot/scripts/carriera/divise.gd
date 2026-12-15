@@ -108,12 +108,14 @@ static func confuse(a: Array, b: Array) -> bool:
 	return distacco(a, b) < SIMILI
 
 
-## quanto si distinguono due divise: la distanza tra le maglie, o tra i colori scambiati se è più piccola
+## quanto si distinguono due divise: la distanza tra le maglie, o tra il secondo colore di una (maniche, righe,
+## calzoncini) e la maglia dell'altra se è più piccola (Luis 2026-12-15, report HOP contro MON "colori delle maglie
+## simili ancora": HOP in nera con le maniche arancio contro la rossa di MON; prima contavano solo i due colori
+## scambiati insieme)
 static func distacco(a: Array, b: Array) -> float:
 	var a1: int = int(a[0])
 	var b1: int = int(b[0])
-	var scambiati := maxf(dist(a1, secondo(b)), dist(secondo(a), b1))
-	return minf(dist(a1, b1), scambiati)
+	return minf(dist(a1, b1), minf(dist(a1, secondo(b)), dist(secondo(a), b1)))
 
 
 ## divise di riserva dopo casa e trasferta, in ordine: nera, bianca, blu notte, gialla, verde, viola

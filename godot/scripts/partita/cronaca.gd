@@ -57,6 +57,7 @@ var categoria := ""
 
 var _ultima := -INF            # quando è stata detta l'ultima frase (s veri)
 var _tiro: Dictionary = {}     # ultimo tiro: {p, ora}
+var vantaggio := false         # nel passo c'è anche un vantaggio (lo mette gioco.gd prima di leggere gli eventi)
 var _ultimo_cambio := ""      # ultima riga dei cambi (più cambi insieme si aggiungono)
 var _ultimo_indice := {}       # categoria → ultima frase usata (per non ripeterla subito)
 
@@ -182,6 +183,8 @@ func _fallo(e: Dictionary, ora: float) -> String:
 		return _di("rigore", "rigore", dati, ora)
 	if card == "yellow":
 		return _di("giallo", "giallo", dati, ora)
+	if vantaggio: # niente "punizione": si gioca, la scritta "Vantaggio!" la fa la partita (report di Luis 2026-12-15)
+		return ""
 	return _di("fallo", "fallo", dati, ora)
 
 

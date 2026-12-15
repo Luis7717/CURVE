@@ -38,7 +38,10 @@ func test_ospite_veste_la_piu_diversa_delle_tre() -> bool:
 	var mia := {"kit": kit_di(0)} # Rosso
 	var avv2 := {"kit": kit_di(9)} # Granata: si confonde col rosso
 	Dv.assegna(mia, 0, avv2, 9, true)
-	eq(avv2.kit.shirt, Dv.terza(9)[0], "Granata contro Rosso: la terza (celeste), non la bianca a righe granata")
+	# dal 2026-12-15 conta anche il secondo colore da solo: la terza celeste ha le maniche granata, quindi una riserva
+	var k2: Array = [avv2.kit.shirt, avv2.kit.shorts, avv2.kit.socks]
+	check(avv2.kit.shirt != Dv.casa(9)[0] and avv2.kit.shirt != Dv.trasferta(9)[0], "Granata contro Rosso: niente granata né bianca a righe granata")
+	check(not Dv.confuse(k2, Dv.casa(0)), "si distingue dal rosso: %s" % str(k2))
 	var mia3 := {"kit": kit_di(0)}
 	var avv3 := {"kit": kit_di(9)}
 	Dv.assegna(mia3, 0, avv3, 9, false)
@@ -59,6 +62,19 @@ func test_arancio_contro_granata_l_ospite_cambia() -> bool:
 	for opz: Array in Dv.tre(9):
 		check(Dv.distacco([avv.kit.shirt, avv.kit.shorts, avv.kit.socks], ka) >= Dv.distacco(opz, ka) - 0.01,
 			"scelta la più diversa delle tre (distacco %.0f)" % Dv.distacco([avv.kit.shirt, avv.kit.shorts], ka))
+	return done()
+
+
+## report del 2026-12-15 (HOP arancio in trasferta contro MON rosso: "colori delle maglie simili ancora"): la nera
+## con le maniche arancio contro la rossa non va bene, il secondo colore conta da solo
+func test_maniche_arancio_contro_maglia_rossa_si_cambia() -> bool:
+	var mia := {"kit": kit_di(6)} # Arancio ospite
+	var avv := {"kit": kit_di(0)} # Rosso in casa
+	Dv.assegna(mia, 6, avv, 0, false)
+	var km: Array = [mia.kit.shirt, mia.kit.shorts, mia.kit.socks]
+	check(km != Dv.trasferta(6), "non la nera con l'arancio: %s" % str(km))
+	check(Dv.dist(Dv.secondo(km), Dv.casa(0)[0]) >= Dv.SIMILI, "secondo colore lontano dal rosso")
+	check(not Dv.confuse(km, Dv.casa(0)), "si distinguono")
 	return done()
 
 

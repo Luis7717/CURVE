@@ -151,3 +151,23 @@ func test_cambio() -> bool:
 	eq(c.leggi({"type": "sub", "p": q, "fuori": "Bianchi"}, 10.0), "Cambio: entra Lodi, esce Pedretti · entra Neri, esce Bianchi", "due cambi insieme")
 	eq(c.leggi({"type": "sub", "p": q, "fuori": "Verdi"}, 30.0), "Cambio: entra Neri, esce Verdi", "un cambio dopo")
 	return done()
+
+
+# fallo col vantaggio (report di Luis 2026-12-15: "Fallo di ... su ...: punizione." e poi si giocava): niente frase
+func test_fallo_col_vantaggio_niente_punizione() -> bool:
+	var by := R.Player.new()
+	by.name = "Krasniqi"
+	by.team = 1
+	var on := R.Player.new()
+	on.name = "Lefebvre"
+	var e := {"type": "foul", "by": by, "on": on, "card": null, "pen": false}
+	var c := Cronaca.new(3, ["Rossi", "Blu"])
+	c.vantaggio = true
+	eq(c.leggi(e, 10.0), "", "col vantaggio la cronaca tace")
+	var c2 := Cronaca.new(3, ["Rossi", "Blu"])
+	var detto := false
+	for i in 20:
+		if c2.leggi(e, 100.0 + i * 60.0).contains("punizione"):
+			detto = true
+	check(detto, "senza vantaggio la punizione si dice")
+	return done()
