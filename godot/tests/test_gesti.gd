@@ -885,3 +885,27 @@ func test_difesa_dito_di_lato_gira_la_visuale_tenuto_muove() -> bool:
 	check(reg.nomi().has("move"), "il controllato segue il dito")
 	g.up(Vector2(240.0, 200.0), 3500)
 	return done()
+
+
+# Luis 2026-12-15: "più veloce è la linea più il tiro è potente e veloce... misurato solo dal tocco sul giocatore fino
+# alla fine della linea" (gesti.gd forza_dito)
+func test_forza_del_dito_dalla_velocita_della_linea() -> bool:
+	prepara(4.0, 33.0)
+	var a := sch(m.ball.x, m.ball.y, 0.3)
+	var b := sch(1.5, C.HL, 1.2)
+	var px: float = a.distance_to(b)
+	g.down(a, 1000)
+	for q in linea(a, b).slice(1):
+		g.move_ev(q)
+	g.up(b, 1000 + int(px / SCHERMO_H / 0.2 * 1000.0)) # 0,2 schermi al secondo: lento
+	var lento: Dictionary = reg.calls[0][1]
+	near(float(lento.forza), 0.0, 1e-6, "linea lenta = 0%")
+	prepara(4.0, 33.0)
+	g.down(a, 1000)
+	for q in linea(a, b).slice(1):
+		g.move_ev(q)
+	g.up(b, 1000 + int(px / SCHERMO_H / 3.0 * 1000.0)) # 3 schermi al secondo: velocissima
+	var veloce: Dictionary = reg.calls[0][1]
+	near(float(veloce.forza), 1.0, 1e-6, "linea veloce = 100%")
+	near(g.forza_dito(1000, SCHERMO_H * (Gesti.FORZA_V0 + Gesti.FORZA_V1) / 2.0), 0.5, 1e-3, "a metà = 50%")
+	return done()

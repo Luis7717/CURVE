@@ -748,6 +748,15 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   punto. Ora col pallone nostro chi ha la meta a meno di `ZONA_SPAZIO` 8 m da un compagno (precedenza all'indice più
   basso, il portatore conta dov'è) ne cerca un'altra nelle sue caselle (`ZONA_DIREZIONI`, niente sin/cos per il 1
   contro 1). Partite di prova: coppie di mete a meno di 4 m da 0,13 a 0,01 a campione. Test in `tests/test_zone.gd`.
+- **Forza del dito** (Luis 2026-12-15: "più veloce è la linea più il tiro è potente e veloce. Ovviamente misurato sulla
+  massima potenza di tiro di quel giocatore. Una sorta di 0-100%... Al momento anche ottimi tiri sembrano mozzarelle",
+  con `rifiniture`): `gesti.gd forza_dito` = lunghezza della linea / tempo dal tocco al dito alzato, in schermi al
+  secondo: fino a `FORZA_V0` 0,3 = 0%, da `FORZA_V1` 2 = 100% (dai report: passaggi ~1, tiri mirati 0,2-0,5); campo
+  `forza` del calcio (anche di prima; registrato col comando). Motore (`launch`, `forzaDito`, `TIRO_FORZA_*`): tiro =
+  velocità di prima × `TIRO_FORZA_MAX` 1,15 × da `TIRO_FORZA_MIN` 0,5 a 1 (potenza 80: 19 → 38 m/s, prima 33), a giro
+  più forte e più basso fino a `CURL_FORTE`; passaggi: dito lento = come prima (arriva al compagno), veloce = rasoterra
+  fino a 17 + 0,13 × bravura, lancio più teso fino alla velocità massima. CPU e calcio senza `forza` come prima.
+  L'anteprima mentre si disegna resta quella senza forza. Test `tests/test_tiro_forza.gd`, `test_forza_del_dito_dalla_velocita_della_linea`.
 - **Calcio d'inizio nostro: visuale al contrario** (Luis 2026-12-15, report "la telecamera deve essere al contrario
   (la palla si passa indietro), dopo il primo passaggio la telecamera ruota lentamente e torna quella standard"):
   finché si aspetta il nostro calcio d'inizio la visuale gira a `KICKOFF_YAW` 180° (`camuser.gd kickoff_mio`), dopo il

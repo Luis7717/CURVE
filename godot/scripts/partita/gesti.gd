@@ -28,6 +28,10 @@ const PASS_SNAP := 5.0          # la linea che finisce entro tanti metri da un c
 const PUNTO_OGNI_PX := 5.0      # un nuovo punto della linea ogni tanti px di dito
 const PUNTI_MAX := 150          # oltre, si toglie il secondo punto (il primo è il pallone o il giocatore)
 const LINEA_MIN_PX := 28.0      # linea più corta di così (px sullo schermo) = nessun ordine
+## forza del dito (sim/match.gd TIRO_FORZA_*, Luis 2026-12-15): velocità della linea dal tocco alla fine, in schermi (altezza)
+## al secondo; fino a FORZA_V0 = 0%, da FORZA_V1 = 100% (misurati sui report: passaggi ~1, tiri mirati 0,2-0,5)
+const FORZA_V0 := 0.3
+const FORZA_V1 := 2.0
 const TOCCO_PX := 16.0          # tocco: il dito si è spostato meno di così (px) ...
 const TOCCO_MS := 320           # ... ed è rimasto giù meno di così (ms)
 const TENUTO_MS := 110          # tenendo premuto oltre questo tempo (ms) ...
@@ -93,6 +97,7 @@ var sy := 0.0
 var x := 0.0
 var y := 0.0
 var t0 := 0
+var _forza := -1.0 # forza del dito dell'ultimo calcio disegnato (forza_dito)
 var moved := 0.0
 var dito := -1                   # indice del dito giù (−1 = nessuno): un dito solo alla volta
 var drawing := false             # col pallone, mentre si disegna (rallenty più forte, visuale larga)
@@ -531,13 +536,17 @@ func up(_p: Vector2, now_ms: int, indice: int = 0, annullato: bool = false) -> v
 	mode = ""
 	if m == null:
 		return
+	if md == "draw" or md == "prima":
+		_forza = forza_dito(dt, _lunghezza_px(pts))
 	if md == "prima":
 		_alza_prima()
 		return
 	if md == "draw":
 		drawing = false
 		if pts.size() >= 2 and _lunghezza_px(pts) > LINEA_MIN_PX:
-			out.kick(spec())
+			var sk := spec()
+			sk["forza"] = _forza
+			out.kick(sk)
 		pts = []
 		_pulisci_anteprima()
 		vista.clear_path()
@@ -679,6 +688,7 @@ func _alza_prima() -> void:
 		pts[0].x = r.x
 		pts[0].y = r.y
 		var sp := spec_da(r.x, r.y)
+		sp["forza"] = _forza
 		var punti: Array = []
 		for q: Dictionary in pts:
 			punti.append({"x": q.x, "y": q.y, "h": q.h})
@@ -759,3 +769,9 @@ static func omografia(src: Array[Vector2], dst: Array) -> PackedFloat64Array:
 	for r in 8:
 		hm.append(A[r][8] / A[r][r])
 	return hm
+
+
+## forza del dito 0..1 (vedi FORZA_V0): lunghezza della linea `px` (punti) disegnata in `ms` millisecondi dal tocco
+func forza_dito(ms: int, px: float) -> float:
+	var v: float = px / maxf(1.0, dim.y) / maxf(0.05, ms / 1000.0)
+	return clampf((v - FORZA_V0) / (FORZA_V1 - FORZA_V0), 0.0, 1.0)

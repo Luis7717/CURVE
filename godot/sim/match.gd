@@ -67,7 +67,17 @@ const CURL_APEX_MIN := 1.4    # tiro a giro: punto più alto del volo (m) con po
 const CURL_APEX_MAX := 2.6    # ... e con effetto pieno
 const CURL_V_MIN := 0.75      # tiro a giro: almeno tanto della velocità del tiro normale (Luis 2026-11-24: era troppo lento,
                               # il portiere ci arrivava); da vicino la parabola si abbassa da sola
-const GROUND_ARRIVE := 5.0    # passaggio rasoterra: velocità con cui arriva al compagno (m/s)
+# Forza del dito (Luis 2026-12-15: "più veloce è la linea più il tiro è potente e veloce. Ovviamente misurato sulla
+# massima potenza di tiro di quel giocatore. Una sorta di 0-100% (velocità del dito) moltiplicato per quel valore. Al
+# momento anche ottimi tiri sembrano mozzarelle"): `forza` 0..1 del calcio disegnato (gesti.gd forza_dito, dal tocco
+# alla fine della linea), solo con "rifiniture". Tiro: potenza massima = la velocità di prima × TIRO_FORZA_MAX, dito
+# lento = TIRO_FORZA_MIN di quella (a 0 il pallone non arriverebbe in porta); a giro più forte e più basso fino a
+# CURL_FORTE della velocità. Passaggi: dito lento = come prima (arriva al compagno), veloce = fino al massimo del
+# giocatore (rasoterra più forte, lancio più teso)
+const TIRO_FORZA_MIN := 0.5
+const TIRO_FORZA_MAX := 1.15
+const CURL_FORTE := 0.9
+const GROUND_ARRIVE := 5.0   # passaggio rasoterra: velocità con cui arriva al compagno (m/s)
 const GROUND_ARRIVE_SPACE := 1.0 # ... e nello spazio, dove si deve quasi fermare (m/s)
 const TRATTO_LOFT_M := 25.0  # tratto dritto più lungo di così (o con un avversario sulla linea) = pallone alto ma dritto (Luis 2026-11-23)
 const MATE_AT_END := 5.0      # c'è un compagno entro tanti metri dalla fine della linea = passaggio a lui (m)
@@ -588,7 +598,11 @@ func launch(p: R.Player, spec: Dictionary, noise: bool) -> Dictionary:
 	if gir > 0.0:
 		# chi è bravo al volo e in girata (scarto di `vol` da `tir`) perde un po' meno
 		gir *= C.clamp_(1.0 - p.st.scarto("vol") * GIRATA_VOL_K, GIRATA_VOL_MIN, GIRATA_VOL_MAX)
-	var vShot: float = (SHOT_V0 + p.st.sv("pot") * 0.14) * (1.0 - GIRATA_V * gir)
+	# forza del dito (Luis 2026-12-15, FORZA_*): con la linea disegnata veloce il tiro arriva alla potenza massima del
+	# giocatore, piano a TIRO_FORZA_MIN di quella; senza `forza` (CPU, prove, confronti col JS) come prima
+	var fz: float = forzaDito(spec)
+	var vMaxTiro: float = (SHOT_V0 + p.st.sv("pot") * 0.14) * (TIRO_FORZA_MAX if fz >= 0.0 else 1.0)
+	var vShot: float = vMaxTiro * (lerpf(TIRO_FORZA_MIN, 1.0, fz) if fz >= 0.0 else 1.0) * (1.0 - GIRATA_V * gir)
 	if type == "shot":
 		sig = (0.5 + (100.0 - abil) * 0.04) * (1.5 if press < 2.0 else 1.0) * (1.0 + GIRATA_SIG * gir)
 	else:
@@ -617,6 +631,8 @@ func launch(p: R.Player, spec: Dictionary, noise: bool) -> Dictionary:
 		if tratto and mateNear(tm, p, spec.tx, spec.ty, MATE_AT_END) == null:
 			arrive = GROUND_ARRIVE_SPACE
 		v0 = minf(17.0 + abil * 0.13, sqrt(arrive * arrive + 2.0 * rollKick * D))
+		if fz > 0.0: # dito veloce: più forte, fino al massimo del giocatore (piano = come prima, arriva al compagno)
+			v0 = lerpf(v0, maxf(v0, 17.0 + abil * 0.13), fz)
 		var disc: float = v0 * v0 - 2.0 * rl * D
 		Tt = (v0 - sqrt(disc)) / rl if disc > 0.0 else v0 / rl
 	elif type == "loft":
@@ -624,6 +640,8 @@ func launch(p: R.Player, spec: Dictionary, noise: bool) -> Dictionary:
 		Tt = C.clamp_(D / 14.0, 0.75, 2.6)
 		if curved:
 			Tt = C.clamp_(D / 14.0, CURVE_T_MIN, 2.6) + CURVE_T_EXTRA * k
+		if fz > 0.0: # dito veloce: più teso e più basso, fino alla velocità massima del lancio
+			Tt = lerpf(Tt, maxf(minf(Tt, D / vm), 0.6), fz)
 		if D / Tt > vm:
 			D = vm * Tt
 		v0 = D / Tt
@@ -654,10 +672,23 @@ func launch(p: R.Player, spec: Dictionary, noise: bool) -> Dictionary:
 				v0 = vmin
 				Tt = D / v0
 				vh = (th + 0.5 * G * Tt * Tt) / Tt
+			if fz > 0.0: # dito veloce: il giro resta ma il pallone va più forte e più basso
+				var vf: float = lerpf(v0, maxf(v0, vShot * CURL_FORTE), fz)
+				if vf > v0:
+					v0 = vf
+					Tt = D / v0
+					vh = (th + 0.5 * G * Tt * Tt) / Tt
 	Tt = maxf(Tt, 0.15)
 	var ac: float = C.clamp_(-8.0 * c / (Tt * Tt), -14.0, 14.0)
 	var lv: float = -ac * Tt / 2.0
 	return {"type": type, "sx": sx, "sy": sy, "v0": v0, "vx": ux * v0 + nx * lv, "vy": uy * v0 + ny * lv, "vh": vh, "cax": nx * ac, "cay": ny * ac, "ct": Tt if ac != 0.0 else 0.0, "curved": curved}
+
+
+## forza del dito del calcio (vedi TIRO_FORZA_*): 0..1, o −1 se il calcio non la porta (allora tutto come prima)
+func forzaDito(spec: Dictionary) -> float:
+	if not rifiniture or not spec.get("tratto", false) or not spec.has("forza"):
+		return -1.0
+	return C.clamp_(float(spec.forza), 0.0, 1.0)
 
 
 ## bravura di p nel calcio (launch) con la sotto-statistica k: senza `sub` è `tir` nei tiri e `pas` nei passaggi,
