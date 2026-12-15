@@ -394,7 +394,7 @@ func posa(p: Object, dt: float, ctx: Dictionary) -> void:
 			if not rc.is_empty():
 				by += _ritocchi_calcio(rc)
 		R_ACRO:   # rovesciata / mezza rovesciata (mosse/acrobazia.gd)
-			var ac := Acrobazia.posa(String(_acro.tipo), float(_acro.t), _lato_acro(p, m))
+			var ac := Acrobazia.posa(String(_acro.tipo), float(_acro.t), _lato_acro(p, m), float(_acro.get("h", -1.0)))
 			bx = ac.bx
 			bz = ac.bz
 			py = float(ac.py) / s
@@ -487,11 +487,12 @@ func _acro_di(p: Object, m: Object) -> Dictionary:
 	if not (a is String):
 		return {}   # raccattapalle e figure senza i campi del motore
 	if a != "" and p.state == "down":
-		return {"tipo": a, "t": float(p.acroT)}
+		var hv: Variant = p.get("acroH")
+		return {"tipo": a, "t": float(p.acroT), "h": float(hv) if hv != null else -1.0}
 	if m != null and p.state == "play" and m.has_method("acroPrevisto"):
 		var pr: Dictionary = m.acroPrevisto(p)
 		if not pr.is_empty():
-			return {"tipo": pr.tipo, "t": -float(pr.t)}
+			return {"tipo": pr.tipo, "t": -float(pr.t), "h": float(pr.get("h", -1.0))}
 	return {}
 
 

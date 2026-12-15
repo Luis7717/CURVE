@@ -595,12 +595,19 @@ func _computeChase(b: R.Ball) -> void:
 	py.resize(N)
 	ph.resize(N)
 	var s := b.physCopy()
+	# passaggio disegnato (motion.gd fisicaPassaggio): la previsione rallenta e gira come il pallone vero
+	var kp: R.Kick = b.kick if (rifiniture and b.kick != null and b.last == b.kick.kicker and (b.kick.sulCorsa or b.kick.curvaT > 0.0)) else null
+	var curvaT: float = kp.curvaT if kp != null else 0.0
 	for k in N:
 		px[k] = C.clamp_(s.x, -HW, HW)
 		py[k] = C.clamp_(s.y, -HL, HL)
 		ph[k] = s.h
 		for j in 4:
+			var h0: float = s.h
+			var ct0: float = s.ct
 			C.ballPhys(s, 0.025, roll)
+			if kp != null:
+				curvaT = fisicaPassaggio(s, kp, 0.025, h0, ct0, curvaT)
 	# cross (lancio alto) in volo: quando arriva a colpirlo il primo avversario di chi difende
 	var cross: bool = b.kick != null and b.kick.type == "loft"
 	var oppT: Array = [99.0, 99.0]
@@ -827,7 +834,8 @@ func assign(p: R.Player) -> void:
 	if att != tm and cornerMark(p):
 		pass # marcatura sull'angolo avversario (angoli.gd); sotto, la distanza dal pallone nella ripresa
 	elif att == tm:
-		support(p)
+		if not cornerSpot(p): # angolo nostro: chi è in area ci resta (angoli.gd)
+			support(p)
 	else:
 		defend(p)
 	if phase == "restart" and restart.team != tm:
@@ -841,6 +849,8 @@ func assign(p: R.Player) -> void:
 			p.ty = r.y + (dy / C.orf(d, 1.0)) * Rr
 			if d < 0.1:
 				p.ty = r.y - dir * Rr
+		if rifiniture and r.type != "kickoff":
+			distanzaRipresa(p, r, Rr)
 		if r.type == "kickoff" and p.ty * dir > -0.5:
 			p.ty = -dir * 0.5
 	if phase == "restart" and restart.type == "kickoff" and p.ty * dir > -0.3:
@@ -856,6 +866,43 @@ func assign(p: R.Player) -> void:
 			var sp := kickoffSparso(p, p.tx, p.ty, true) # motion.gd: non uno dietro l'altro sul bordo del cerchio
 			p.tx = sp[0]
 			p.ty = sp[1]
+
+
+## Distanza sulle riprese avversarie anche per strada (Luis 2026-12-15, report "il Campione sta andando a prendere la
+## palla ma sulle punizioni ci deve essere la distanza"): la meta era già fuori dal cerchio di raggio rr intorno al
+## pallone, ma chi stava dall'altra parte ci passava in mezzo (a 3 m dal pallone). Chi è dentro esce per primo
+## (dritto via dal pallone), chi ci passerebbe attraverso gira intorno (punto sul cerchio di lato, DIST_GIRO in più)
+const DIST_GIRO := 1.0
+
+func distanzaRipresa(p: R.Player, r: R.Restart, rr: float) -> void:
+	var px: float = p.x - r.x
+	var py: float = p.y - r.y
+	var dp: float = C.hyp(px, py)
+	if dp < rr - 0.2:
+		var n: float = C.orf(dp, 1.0)
+		p.tx = r.x + (px / n if dp > 0.01 else 0.0) * (rr + DIST_GIRO)
+		p.ty = r.y + (py / n if dp > 0.01 else 1.0) * (rr + DIST_GIRO)
+		return
+	var sx: float = p.tx - p.x
+	var sy: float = p.ty - p.y
+	var sl: float = C.hyp(sx, sy)
+	if sl < 0.5:
+		return
+	var ux: float = sx / sl
+	var uy: float = sy / sl
+	var t: float = -(px * ux + py * uy) # punto della strada più vicino al pallone
+	if t <= 0.0 or t >= sl:
+		return
+	var cx: float = px + ux * t
+	var cy: float = py + uy * t
+	var dc: float = C.hyp(cx, cy)
+	if dc >= rr:
+		return
+	# di lato: dalla parte dove passa la strada (se passa dritta sul pallone, alla sua destra)
+	var nx: float = cx / dc if dc > 0.01 else uy
+	var ny: float = cy / dc if dc > 0.01 else -ux
+	p.tx = r.x + nx * (rr + DIST_GIRO)
+	p.ty = r.y + ny * (rr + DIST_GIRO)
 
 
 # giocatore mosso dalla persona vicino al pallone (avversario col pallone o pallone libero): l'ultimo tratto va dritto

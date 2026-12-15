@@ -244,3 +244,68 @@ func test_caselle_della_conduzione_palla() -> bool:
 	check(ZoneS.caselle_conduzione("CC", 0.0, {"con_palla": "porta"}).size() > cc.size(), "conduzione palla: più strada")
 	check(ZoneS.caselle_conduzione("CC", 0.0, {"con_palla": "semplice"}).size() < cc.size(), "due tocchi: meno strada")
 	return done()
+
+
+# Luis 2026-12-15, report: "4 giocatori appiccicati a centrocampo, nessuno che partecipi all'azione": i due centrocampisti
+# di contenimento (stessa casella centrale con la palla) finivano sullo stesso punto (zone.gd _zonaSpazio)
+func test_con_la_palla_due_compagni_non_finiscono_sullo_stesso_punto() -> bool:
+	var m := H.newMatch(5, 9999.0, [true, false], H.mkTeam("A", 60, 36, "4-3-3"), H.mkTeam("B", 60, 70), "",
+		{"rifiniture": true, "attacco": true, "cervello": true, "zone": true, "portaAuto": true})
+	m.phase = "play"
+	m.restart = null
+	var cc1: R.Player = m.players[5]
+	var cc2: R.Player = m.players[6]
+	for p: R.Player in [cc1, cc2]:
+		p.src["istr"] = {"compito": "contenimento/riconquista", "pressing": "posizione"}
+	var ala: R.Player = m.players[10]
+	H.wake(ala, 28.0, 24.0)
+	H.give(m, ala) # pallone sulla fascia destra, come nel report
+	H.wake(cc1, -2.0, 8.0)
+	H.wake(cc2, 6.0, 8.0)
+	var cas: Array = m.caselle(cc2, true)
+	check(not cas.is_empty(), "il compito ha le sue caselle")
+	# il cervello li manda tutti e due avanti verso lo stesso punto: la casella li ferma uno sull'altro
+	for p: R.Player in [cc1, cc2]:
+		p.tx = 4.9
+		p.ty = 35.0
+		var q: Vector3 = m.piu_vicino(m.caselle(p, true), p.tx, p.ty + C.HL, m.ZONA_MARGINE)
+		p.tx = q.x
+		p.ty = q.y - C.HL
+	near(cc1.tx, cc2.tx, 1e-6, "prima: stessa x")
+	near(cc1.ty, cc2.ty, 1e-6, "prima: stessa y")
+	m._zonaSpazio(cc2, cas, 1.0)
+	var d: float = Vector2(cc1.tx - cc2.tx, cc1.ty - cc2.ty).length()
+	check(d >= m.ZONA_SPAZIO - 0.01, "dopo: %.1f m tra le due mete" % d)
+	var dentro: Vector3 = m.piu_vicino(cas, cc2.tx, cc2.ty + C.HL, 0.0)
+	check(dentro.z < 0.01, "resta nelle sue caselle")
+	# senza rifiniture (o senza palla) la meta non si sposta
+	var m0 := H.newMatch(5, 9999.0, [true, false], H.mkTeam("A", 60, 36, "4-3-3"), H.mkTeam("B", 60, 70), "",
+		{"attacco": true, "zone": true})
+	eq(m0.rifiniture, false, "senza rifiniture")
+	return done()
+
+
+# in partita: con la palla nostra quante coppie di compagni hanno la meta a meno di 4 m (portatore e portiere esclusi)
+func test_in_partita_poche_mete_appiccicate() -> bool:
+	var coppie := 0
+	var campioni := 0
+	for seme in [2, 7]:
+		var m := H.newMatch(seme, 9999.0, [false, false], H.mkTeam("A", 60, 36, "4-3-3"), H.mkTeam("B", 60, 70), "",
+			{"rifiniture": true, "attacco": true, "cervello": true, "zone": true, "portaAuto": true, "contatti": true})
+		for k in 60 * 90:
+			m.step(DT)
+			if k % 30 != 0 or m.phase != "play" or m.ball.owner == null:
+				continue
+			var tm: int = m.ball.owner.team
+			var tutti: Array = m.team(tm).filter(func(p: R.Player) -> bool: return p.pos != "P" and p != m.ball.owner and not p.off and p.state == "play")
+			campioni += 1
+			for i in tutti.size():
+				for j in range(i + 1, tutti.size()):
+					var a: R.Player = tutti[i]
+					var b: R.Player = tutti[j]
+					if Vector2(a.tx - b.tx, a.ty - b.ty).length() < 4.0:
+						coppie += 1
+	var media: float = float(coppie) / maxf(1.0, campioni)
+	note("coppie di mete a meno di 4 m col pallone: %.2f a campione (%d campioni)" % [media, campioni])
+	check(media < 0.06, "poche mete appiccicate (motore della 0.1.30: 0,13): %.2f" % media)
+	return done()

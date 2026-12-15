@@ -88,6 +88,7 @@ class Player:
 	var kickTesta: bool = false # l'ultimo colpo (kickAnim) era di testa: per la grafica (figura.gd), il motore non lo legge
 	var acro: String = "" # colpo acrobatico appena fatto (acrobazie.gd): "rovesciata", "mezza", "" = nessuno
 	var acroT: float = 0.0 # ... tempo passato dal colpo (s), finché resta a terra
+	var acroH: float = -1.0 # ... altezza del pallone al colpo (m; solo grafica, mosse/acrobazia.gd; -1 = non nota)
 	var fatK: float = 1.0 # stanchezza già messa sulle statistiche (motion.gd faticaStats, con "rifiniture")
 	var energy: float = 1.0
 	var sprint: bool = false
@@ -162,6 +163,10 @@ class Kick:
 	var testa: bool = false
 	# compagno a cui la CPU passa (spec "per"): lui, anche in fuorigioco, il pallone lo gioca (motion.gd lasciaFuorigioco)
 	var mira: Player = null
+	# passaggio disegnato dalla persona (match.gd passaggioDopo, con "rifiniture"): dopo il rimbalzo perde più velocità
+	# (sulCorsa) e l'effetto dura ancora curvaT s dopo la fine del volo
+	var sulCorsa: bool = false
+	var curvaT: float = 0.0
 
 	static func make(team_: int, kicker_: Player, type_: String, age_: float = 0.0, off_: Array = [], human_: bool = false) -> Kick:
 		var k := Kick.new()

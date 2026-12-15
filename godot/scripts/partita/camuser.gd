@@ -38,6 +38,24 @@ static func freekick_cam_on(m: Object, tm: int) -> bool:
 
 ## calcio d'inizio (di chiunque, Luis 2026-12-02 "calcio d'inizio deve avere telecamera ruotabile"): pallone fermo
 ## a centrocampo, la visuale si gira col dito (dal battitore nostro si disegna il passaggio)
+## Calcio d'inizio nostro: visuale al contrario (Luis 2026-12-15, report "calcio d'inizio la telecamera deve essere al
+## contrario (la palla si passa indietro), dopo il primo passaggio la telecamera ruota lentamente e torna quella
+## standard"): finché si aspetta il calcio la visuale va a KICKOFF_YAW (guarda verso la nostra metà), poi torna dritta
+## con KICKOFF_RITORNO (vista.gd _yaw_inizio)
+const KICKOFF_YAW := PI
+const KICKOFF_GIRA := 4.0       # 1/s (tempo vero): quanto in fretta si gira al contrario
+const KICKOFF_RITORNO := 0.9    # 1/s (tempo vero): dopo il calcio torna dritta piano (~3 s)
+
+static func kickoff_mio(m: Object, tm: int) -> bool:
+	return kickoff_cam_on(m) and m.restart.team == tm
+
+
+## angolo dopo il calcio d'inizio: scende piano verso 0
+static func kickoff_ritorno(yaw: float, rdt: float) -> float:
+	var y := yaw * exp(-KICKOFF_RITORNO * maxf(0.0, rdt))
+	return 0.0 if absf(y) < 1e-3 else y
+
+
 static func kickoff_cam_on(m: Object) -> bool:
 	return m != null and m.phase == "restart" and m.restart != null and m.restart.type == "kickoff" and m.restart.scena == ""
 
@@ -114,7 +132,8 @@ static func hold_yaw(m: Object, tm: int, same: bool, dopo: float, dif: bool = fa
 ## dx (px) in proporzione alla larghezza dello schermo w (px), entro ±CAM_USER_MAX
 static func drag_yaw(yaw0: float, dx: float, w: float) -> float:
 	var k := deg_to_rad(CAM_USER_DEG_PER_SCREEN) / maxf(1.0, w)
-	return clampf(yaw0 + CAM_USER_GRAB * dx * k, -CAM_USER_MAX, CAM_USER_MAX)
+	var lim := maxf(CAM_USER_MAX, absf(yaw0)) # già oltre (calcio d'inizio al contrario): niente scatto indietro
+	return clampf(yaw0 + CAM_USER_GRAB * dx * k, -lim, lim)
 
 
 ## il dito si è spostato abbastanza, e più di lato che in verticale, per girare la visuale?

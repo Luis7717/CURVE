@@ -110,6 +110,7 @@ var _rng := RandomNumberGenerator.new()
 var _yaw_owner: Object = null
 var _yaw_dopo := 0.0             # secondi veri da quando _yaw_owner ha lasciato il pallone (visuale girata che resta)
 var _yaw_dif := false            # visuale girata in difesa o sul calcio d'inizio (camuser.gd hold_yaw)
+var _yaw_inizio := false         # calcio d'inizio nostro: visuale al contrario, poi torna dritta (camuser.gd KICKOFF_*)
 var _ball: MeshInstance3D
 var _ball_sh: MeshInstance3D
 var _ball_vecchio: MeshInstance3D   # pallone finito tra il pubblico (m.pallaVecchia), mentre il raccattapalle ne lancia uno nuovo
@@ -191,6 +192,7 @@ func setup(match_: SimMatch, me_: int) -> void:
 	_yaw_owner = null
 	_yaw_dopo = 0.0
 	_yaw_dif = false
+	_yaw_inizio = false
 	user_yaw = 0.0
 	_zoom_t = -1.0
 	t = 0.0
@@ -277,16 +279,28 @@ func update_view(dt_game: float, dt_real: float) -> void:
 	# visuale girata dalla persona: resta finché lo stesso portatore ha il pallone (rallenty, gioco normale, riprese) e
 	# mentre si disegna; passato il pallone a un compagno resta ancora CAM_USER_PASS_HOLD s se il possesso è nostro
 	# (così si vede il passaggio dopo); poi torna dolcemente dritta (src/camuser.js, camuser.gd hold_yaw)
-	if cam_drag:
-		_yaw_owner = b.owner
-		_yaw_dif = CU.defense_cam_on(m, me) or CU.kickoff_cam_on(m) # girata in difesa o sul calcio d'inizio
-	elif _yaw_dif and CU.possesso(m, me) and not CU.kickoff_cam_on(m):
-		_yaw_dif = false # ripreso il pallone: da qui valgono le regole dell'attacco
-		_yaw_owner = b.owner
-	var same: bool = b.owner == _yaw_owner
-	_yaw_dopo = 0.0 if (same or cam_drag) else _yaw_dopo + maxf(0.0, dt_real)
-	var hold: bool = CU.hold_yaw(m, me, same, _yaw_dopo, _yaw_dif) or drawing or cam_drag
-	user_yaw = CU.relax_yaw(user_yaw, hold, dt_real, CU.ritorno_yaw(m, me, _yaw_dif))
+	# calcio d'inizio nostro: visuale al contrario, dopo il calcio torna dritta piano (camuser.gd KICKOFF_*)
+	if not replay and CU.kickoff_mio(m, me):
+		_yaw_inizio = true
+		if not cam_drag:
+			user_yaw += (CU.KICKOFF_YAW - user_yaw) * minf(1.0, CU.KICKOFF_GIRA * maxf(0.0, dt_real))
+	elif _yaw_inizio:
+		if cam_drag or replay or m.phase != "play":
+			_yaw_inizio = false
+		else:
+			user_yaw = CU.kickoff_ritorno(user_yaw, dt_real)
+			_yaw_inizio = user_yaw != 0.0
+	if not _yaw_inizio:
+		if cam_drag:
+			_yaw_owner = b.owner
+			_yaw_dif = CU.defense_cam_on(m, me) or CU.kickoff_cam_on(m) # girata in difesa o sul calcio d'inizio
+		elif _yaw_dif and CU.possesso(m, me) and not CU.kickoff_cam_on(m):
+			_yaw_dif = false # ripreso il pallone: da qui valgono le regole dell'attacco
+			_yaw_owner = b.owner
+		var same: bool = b.owner == _yaw_owner
+		_yaw_dopo = 0.0 if (same or cam_drag) else _yaw_dopo + maxf(0.0, dt_real)
+		var hold: bool = CU.hold_yaw(m, me, same, _yaw_dopo, _yaw_dif) or drawing or cam_drag
+		user_yaw = CU.relax_yaw(user_yaw, hold, dt_real, CU.ritorno_yaw(m, me, _yaw_dif))
 	if not replay:
 		cam.aggiorna(m, me, dt_game, dt_real, drawing, cam_drag, user_yaw, _zoom_t, dribbling_cam)
 	_nastri.mostra_corse(m.runs[me] if m.runs != null and not replay else [])

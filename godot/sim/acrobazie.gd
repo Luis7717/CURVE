@@ -20,7 +20,9 @@ const ACRO_MIN := 55.0       # sotto: niente acrobazie (colpo di testa o al volo
 const ACRO_SCHIENA_COS := -0.34 # coseno dell'angolo porta / arrivo del pallone sotto il quale la porta è alle spalle (~110°)
 const ACRO_LATO_COS := 0.34     # ... e sotto il quale è di lato (~70°)
 const ROV_LO := 1.0          # rovesciata: pallone tra queste altezze (m)
-const ROV_HI := 2.6       # (quanto il colpo di testa più alto, HEAD_HI)
+const ROV_HI := 2.1       # (era 2,6 come il colpo di testa più alto; Luis 2026-12-15, report "quella schifezza era
+                          # una rovesciata? Non ha colpito la palla col piede": la CPU la faceva col pallone a 2,5 m e
+                          # il piede della posa arriva a ~1,4 m, alzato al più di ALZA_MAX in mosse/acrobazia.gd)
 const MEZZA_LO := 1.0      # mezza rovesciata: pallone tra queste altezze (m; più basso, all'altezza del ginocchio, è un colpo al volo normale)
 const MEZZA_HI := 1.8
 # errore del tiro (gradi, sigma): base + (100 − bravura) × k (al volo normale 3 + (100 − vol) × 0,08)
@@ -72,6 +74,8 @@ func acroDopo(p: R.Player, tipo: String, vx0: float, vy0: float) -> void:
 	p.fy = -vy0 / v
 	p.acro = tipo
 	p.acroT = 0.0
+	p.acroH = ball.h # solo grafica: la posa porta il piede a quest'altezza
+	p.acroH = ball.h # solo grafica: la posa porta il piede a quest'altezza
 	p.state = "down"
 	p.t = float(ACRO_A_TERRA[tipo])
 	p.vx = 0.0
@@ -106,7 +110,7 @@ func acroPrevisto(p: R.Player) -> Dictionary:
 		var h: float = b.h + b.vh * t - 0.5 * G * t * t
 		if C.hyp(x - p.x, y - p.y) < ACRO_PREVISTO_R:
 			var tipo := acroTipo(p, h, b.vx, b.vy)
-			return {"tipo": tipo, "t": t} if tipo != "" else {}
+			return {"tipo": tipo, "t": t, "h": h} if tipo != "" else {}
 	return {}
 
 

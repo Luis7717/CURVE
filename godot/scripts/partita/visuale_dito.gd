@@ -93,7 +93,8 @@ static func possesso(m: SimMatchScript, tm: int) -> bool:
 ## angolo mentre si trascina: parte da yaw0 e segue lo spostamento orizzontale dx (px) rispetto alla larghezza w (px)
 static func drag_yaw(yaw0: float, dx: float, w: float) -> float:
 	var k := deg_to_rad(CAM_USER_DEG_PER_SCREEN) / maxf(1.0, w)
-	return clampf(yaw0 + CAM_USER_GRAB * dx * k, -CAM_USER_MAX, CAM_USER_MAX)
+	var lim := maxf(CAM_USER_MAX, absf(yaw0)) # già oltre (calcio d'inizio al contrario, camuser.gd): niente scatto
+	return clampf(yaw0 + CAM_USER_GRAB * dx * k, -lim, lim)
 
 
 ## il dito si è spostato abbastanza, e più di lato che in verticale, per girare la visuale?

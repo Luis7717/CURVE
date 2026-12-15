@@ -26,6 +26,16 @@ const CORNER_MARK_CPU := false # marca anche la CPU sugli angoli della persona (
 const CORNER_SECOND_T := 3.0   # finito il volo del cross, la marcatura resta per la seconda palla al massimo tanto (s) ...
 const CORNER_SECOND_R := 25.0  # ... finché il pallone resta entro tanti metri dalla porta e non lo prende chi difende
 
+# Chi attacca sull'angolo (Luis 2026-12-15, report: "nel calcio d'angolo non ci sono i giocatori che colpiscono di
+# testa, ne rimane solo 1... in area voglio i 2 uomini più offensivi e i 2 migliori di testa. 4 persone in tutto"):
+# con "rifiniture" setRestart mette in area i 2 più offensivi (vicino al primo palo) e i 2 migliori di testa (anche
+# difensori, al centro e sul secondo palo), 2 al limite dell'area per la seconda palla, gli altri dietro; finché
+# l'angolo non è battuto e mentre il cross vola restano lì (cornerSpot), prima tornavano ai loro posti di squadra.
+# Posti: [x verso il lato dell'angolo, metri dalla linea di porta].
+const CORNER_AREA_N := 4
+const CORNER_ATT_RIF := [[2.5, 6.5], [-1.0, 9.5], [-4.5, 7.5], [1.5, 12.0], [-3.0, 19.0], [8.0, 21.5], [-10.0, 46.0], [8.0, 50.0], [0.0, 44.0]]
+
+var cornerSpots: Dictionary = {}  # chiave giocatore (team * 11 + i) -> Vector2 del suo posto sull'angolo in corso
 var cornerTaker: R.Player = null  # battitore dell'angolo in corso (finché non calcia)
 var cornerKick: R.Kick = null     # il cross dell'angolo, finché è in volo
 var cornerMarks: Dictionary = {}  # indice del difensore -> indice dell'attaccante da marcare (angolo in corso)
@@ -142,6 +152,47 @@ func cornerMark(p: R.Player) -> bool:
 	p.tx = C.clamp_(ox + ux / n * CORNER_MARK_GAP, -HW + 1.0, HW - 1.0)
 	p.ty = C.clamp_(oy + uy / n * CORNER_MARK_GAP, -HL + 0.5, HL - 0.5)
 	p.sprint = phase == "play"
+	return true
+
+
+## ordine dei compagni del battitore sull'angolo: i 2 più offensivi, i 2 migliori di testa, poi centrocampisti e
+## difensori (vedi CORNER_ATT_RIF)
+func cornerOrder(outf: Array) -> Array:
+	if outf.is_empty():
+		return []
+	var dir: float = -1.0 if (outf[0] as R.Player).team else 1.0
+	var off: Array = stableSort(outf, func(p: R.Player) -> float:
+		return float("ACD".find(p.pos)) * 100.0 - anchor(p)[1] * dir)
+	var out: Array = off.slice(0, mini(2, off.size()))
+	var resto: Array = outf.filter(func(p: R.Player) -> bool: return not out.has(p))
+	var testa: Array = stableSort(resto, func(p: R.Player) -> float: return -(p.st.tes + p.st.sv("ele")))
+	out.append_array(testa.slice(0, mini(CORNER_AREA_N - out.size(), testa.size())))
+	resto = outf.filter(func(p: R.Player) -> bool: return not out.has(p))
+	out.append_array(stableSort(resto, func(p: R.Player) -> float: return float("ACD".find(p.pos))))
+	return out
+
+
+## posti dell'angolo di chi lo batte (setRestart): li mette e li ricorda per cornerSpot
+func cornerPlace(order: Array, sx: float, gy: float, dir: float) -> void:
+	cornerSpots.clear()
+	for k in order.size():
+		var s: Array = CORNER_ATT_RIF[k] if k < CORNER_ATT_RIF.size() else [0.0, 45.0]
+		var p: R.Player = order[k]
+		var pos := Vector2(float(s[0]) * sx, gy - dir * float(s[1]))
+		cornerSpots[p.team * 11 + p.i] = pos
+		place(p, pos.x, pos.y)
+
+
+## compagno del battitore sull'angolo non ancora battuto o col cross in volo: resta al suo posto. true se l'ha messo
+func cornerSpot(p: R.Player) -> bool:
+	if not rifiniture or cornerSpots.is_empty() or p.pos == "P":
+		return false
+	var key: int = p.team * 11 + p.i
+	if not cornerSpots.has(key) or not cornerLive():
+		return false
+	var s: Vector2 = cornerSpots[key]
+	p.tx = s.x
+	p.ty = s.y
 	return true
 
 

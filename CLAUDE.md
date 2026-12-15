@@ -723,6 +723,36 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
 - **Esultanza senza statua** (Luis 2026-12-15, "a fine esultanza il giocatore si blocca"): finita l'esultanza prima
   della festa del gol la figura torna sfumando (`ESCE`) a muoversi col motore (`esultanza_regia.gd`); test
   `test_finita_l_esultanza_niente_statua`. Cronaca: col vantaggio il fallo non dice più "punizione" (`Cronaca.vantaggio`).
+- **Calcio d'angolo nostro con 4 in area** (Luis 2026-12-15, report "in area voglio i 2 uomini più offensivi e i 2
+  migliori di testa. 4 persone in tutto", con `rifiniture`, `sim/angoli.gd`): finita la scena tutti tornavano ai posti
+  della squadra. Ora `cornerOrder` (i 2 più offensivi, poi i 2 più forti di testa `tes` + `ele`, anche i centrali,
+  poi gli altri) e `cornerPlace` danno a ognuno un posto fisso (`CORNER_ATT_RIF`, i primi `CORNER_AREA_N` 4 in area),
+  tenuto mentre si aspetta e col cross in volo (`cornerSpot` in `assign`, `zonaLibera`). Test `tests/test_angoli_attacco.gd`.
+- **Distanza sulle punizioni avversarie** (Luis 2026-12-15, report "il campione sta andando a prendere la palla ma
+  sulle punizioni ci deve essere la distanza", con `rifiniture`, `distanzaRipresa` in `sim/ai.gd`): chi andava al suo
+  posto passava sul pallone; ora chi è nel cerchio della ripresa esce dritto e chi lo attraverserebbe gira intorno
+  (`DIST_GIRO` 1 m oltre). Non al calcio d'inizio. Test `tests/test_distanza_ripresa.gd`.
+- **Rovesciata che arriva al pallone** (Luis 2026-12-15, report "quella schifezza era una rovesciata? Non ha colpito
+  la palla col piede"): con pallone a 2,5 m la posa aveva il piede a 1,37 m. Ora `ROV_HI` 2,1 m (più in alto è colpo di
+  testa) e la posa (`mosse/acrobazia.gd` `alza`, `PIEDE_H`, `ALZA_RESA`) alza tutto il corpo all'altezza del pallone
+  (`p.acroH` del motore o `acroPrevisto().h`; registrato nel replay). Test `test_il_piede_della_rovesciata_arriva_al_pallone`.
+- **Passaggi sulla corsa** (Luis 2026-12-15, report "non si riesce mai a fare un passaggio sulla corsa del giocatore
+  perché la palla non ha effetto appena rimbalza e parte dritta", con `rifiniture`, `fisicaPassaggio` in
+  `sim/motion.gd`): il lancio disegnato atterrava a 14 m/s e dopo il rimbalzo teneva l'80%, più veloce di chi lo
+  inseguiva, e usciva. Solo per i passaggi disegnati della persona (`Kick.sulCorsa`, `Kick.curvaT`): ogni rimbalzo
+  tiene `PASS_RIMB` 55%, l'effetto continua `PASS_CURVA_DOPO` 0,9 s dopo il volo (`PASS_CURVA_K` 0,6); anche nella
+  previsione di chi va sul pallone (`computeChasers`). `ballPhys` resta quella del web. Test `tests/test_passaggio_sulla_corsa.gd`.
+- **Niente compagni ammassati** (Luis 2026-12-15, report "4 giocatori appiccicati a centrocampo, nessuno che partecipi
+  all'azione", con `rifiniture`, `_zonaSpazio` in `sim/zone.gd`): i due CC "contenimento" hanno con la palla la stessa
+  casella centrale fino a 15 m oltre la metà campo, il cervello li mandava avanti e la casella li fermava sullo stesso
+  punto. Ora col pallone nostro chi ha la meta a meno di `ZONA_SPAZIO` 8 m da un compagno (precedenza all'indice più
+  basso, il portatore conta dov'è) ne cerca un'altra nelle sue caselle (`ZONA_DIREZIONI`, niente sin/cos per il 1
+  contro 1). Partite di prova: coppie di mete a meno di 4 m da 0,13 a 0,01 a campione. Test in `tests/test_zone.gd`.
+- **Calcio d'inizio nostro: visuale al contrario** (Luis 2026-12-15, report "la telecamera deve essere al contrario
+  (la palla si passa indietro), dopo il primo passaggio la telecamera ruota lentamente e torna quella standard"):
+  finché si aspetta il nostro calcio d'inizio la visuale gira a `KICKOFF_YAW` 180° (`camuser.gd kickoff_mio`), dopo il
+  calcio torna dritta piano (`kickoff_ritorno`, ~3 s; il dito la ferma come sempre). `vista.gd _yaw_inizio`; il dito
+  sulla visuale girata non la fa più scattare a ±100° (`drag_yaw`). Test in `tests/test_camuser.gd`.
 - **Fuorigioco dai report di Luis** (2026-12-14, report della 0.1.26 rigiocati con `tools/diag_report.gd -- --file=X.partita
   --da=S --a=S [--chi=nomi]`, che stampa pallone, linea e giocatori; va rigiocato col motore di quella versione, sennò
   la partita cambia): **passaggio della persona = per qualcuno** ("passaggio per Palumbo che si è disinteressato

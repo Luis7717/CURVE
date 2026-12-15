@@ -4,6 +4,9 @@ extends "test_base.gd"
 
 const Acro := preload("../sim/acrobazie.gd")
 const Motion := preload("../sim/motion.gd")
+const Figura := preload("res://scripts/partita/figura.gd")
+const TV := preload("res://scripts/partita/texture_vista.gd")
+const Coord := preload("res://scripts/coord.gd")
 
 
 func _scena(rif: bool = true) -> SimMatchScript:
@@ -39,6 +42,39 @@ func test_tipo_secondo_posizione_del_pallone() -> bool:
 	eq(m.acroTipo(p, 1.2, 12.0, 0.0), "mezza", "pallone dalla fascia: mezza rovesciata")
 	eq(m.acroTipo(p, 2.1, 12.0, 0.0), "", "dalla fascia ma alto: di testa")
 	eq(m.acroTipo(p, 1.2, 0.0, -12.0), "", "pallone che arriva dalla porta: di fronte, niente acrobazie")
+	# Luis 2026-12-15, report "quella schifezza era una rovesciata? Non ha colpito la palla col piede": la CPU la
+	# faceva col pallone a 2,5 m, dove il piede non arriva
+	eq(m.acroTipo(p, 2.5, 0.0, 12.0), "", "porta alle spalle ma pallone a 2,5 m: di testa")
+	eq(m.acroTipo(p, 2.05, 0.0, 12.0), "rovesciata", "pallone a 2,05 m: rovesciata")
+	return done()
+
+
+# la posa porta il piede che calcia all'altezza del pallone al contatto (mosse/acrobazia.gd alza; prima stava a ~1,4 m
+# qualunque fosse il pallone)
+func test_il_piede_della_rovesciata_arriva_al_pallone() -> bool:
+	var f := Figura.new()
+	f.prepara({"maglia": Color.RED, "calzoncini": Color.WHITE, "calzettoni": Color.RED, "bordino": Color.WHITE},
+		{"pelle": Color.TAN, "capelli": Color.BLACK}, 0.0, TV.avviso())
+	(Engine.get_main_loop() as SceneTree).root.add_child(f)
+	for tipo: String in ["rovesciata", "mezza"]:
+		var hs: Array = [1.0, 1.6, 2.05] if tipo == "rovesciata" else [1.0, 1.4, 1.75]
+		for h: float in hs:
+			var p := R.Player.new()
+			p.state = "down"
+			p.acro = tipo
+			p.acroT = 0.0
+			p.acroH = h
+			p.fy = 1.0
+			var c := {"t": 1.0, "phase": "play", "flip": 1.0, "yaw": 0.0, "ball": R.Ball.new(), "trick": null, "coreo": null,
+				"m": null, "carica": {}, "replay": false}
+			for k in 30:
+				f.posa(p, DT, c)
+			var piede := 0.0
+			for osso: String in ["ball_r", "ball_l"]:
+				f._gcache.clear()
+				piede = maxf(piede, (f.transform * (f.corpo.transform * f.pos_corpo(osso))).y / Coord.SCALE)
+			check(absf(piede - h) < 0.12, "%s: pallone a %.2f m, piede a %.2f m" % [tipo, h, piede])
+	f.queue_free()
 	return done()
 
 
@@ -168,7 +204,7 @@ func _coi_passi(mezza: bool) -> bool:
 	var T := 0.75
 	b.vx = -da.x / T
 	b.vy = -da.y / T
-	b.vh = ((0.5 if mezza else 1.5) - 3.0 + 0.5 * C.G * T * T) / T
+	b.vh = ((0.5 if mezza else 1.0) - 3.0 + 0.5 * C.G * T * T) / T
 	b.kick = R.Kick.make(0, q, "loft", 0.0, [], false)
 	b.last = q
 	var acro := ""

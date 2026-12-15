@@ -28,7 +28,7 @@ const TOLLERANZA := 1e-4       # s: m.time somma tanti passi e può restare un p
 # campi del giocatore: i primi N_NUM si interpolano tra due campioni, gli altri si prendono dal più vicino
 # (acro / acroT: tiri acrobatici, sim/acrobazie.gd: nel replay si rivede la rovesciata)
 const CAMPI_G: Array[StringName] = [&"x", &"y", &"fx", &"fy", &"vx", &"vy", &"kickAnim", &"t", &"acroT",
-	&"state", &"sprint", &"dive", &"cele", &"warn", &"off", &"acro", &"kickTesta"]
+	&"state", &"sprint", &"dive", &"cele", &"warn", &"off", &"acro", &"kickTesta", &"acroH"]
 const N_NUM_G := 9
 const CAMPI_P: Array[StringName] = [&"x", &"y", &"h", &"vx", &"vy", &"vh", &"owner", &"kick", &"shot"]
 const N_NUM_P := 6

@@ -1043,6 +1043,31 @@ func _contactsOwned(dt: float, b: R.Ball) -> void:
 			o.contact = maxf(0.0, o.contact - dt * 2.0)
 
 
+## Passaggi sulla corsa (Luis 2026-12-15, report: "è frustrante che i giocatori non arrivino su questi passaggi. Non si
+## riesce mai a fare un passaggio sulla corsa del giocatore perché la palla non ha effetto appena rimbalza e parte
+## dritta"): il lancio disegnato atterrava a ~14 m/s e rimbalzava tenendo l'80% (core.gd ballPhys), più veloce di chi
+## ci correva dietro (8 m/s), e finito il volo l'effetto spariva. Ora, solo per i passaggi disegnati della persona con
+## "rifiniture" (Kick.sulCorsa, Kick.curvaT, messi in match.gd kick): a ogni rimbalzo il lancio tiene PASS_RIMB della
+## velocità invece dell'80%, e l'effetto continua per PASS_CURVA_DOPO s dopo il volo a PASS_CURVA_K della sua forza.
+## Dopo ballPhys (che resta quella del web), anche nella previsione di chi va sul pallone (ai.gd computeChasers).
+const PASS_RIMB := 0.55
+const PASS_CURVA_DOPO := 0.9
+const PASS_CURVA_K := 0.6
+
+## un passo di dt già fatto da ballPhys sul pallone s del calcio k (hPrima, ctPrima = altezza ed effetto prima del
+## passo; curvaT = effetto che resta dopo il volo): ridà il nuovo curvaT
+func fisicaPassaggio(s: R.Ball, k: R.Kick, dt: float, hPrima: float, ctPrima: float, curvaT: float) -> float:
+	if k.sulCorsa and hPrima > 0.0 and s.h == 0.0:
+		var f: float = PASS_RIMB / (0.8 if s.vh > 0.0 else 1.0) # ballPhys ha già tolto il 20% se è rimbalzato
+		s.vx *= f
+		s.vy *= f
+	if curvaT > 0.0 and s.ct <= 0.0 and ctPrima <= dt:
+		s.vx += s.cax * PASS_CURVA_K * dt
+		s.vy += s.cay * PASS_CURVA_K * dt
+		return curvaT - dt
+	return curvaT
+
+
 ## con "rifiniture" (Luis 2026-12-06, "ho notato spesso l'avversario in fuorigioco": quasi tutti i fischi alla CPU erano
 ## di una punta già oltre la linea che andava a prendere un passaggio per un altro): chi era in fuorigioco al calcio
 ## di un compagno lo lascia correre, non ci va e non lo tocca, se il passaggio non era per lui (il tiro respinto resta

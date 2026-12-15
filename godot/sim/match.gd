@@ -415,9 +415,12 @@ func setRestart(type: String, tm: int, x: float, y: float, taker: R.Player = nul
 			taker = sceltoA
 		var tk := taker
 		var order: Array = stableSort(outf.filter(func(p: R.Player) -> bool: return p != tk), func(p: R.Player) -> float: return float("ACD".find(p.pos)))
-		for k in order.size():
-			var s: Array = CORNER_ATT[k] if k < CORNER_ATT.size() else [0.0, 45.0]
-			place(order[k], s[0], gy - dir * s[1])
+		if rifiniture: # angoli.gd: in area i 2 più offensivi e i 2 migliori di testa (Luis 2026-12-15)
+			cornerPlace(cornerOrder(outf.filter(func(p: R.Player) -> bool: return p != tk)), sx, gy, dir)
+		else:
+			for k in order.size():
+				var s: Array = CORNER_ATT[k] if k < CORNER_ATT.size() else [0.0, 45.0]
+				place(order[k], s[0], gy - dir * s[1])
 		place(gk(tm), 0.0, own + dir * 12.0)
 		var defs: Array = theirs.filter(func(p: R.Player) -> bool: return p.pos != "P")
 		for k in defs.size():
@@ -815,6 +818,9 @@ func kick(p: R.Player, spec: Dictionary) -> void:
 	b.kick.x0 = Lc.sx
 	b.kick.y0 = Lc.sy
 	b.kick.rs = rsType
+	if rifiniture and b.kick.human and type != "shot" and bool(spec.get("tratto", false)):
+		b.kick.sulCorsa = type == "loft"
+		b.kick.curvaT = PASS_CURVA_DOPO if Lc.curved else 0.0
 	if contattiOn and b.kick.human and type != "shot":
 		shieldOf(b.kick, Lc.sx, Lc.sy, Lc.vx, Lc.vy) # contatti.gd
 	b.shot = null
@@ -910,7 +916,11 @@ func updateBall(dt: float) -> void:
 	var px: float = b.x
 	var py: float = b.y
 	var ph: float = b.h
+	var ctPrima: float = b.ct
 	C.ballPhys(b, dt, roll)
+	if rifiniture and phase == "play" and b.owner == null:
+		if b.kick != null and b.last == b.kick.kicker: # toccato da un altro (deviazione): pallone di sempre
+			b.kick.curvaT = fisicaPassaggio(b, b.kick, dt, ph, ctPrima, b.kick.curvaT)
 	if phase != "play":
 		if phase == "goal":
 			b.vx *= 0.92

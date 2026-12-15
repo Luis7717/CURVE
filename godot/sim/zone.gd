@@ -313,6 +313,8 @@ func zonaLibera(p: R.Player) -> bool:
 			return true # il controllato senza dito fa contenimento sul portatore (ai.gd defend)
 	if rifiniture and cornerMarks.has(tm * 11 + p.i):
 		return true
+	if rifiniture and cornerSpots.has(tm * 11 + p.i) and cornerLive():
+		return true # posto sull'angolo nostro (angoli.gd cornerSpot)
 	return false
 
 
@@ -367,3 +369,48 @@ func assign(p: R.Player) -> void:
 	var q := piu_vicino(cas, p.tx, p.ty * dir + HL, ZONA_MARGINE)
 	p.tx = q.x
 	p.ty = (q.y - HL) * dir
+	if rifiniture and attaccaZona(p):
+		_zonaSpazio(p, cas, dir)
+
+
+## Niente compagni ammassati (Luis 2026-12-15, report "4 giocatori appiccicati a centrocampo, nessuno che partecipi
+## all'azione"): due centrocampisti di contenimento hanno con la palla la stessa casella centrale fino a 15 m oltre la
+## metà campo; il cervello li mandava avanti verso la porta e la casella li fermava sullo stesso punto, uno sull'altro,
+## accanto al trequartista. Con la palla nostra chi ha la meta a meno di ZONA_SPAZIO m da quella di un compagno (a chi
+## ha l'indice più basso la precedenza, al portatore la sua posizione) ne cerca un'altra nelle sue caselle, la più
+## vicina a quella di prima che stia lontana da tutti (ZONA_DIREZIONI intorno); se non c'è resta com'era.
+const ZONA_SPAZIO := 8.0
+const ZONA_DIREZIONI := [Vector2(1, 0), Vector2(0.866, 0.5), Vector2(0.5, 0.866), Vector2(0, 1), Vector2(-0.5, 0.866), Vector2(-0.866, 0.5), Vector2(-1, 0), Vector2(-0.866, -0.5), Vector2(-0.5, -0.866), Vector2(0, -1), Vector2(0.5, -0.866), Vector2(0.866, -0.5)] # niente sin/cos: uguale su ogni telefono (1 contro 1)
+
+func _zonaSpazio(p: R.Player, cas: Array, dir: float) -> void:
+	var altri: Array = []
+	var vicino := false
+	for m: R.Player in team(p.team):
+		if m == p or m.pos == "P" or m.off:
+			continue
+		var porta: bool = ball.owner == m
+		if m.i > p.i and not porta:
+			continue
+		var at := Vector2(m.x, m.y) if porta else Vector2(m.tx, m.ty)
+		altri.append(at)
+		if C.hyp(p.tx - at.x, p.ty - at.y) < ZONA_SPAZIO:
+			vicino = true
+	if not vicino:
+		return
+	var meta := Vector2(p.tx, p.ty)
+	var best := meta
+	var bestD: float = INF
+	for u: Vector2 in ZONA_DIREZIONI:
+		for r: float in [ZONA_SPAZIO, ZONA_SPAZIO * 1.6]:
+			var c := piu_vicino(cas, meta.x + u.x * r, (meta.y + u.y * r) * dir + HL, ZONA_MARGINE)
+			var pt := Vector2(c.x, (c.y - HL) * dir)
+			var libero := true
+			for at: Vector2 in altri:
+				if pt.distance_to(at) < ZONA_SPAZIO:
+					libero = false
+					break
+			if libero and pt.distance_to(meta) < bestD:
+				bestD = pt.distance_to(meta)
+				best = pt
+	p.tx = best.x
+	p.ty = best.y

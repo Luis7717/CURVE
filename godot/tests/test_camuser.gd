@@ -231,6 +231,33 @@ func test_visuale_larga_girata_il_portatore_resta_a_schermo() -> bool:
 	return done()
 
 
+# Luis 2026-12-15, report: "calcio d'inizio la telecamera deve essere al contrario (la palla si passa indietro), dopo
+# il primo passaggio la telecamera ruota lentamente e torna quella standard" (vista.gd _yaw_inizio)
+func test_calcio_d_inizio_nostro_visuale_al_contrario_poi_torna_piano() -> bool:
+	var m := H.scene(1, [true, false])
+	m.setRestart("kickoff", 0, 0.0, 0.0)
+	check(CU.kickoff_mio(m, 0), "calcio d'inizio nostro")
+	check(not CU.kickoff_mio(m, 1), "non per l'altra squadra")
+	m.setRestart("kickoff", 1, 0.0, 0.0)
+	check(not CU.kickoff_mio(m, 0), "calcio d'inizio della CPU: visuale di sempre")
+	near(CU.KICKOFF_YAW, PI, 1e-6, "al contrario")
+	# dopo il calcio: piano (dopo 1 s ancora a metà strada circa, dopo 5 s dritta)
+	var y := PI
+	var dopo1 := 0.0
+	for i in 300:
+		var y2 := CU.kickoff_ritorno(y, 1.0 / 60.0)
+		check(y2 <= y and y2 >= 0.0, "scende sempre")
+		y = y2
+		if i == 59:
+			dopo1 = y
+	check(dopo1 > PI * 0.3 and dopo1 < PI * 0.6, "dopo 1 s a %.0f°" % rad_to_deg(dopo1))
+	check(y < deg_to_rad(5.0), "dopo 5 s quasi dritta: %.1f°" % rad_to_deg(y))
+	# il dito sulla visuale al contrario non la fa scattare a ±100°
+	near(CU.drag_yaw(PI, 0.0, 390.0), PI, 1e-6, "dito appoggiato: resta al contrario")
+	check(absf(CU.drag_yaw(PI, 10.0, 390.0) - PI) < 0.2, "trascinando poco si muove poco")
+	return done()
+
+
 # Luis 2026-12-02: "calcio d'inizio deve avere telecamera ruotabile", "anche quando si difende voglio sia ruotabile":
 # sul calcio d'inizio (di chiunque) e in difesa la visuale si gira; girata lì resta finché si difende anche se gli
 # avversari si passano il pallone, e torna dritta quando il possesso è di nuovo nostro
