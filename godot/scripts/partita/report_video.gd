@@ -35,6 +35,8 @@ var _letture := 0              # letture dalla GPU in corso
 var _mutex := Mutex.new()
 var _pronti: Array = []        # JPEG fatti dai thread, da mettere in fila
 var _spento := false
+var _uscito := false           # fuori dall'albero: niente compiti nuovi
+var compiti: Array[int] = []   # compiti di WorkerThreadPool non ancora aspettati
 var _ultimo_us := 0            # orologio vero all'ultimo fotogramma giocato (0 = in pausa)
 var _costo_us := 0             # tempo del registratore sul fotogramma (per sapere quanto pesa sul telefono)
 var _costo_n := 0
@@ -179,7 +181,9 @@ func _leggi() -> void:
 func _comprimi(dati: PackedByteArray, t: float) -> void:
 	var w := _dim.x
 	var h := _dim.y
-	WorkerThreadPool.add_task(func() -> void:
+	if _uscito:
+		return
+	compiti.append(WorkerThreadPool.add_task(func() -> void:
 		var img: Image = null
 		if dati.size() == w * h * 4:
 			img = Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, dati)
@@ -191,10 +195,29 @@ func _comprimi(dati: PackedByteArray, t: float) -> void:
 		var jpg := img.save_jpg_to_buffer(QUALITA)
 		_mutex.lock()
 		_pronti.append({"t": t, "jpg": jpg})
-		_mutex.unlock())
+		_mutex.unlock()))
+
+
+## compiti dei thread finiti: vanno sempre aspettati (WorkerThreadPool tiene le loro risorse finché non si fa;
+## senza, 12 al secondo, la memoria cresceva per tutta la partita e su iPhone il gioco si chiudeva, Luis 2026-12-15)
+func _chiudi_compiti(tutti := false) -> void:
+	var resto: Array[int] = []
+	for id: int in compiti:
+		if tutti or WorkerThreadPool.is_task_completed(id):
+			WorkerThreadPool.wait_for_task_completion(id)
+		else:
+			resto.append(id)
+	compiti = resto
+
+
+func _exit_tree() -> void:
+	# niente thread che scrive in un nodo già liberato
+	_uscito = true
+	_chiudi_compiti(true)
 
 
 func _metti_pronti() -> void:
+	_chiudi_compiti()
 	_mutex.lock()
 	var nuovi := _pronti
 	_pronti = []

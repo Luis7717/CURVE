@@ -199,6 +199,33 @@ func test_diario_report() -> bool:
 	return done()
 
 
+## i compiti dei thread del video si aspettano tutti (Luis 2026-12-15, "il gioco dopo un po' di tempo crasha":
+## 12 compiti al secondo mai aspettati tenevano le loro risorse per tutta la partita)
+func test_video_compiti_dei_thread_aspettati() -> bool:
+	var v := ReportVideo.new()
+	v._dim = Vector2i(8, 8)
+	var dati := PackedByteArray()
+	dati.resize(8 * 8 * 4)
+	for i in 30:
+		v._t = i * 0.1
+		v._comprimi(dati, v._t)
+	eq(v.compiti.size(), 30, "compiti in corso")
+	var fine := Time.get_ticks_msec() + 5000
+	while not v.compiti.is_empty() and Time.get_ticks_msec() < fine:
+		OS.delay_msec(5)
+		v._metti_pronti()
+	eq(v.compiti.size(), 0, "finiti = aspettati e tolti")
+	eq(v.fotogrammi.size(), 30, "JPEG pronti")
+	for i in 5:
+		v._comprimi(dati, 3.0)
+	v._exit_tree()
+	eq(v.compiti.size(), 0, "uscendo li aspetta tutti")
+	v._comprimi(dati, 3.1)
+	eq(v.compiti.size(), 0, "fuori dall'albero niente compiti nuovi")
+	v.free()
+	return done()
+
+
 ## stato alla pausa del report: linea del fuorigioco e una riga per ognuno dei 22 giocatori (Luis 2026-12-14)
 func test_stato_con_tutti_i_giocatori() -> bool:
 	var m: Object = SimMatchScript.new(_opz(5))
