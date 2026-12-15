@@ -13,6 +13,7 @@ extends MenuSchermata
 
 const Crescita := preload("res://scripts/carriera/crescita.gd")
 const Forma := preload("res://scripts/carriera/forma.gd")
+const FestaCoppa := preload("res://scripts/menu/festa_coppa.gd")
 
 var _tabellino: Variant = null   # esito.tabellino (conta_giocatori.gd): c'è il tasto delle statistiche
 
@@ -95,12 +96,21 @@ func costruisci() -> void:
 		var dati := {"m": m, "tabellino": _tabellino, "title": r.get("title", ""), "dopo": arg}
 		corpo.add_child(U.bottone("STATISTICHE E PAGELLE", "BtnFantasma", func() -> void: vai("statistiche", dati)))
 	corpo.add_child(U.bottone("CONTINUA", "BtnGrande", func() -> void:
+		var dopo := ["hub", null]
 		if stagione is Dictionary:
-			vai("fine_stagione", stagione)
+			dopo = ["fine_stagione", stagione]
 		elif res is Dictionary and res.get("meta_stagione") is Dictionary:
-			vai("meta_stagione", res.meta_stagione) # riepilogo di metà stagione (crescita_voti.gd)
+			dopo = ["meta_stagione", res.meta_stagione] # riepilogo di metà stagione (crescita_voti.gd)
+		# festa della coppa (festa_coppa.gd, Luis 2026-12-15): prime 3 a fine stagione o finale di Champions vinta
+		var festa: Variant = FestaCoppa.da_stagione(stagione)
+		if festa == null and res is Dictionary:
+			festa = FestaCoppa.da_coppa(res.get("coppa"))
+		if festa is Dictionary:
+			festa["dopo"] = dopo[0]
+			festa["dopo_arg"] = dopo[1]
+			vai("festa_coppa", festa)
 		else:
-			vai("hub")))
+			vai(dopo[0], dopo[1])))
 
 
 ## App.ultimo_esito → {m, res, title}. Le squadre: esito.squadre se la partita le passa, altrimenti la mia dalla

@@ -5165,3 +5165,15 @@ msgstr "v%s · "
 
 msgid "✓ Arrivato al PC"
 msgstr "✓ 已送达电脑"
+
+msgid "CHAMPIONS VINTA!"
+msgstr "夺得冠军杯！"
+
+msgid "%d° POSTO"
+msgstr "第%d名"
+
+msgid "La coppa più importante"
+msgstr "最重要的奖杯"
+
+msgid "%s · %d° posto"
+msgstr "%s · 第%d名"

@@ -748,6 +748,22 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   punto. Ora col pallone nostro chi ha la meta a meno di `ZONA_SPAZIO` 8 m da un compagno (precedenza all'indice più
   basso, il portatore conta dov'è) ne cerca un'altra nelle sue caselle (`ZONA_DIREZIONI`, niente sin/cos per il 1
   contro 1). Partite di prova: coppie di mete a meno di 4 m da 0,13 a 0,01 a campione. Test in `tests/test_zone.gd`.
+- **Festa della coppa** (Luis 2026-12-15, "nelle partite di promozione categoria metti un piccolo video della squadra
+  attorno al campione, con il campione che alza la coppa (oro se primo, argento secondo, bronzo terzo). Poi man mano
+  che la divisione aumenta la coppa diventa più bella ed elaborata. Fai anche scendere intorno le stelle filanti e sullo
+  sfondo metti i fuochi d'artificio. Per la champions la coppa è la stessa della champions league, falla simile"):
+  schermata `festa_coppa` (`scripts/menu/festa_coppa.gd`) aperta dal CONTINUA del dopo partita prima della schermata di
+  sempre (`dopo`/`dopo_arg`): a fine stagione tra le prime 3 (`da_stagione`, dal `season` di `endSeason`) e con la
+  finale di Champions vinta (`da_coppa`, `res.coppa.vinta`). Dura `DURATA` 7 s, un tocco la salta. Titolo CAMPIONI! /
+  PROMOSSI! / "N° POSTO" / CHAMPIONS VINTA! (`dim_titolo`: più piccolo se lungo). Scena 3D `festa_coppa_3d.gd`: notte,
+  campo e stadio, campione al centro che alza la coppa sopra la testa tenendola dalla base (`coreografia_coppa`; coi
+  manici la base finiva sulla faccia), 7 compagni che esultano (`COMPAGNI`), telecamera che gira piano, coriandoli e
+  stelle filanti (CPUParticles3D), fuochi d'artificio sopra il fondo del campo (`FUOCHI_*`). Coppe fatte a programma in
+  `coppa_3d.gd`: metallo per il posto (`metallo`), forma più ricca a ogni divisione (`livello`: Terza calice semplice,
+  Seconda base a gradini e manici più grandi, Prima alta con anelli e pomolo); Champions = coppa d'argento grande,
+  ovale, manici enormi, base scura con fascia (simile, disegno nostro, niente loghi). Prova: `$G --path godot
+  res://scenes/menu/festa_coppa.tscn -- --posto=1 --div=0 [--champions] [--schermata=FILE --dopo=3] [--tempo=S]`.
+  Test `tests/test_festa_coppa.gd`, controllo `test_dopo_partita_continua_porta_alla_fine_stagione`.
 - **Forza del dito** (Luis 2026-12-15: "più veloce è la linea più il tiro è potente e veloce. Ovviamente misurato sulla
   massima potenza di tiro di quel giocatore. Una sorta di 0-100%... Al momento anche ottimi tiri sembrano mozzarelle",
   con `rifiniture`): `gesti.gd forza_dito` = lunghezza della linea / tempo dal tocco al dito alzato, in schermi al

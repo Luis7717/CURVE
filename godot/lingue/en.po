@@ -5165,3 +5165,15 @@ msgstr "v%s · "
 
 msgid "✓ Arrivato al PC"
 msgstr "✓ Arrived on the PC"
+
+msgid "CHAMPIONS VINTA!"
+msgstr "CHAMPIONS WON!"
+
+msgid "%d° POSTO"
+msgstr "PLACE %d"
+
+msgid "La coppa più importante"
+msgstr "The biggest trophy of all"
+
+msgid "%s · %d° posto"
+msgstr "%s · place %d"

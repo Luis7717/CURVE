@@ -1007,8 +1007,36 @@ func test_dopo_partita_continua_porta_alla_fine_stagione() -> bool:
 	check(ultimo != null and ultimo.text == "CONTINUA", "c'è Continua")
 	if ultimo != null:
 		ultimo.pressed.emit()
-	eq(_andate.back()[0] if not _andate.is_empty() else "", "fine_stagione", "a fine stagione si va al riepilogo")
+	# 2° posto: prima la festa della coppa (Luis 2026-12-15), poi il riepilogo
+	eq(_andate.back()[0] if not _andate.is_empty() else "", "festa_coppa", "tra le prime 3 prima la festa della coppa")
+	var festa: Variant = _andate.back()[1] if not _andate.is_empty() else null
 	_finisci(n)
+	check(festa is Dictionary and festa.get("dopo", "") == "fine_stagione" and festa.get("dopo_arg") == stagione,
+		"la festa sa dove andare dopo")
+	if festa is Dictionary:
+		_inizia(_carriera())   # _finisci ha tolto la deviazione: senza, avanti() andrebbe alla schermata vera
+		var f := _apri("festa_coppa", festa)
+		var testi := ""
+		for l in f.corpo.find_children("*", "Label", true, false):
+			testi += (l as Label).text + "|"
+		check(testi.contains("PROMOSSI!"), "scritta della promozione: " + testi)
+		f.avanti()
+		f.avanti()   # una volta sola
+		eq(_andate.size(), 1, "un solo cambio di schermata")
+		eq(_andate.back()[0] if not _andate.is_empty() else "", "fine_stagione", "dopo la festa il riepilogo")
+		_finisci(f)
+	# fuori dalle prime 3: dritti al riepilogo
+	_inizia(_carriera())
+	var st5 := {"pos": 5, "prize": 40, "bonus": 0, "outcome": "stay", "div": 1, "newDiv": 1}
+	var n5 := _apri("dopo_partita", {"esito": {"gol_a": 0, "gol_b": 0, "marcatori": [], "statistiche": {}, "me": 0},
+		"res": {"income": 70, "wages": 20, "grown": [], "others": [], "season": st5}, "titolo": "Giornata 18", "tipo": "campionato"})
+	var b5: Button = null
+	for b in n5.corpo.find_children("*", "Button", true, false):
+		b5 = b
+	if b5 != null:
+		b5.pressed.emit()
+	eq(_andate.back()[0] if not _andate.is_empty() else "", "fine_stagione", "5° posto: niente festa")
+	_finisci(n5)
 	return done()
 
 

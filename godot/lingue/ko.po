@@ -5164,3 +5164,15 @@ msgstr "v%s · "
 
 msgid "✓ Arrivato al PC"
 msgstr "✓ PC에 도착함"
+
+msgid "CHAMPIONS VINTA!"
+msgstr "챔피언스 우승!"
+
+msgid "%d° POSTO"
+msgstr "%d위"
+
+msgid "La coppa più importante"
+msgstr "가장 중요한 트로피"
+
+msgid "%s · %d° posto"
+msgstr "%s · %d위"

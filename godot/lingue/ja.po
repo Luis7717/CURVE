@@ -5165,3 +5165,15 @@ msgstr "v%s · "
 
 msgid "✓ Arrivato al PC"
 msgstr "✓ PCに届きました"
+
+msgid "CHAMPIONS VINTA!"
+msgstr "チャンピオンズ制覇！"
+
+msgid "%d° POSTO"
+msgstr "%d位"
+
+msgid "La coppa più importante"
+msgstr "最高峰のトロフィー"
+
+msgid "%s · %d° posto"
+msgstr "%s · %d位"
