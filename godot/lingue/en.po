@@ -54,9 +54,6 @@ msgstr " · [color=#ff7079]full: discard someone[/color]"
 msgid " · abbandonata"
 msgstr " · forfeited"
 
-msgid " · energia %d%%"
-msgstr " · energy %d%%"
-
 msgid " · forza %d"
 msgstr " · strength %d"
 
@@ -324,7 +321,6 @@ msgstr "Tight"
 msgid "Aeroplano"
 msgstr "Airplane"
 
-
 msgid "Afro"
 msgstr "Afro"
 
@@ -477,7 +473,6 @@ msgstr "Silver"
 
 msgid "Arial"
 msgstr "Arial"
-
 
 msgid "Aspetto"
 msgstr "Appearance"
@@ -1349,8 +1344,6 @@ msgstr "Heterochromia blue and brown"
 msgid "Eterocromia verde e nocciola"
 msgstr "Heterochromia green and hazel"
 
-
-
 msgid "F. Zanella"
 msgstr "F. Zanella"
 
@@ -1515,7 +1508,6 @@ msgstr "Fortitudo"
 
 msgid "Forza %d → [font_size=20][color=%s][b]%d[/b][/color][/font_size]"
 msgstr "Strength %d → [font_size=20][color=%s][b]%d[/b][/color][/font_size]"
-
 
 msgid "Frangia"
 msgstr "Fringe"
@@ -1781,7 +1773,6 @@ msgstr "Late runs into the box"
 msgid "Intervallo"
 msgstr "Half time"
 
-
 msgid "Istruzioni"
 msgstr "Instructions"
 
@@ -1926,7 +1917,6 @@ msgstr "Big screen"
 msgid "Medio"
 msgstr "Average"
 
-
 msgid "Menlo"
 msgstr "Menlo"
 
@@ -2055,7 +2045,6 @@ msgstr "Not a duplicate"
 
 msgid "Nord"
 msgstr "Nord"
-
 
 msgid "Normale"
 msgstr "Normal"
@@ -2338,7 +2327,6 @@ msgstr "Traditional keeper"
 
 msgid "Portiere libero"
 msgstr "Sweeper keeper"
-
 
 msgid "Possesso"
 msgstr "Possession"
@@ -3039,7 +3027,6 @@ msgstr "Runs into the gap between the opposing full-back and center-back."
 msgid "Sud"
 msgstr "Sud"
 
-
 msgid "Suola"
 msgstr "Sole roll"
 
@@ -3438,9 +3425,6 @@ msgstr "[b]%s[/b] offers [color=#4aeb9f][b]%s[/b][/color] · %s"
 
 msgid "[b]%s[/b] · %s"
 msgstr "[b]%s[/b] · %s"
-
-msgid "[b]Energia:[/b] il campione riparte al 100%%; gli altri recuperano %d punti, %d chi ha riposato (vedi la barretta in Rosa)."
-msgstr "[b]Energy:[/b] your champion starts again at 100%%; the others recover %d points, %d those who rested (see the bar in Squad)."
 
 msgid "[center]%s [color=%s][b]%s[/b][/color][/center]"
 msgstr "[center]%s [color=%s][b]%s[/b][/color][/center]"
@@ -4020,7 +4004,6 @@ msgstr "The goalkeeper: automatic, or manual if you want to save shots yourself.
 
 msgid "La lingua del gioco."
 msgstr "The game's language."
-
 
 msgid "La prossima partita ha il bordo giallo. Sopra ci sono i risultati di quelle giocate."
 msgstr "The next match has a yellow border. Above it are the results of the ones already played."
@@ -4955,9 +4938,6 @@ msgstr "Main role"
 msgid "Seconda scelta"
 msgstr "Second choice"
 
-msgid "energia %d%%"
-msgstr "energy %d%%"
-
 msgid "PostoVuoto%d"
 msgstr "PostoVuoto%d"
 
@@ -5051,17 +5031,11 @@ msgstr "The usual zones of the role."
 msgid "REPORT"
 msgstr "REPORT"
 
-
-
-
-
 msgid "SALVA REPORT"
 msgstr "SAVE REPORT"
 
-
 msgid "Report non salvato: riprova"
 msgstr "Report not saved: try again"
-
 
 msgid "ZXCVBNM,.?"
 msgstr "ZXCVBNM,.?"
@@ -5074,7 +5048,6 @@ msgstr "Report"
 
 msgid "Report salvati: %d"
 msgstr "Reports saved: %d"
-
 
 msgid "Report salvato"
 msgstr "Report saved"
@@ -5177,3 +5150,21 @@ msgstr "The biggest trophy of all"
 
 msgid "%s · %d° posto"
 msgstr "%s · place %d"
+
+msgid "Scarica il log"
+msgstr "Download the log"
+
+msgid "Log"
+msgstr "Log"
+
+msgid "Log salvato"
+msgstr "Log saved"
+
+msgid "Log copiato: incollalo in un messaggio"
+msgstr "Log copied: paste it into a message"
+
+msgid "Log copiato e messo nei Report salvati"
+msgstr "Log copied and added to Saved reports"
+
+msgid "Se il gioco va a scatti, si blocca o si chiude da solo, riaprilo, scarica questo file e mandalo a chi ha fatto il gioco: dice cosa è successo. Dentro ci sono solo il modello del telefono e quello che ha fatto il gioco."
+msgstr "If the game stutters, freezes or closes by itself, reopen it, download this file and send it to the game's creator: it tells what happened. It only contains the phone model and what the game did."

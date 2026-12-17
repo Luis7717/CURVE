@@ -383,7 +383,10 @@ func _moveRunning(p: R.Player, dt: float, b: R.Ball) -> void:
 	p.fx /= n
 	p.fy /= n
 	p.phase += v * dt * 1.9
-	# stanchezza: correndo l'energia cala (più in fretta con meno `fis` = resistenza, e nello scatto); vmax() la usa
+	# stanchezza: correndo l'energia cala (più in fretta con meno `fis` = resistenza, e nello scatto); vmax() la usa.
+	# Nel gioco ("rifiniture") nessuno si stanca (Luis 2026-12-17: "falli giocare sempre a energia piena, tutti")
+	if rifiniture:
+		return
 	if v < RECOVER_V:
 		p.energy = minf(1.0, p.energy + RECOVER_RATE * dt)
 	else:

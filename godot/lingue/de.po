@@ -54,9 +54,6 @@ msgstr " · [color=#ff7079]voll: gib jemanden ab[/color]"
 msgid " · abbandonata"
 msgstr " · abgebrochen"
 
-msgid " · energia %d%%"
-msgstr " · Energie %d%%"
-
 msgid " · forza %d"
 msgstr " · Stärke %d"
 
@@ -345,7 +342,6 @@ msgstr "Eng"
 msgid "Aeroplano"
 msgstr "Flugzeug"
 
-
 msgid "Afro"
 msgstr "Afro"
 
@@ -513,7 +509,6 @@ msgstr "Silber"
 
 msgid "Arial"
 msgstr "Arial"
-
 
 msgid "Aspetto"
 msgstr "Aussehen"
@@ -1427,8 +1422,6 @@ msgstr "Zweifarbig hellblau/braun"
 msgid "Eterocromia verde e nocciola"
 msgstr "Zweifarbig grün/hasel"
 
-
-
 msgid "F. Zanella"
 msgstr "F. Zanella"
 
@@ -1599,7 +1592,6 @@ msgstr "Stärke"
 
 msgid "Forza %d → [font_size=20][color=%s][b]%d[/b][/color][/font_size]"
 msgstr "Stärke %d → [font_size=20][color=%s][b]%d[/b][/color][/font_size]"
-
 
 msgid "Frangia"
 msgstr "Pony"
@@ -1886,7 +1878,6 @@ msgstr "Abfangen"
 msgid "Intervallo"
 msgstr "Halbzeit"
 
-
 msgid "Istruzioni"
 msgstr "Anweisungen"
 
@@ -2052,7 +2043,6 @@ msgstr "Defensives Mittelfeld"
 msgid "Medio"
 msgstr "Mittel"
 
-
 msgid "Menlo"
 msgstr "Menlo"
 
@@ -2187,7 +2177,6 @@ msgstr "Kein Duplikat"
 
 msgid "Nord"
 msgstr "Nord"
-
 
 msgid "Normale"
 msgstr "Normal"
@@ -2482,7 +2471,6 @@ msgstr "Klassischer TW"
 
 msgid "Portiere libero"
 msgstr "Mitspielender TW"
-
 
 msgid "Possesso"
 msgstr "Ballbesitz"
@@ -3231,7 +3219,6 @@ msgstr "Stößt zwischen AV und IV des Gegners."
 msgid "Sud"
 msgstr "Sud"
 
-
 msgid "Suola"
 msgstr "Sohle"
 
@@ -3652,9 +3639,6 @@ msgstr "[b]%s[/b] bietet [color=#4aeb9f][b]%s[/b][/color] · %s"
 msgid "[b]%s[/b] · %s"
 msgstr "[b]%s[/b] · %s"
 
-msgid "[b]Energia:[/b] il campione riparte al 100%%; gli altri recuperano %d punti, %d chi ha riposato (vedi la barretta in Rosa)."
-msgstr "[b]Energie:[/b] Dein Star startet wieder mit 100%%; die anderen erholen sich um %d Punkte, %d wer pausiert hat (siehe Balken im Kader)."
-
 msgid "[center]%s [color=%s][b]%s[/b][/color][/center]"
 msgstr "[center]%s [color=%s][b]%s[/b][/color][/center]"
 
@@ -4020,7 +4004,6 @@ msgstr "Der Torwart: automatisch oder manuell, wenn du selbst halten willst."
 
 msgid "La lingua del gioco."
 msgstr "Die Sprache des Spiels."
-
 
 msgid "La prossima partita ha il bordo giallo. Sopra ci sono i risultati di quelle giocate."
 msgstr "Das nächste Spiel hat einen gelben Rand. Darüber stehen die Ergebnisse der gespielten Spiele."
@@ -4955,9 +4938,6 @@ msgstr "Hauptposition"
 msgid "Seconda scelta"
 msgstr "Zweite Wahl"
 
-msgid "energia %d%%"
-msgstr "Energie %d%%"
-
 msgid "PostoVuoto%d"
 msgstr "PostoVuoto%d"
 
@@ -5051,17 +5031,11 @@ msgstr "Die üblichen Zonen der Position."
 msgid "REPORT"
 msgstr "MELDEN"
 
-
-
-
-
 msgid "SALVA REPORT"
 msgstr "MELDUNG SPEICHERN"
 
-
 msgid "Report non salvato: riprova"
 msgstr "Meldung nicht gespeichert: versuch es nochmal"
-
 
 msgid "ZXCVBNM,.?"
 msgstr "ZXCVBNM,.?"
@@ -5074,7 +5048,6 @@ msgstr "Melden"
 
 msgid "Report salvati: %d"
 msgstr "Gespeicherte Meldungen: %d"
-
 
 msgid "Report salvato"
 msgstr "Meldung gespeichert"
@@ -5177,3 +5150,21 @@ msgstr "Der wichtigste Pokal"
 
 msgid "%s · %d° posto"
 msgstr "%s · %d. Platz"
+
+msgid "Scarica il log"
+msgstr "Protokoll herunterladen"
+
+msgid "Log"
+msgstr "Protokoll"
+
+msgid "Log salvato"
+msgstr "Protokoll gespeichert"
+
+msgid "Log copiato: incollalo in un messaggio"
+msgstr "Protokoll kopiert: füge es in eine Nachricht ein"
+
+msgid "Log copiato e messo nei Report salvati"
+msgstr "Protokoll kopiert und zu den gespeicherten Berichten hinzugefügt"
+
+msgid "Se il gioco va a scatti, si blocca o si chiude da solo, riaprilo, scarica questo file e mandalo a chi ha fatto il gioco: dice cosa è successo. Dentro ci sono solo il modello del telefono e quello che ha fatto il gioco."
+msgstr "Wenn das Spiel ruckelt, einfriert oder sich von selbst schließt, öffne es wieder, lade diese Datei herunter und schicke sie an den Entwickler: Sie zeigt, was passiert ist. Sie enthält nur das Telefonmodell und was das Spiel gemacht hat."

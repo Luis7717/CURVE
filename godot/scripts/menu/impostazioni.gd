@@ -80,8 +80,23 @@ func costruisci() -> void:
 	var rep := U.bottone(Lingua.t("Report salvati (%d)") % n_report, "", func() -> void: vai("report_salvati"), 48)
 	rep.name = "TastoReportSalvati"
 	corpo.add_child(rep)
+	# log dell'app (Luis 2026-12-17): lag, blocchi e crash (diario_app.gd)
+	corpo.add_child(U.sezione("Log"))
+	var lg := U.bottone("Scarica il log", "", _scarica_log, 48)
+	lg.name = "TastoScaricaLog"
+	corpo.add_child(lg)
+	corpo.add_child(U.paragrafo("Se il gioco va a scatti, si blocca o si chiude da solo, riaprilo, scarica questo file e mandalo a chi ha fatto il gioco: dice cosa è successo. Dentro ci sono solo il modello del telefono e quello che ha fatto il gioco.", 12.5, T.DIM, T.PESO_MEDIO))
 	# numero della versione (Luis 2026-12-01: "così almeno riesco a capire" se l'app si è aggiornata)
 	corpo.add_child(U.testo(Lingua.t("Versione %s") % versione(), 13.0, T.TXT, T.PESO_MEDIO, HORIZONTAL_ALIGNMENT_CENTER))
+
+
+func _scarica_log() -> void:
+	var d := DiarioApp.di(get_tree())
+	if d == null:
+		return
+	ScaricaLog.avvia(d, func(testo: String) -> void:
+		if is_inside_tree():
+			toast(testo))
 
 
 ## numero della versione dell'app (application/config/version di project.godot, uguale a short_version dell'IPA)

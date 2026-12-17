@@ -166,11 +166,8 @@ func test_campione_non_si_infortuna() -> bool:
 	var c := _carriera()
 	var ch: Dictionary = c.addChampion({"name": "Campione", "ruolo": "ATT", "look": {}, "num": 10})
 	var inf := {}
-	var forma := {}
-	for k in 300: # con un rischio altissimo (forma a zero) gli altri si fanno male, il campione mai
-		for p: Dictionary in c.s.squad:
-			forma[str(p.id)] = 0
-		Forma.giornata(c.s.squad, c.s.lineup.duplicate(), forma, inf, func() -> float: return 0.0)
+	for k in 300: # coi numeri più sfortunati gli altri si fanno male, il campione mai
+		Forma.giornata(c.s.squad, c.s.lineup.duplicate(), inf, func() -> float: return 0.0)
 	check(not inf.has(str(ch.id)), "il campione non salta partite")
 	check(inf.size() > 0, "gli altri sì")
 	c.s.infortuni[str(ch.id)] = 3 # salvataggio vecchio col campione infortunato

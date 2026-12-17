@@ -86,3 +86,15 @@ func test_stanchezza_nei_passi_del_motore_e_senza_rifiniture() -> bool:
 	m2.step(DT)
 	near(q.st.tir, t1, 1e-9, "senza rifiniture niente")
 	return done()
+
+
+# Luis 2026-12-17: "eliminami l'energia dei giocatori, falli giocare sempre a energia piena, tutti"
+func test_nel_gioco_nessuno_si_stanca() -> bool:
+	var m := _scena()
+	for i in 600:
+		m.step(DT)
+	for tm in 2:
+		for p: R.Player in m.team(tm):
+			eq(p.energy, 1.0, "squadra %d, giocatore %d: energia piena dopo %d passi" % [tm, p.i, 600])
+			eq(p.fatK, 1.0, "statistiche piene")
+	return done()

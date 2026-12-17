@@ -54,9 +54,6 @@ msgstr " · [color=#ff7079]plein : écarte quelqu'un[/color]"
 msgid " · abbandonata"
 msgstr " · abandonné"
 
-msgid " · energia %d%%"
-msgstr " · énergie %d%%"
-
 msgid " · forza %d"
 msgstr " · force %d"
 
@@ -324,7 +321,6 @@ msgstr "Moulant"
 msgid "Aeroplano"
 msgstr "Avion"
 
-
 msgid "Afro"
 msgstr "Afro"
 
@@ -477,7 +473,6 @@ msgstr "Argent"
 
 msgid "Arial"
 msgstr "Arial"
-
 
 msgid "Aspetto"
 msgstr "Apparence"
@@ -1349,8 +1344,6 @@ msgstr "Hétérochromie bleu et marron"
 msgid "Eterocromia verde e nocciola"
 msgstr "Hétérochromie vert et noisette"
 
-
-
 msgid "F. Zanella"
 msgstr "F. Zanella"
 
@@ -1515,7 +1508,6 @@ msgstr "Fortitudo"
 
 msgid "Forza %d → [font_size=20][color=%s][b]%d[/b][/color][/font_size]"
 msgstr "Force %d → [font_size=20][color=%s][b]%d[/b][/color][/font_size]"
-
 
 msgid "Frangia"
 msgstr "Frange"
@@ -1781,7 +1773,6 @@ msgstr "Appels dans la surface"
 msgid "Intervallo"
 msgstr "Mi-temps"
 
-
 msgid "Istruzioni"
 msgstr "Consignes"
 
@@ -1926,7 +1917,6 @@ msgstr "Maxischermo"
 msgid "Medio"
 msgstr "Moyen"
 
-
 msgid "Menlo"
 msgstr "Menlo"
 
@@ -2055,7 +2045,6 @@ msgstr "Ce n'est pas un doublon"
 
 msgid "Nord"
 msgstr "Nord"
-
 
 msgid "Normale"
 msgstr "Normal"
@@ -2338,7 +2327,6 @@ msgstr "Gardien classique"
 
 msgid "Portiere libero"
 msgstr "Gardien libéro"
-
 
 msgid "Possesso"
 msgstr "Possession"
@@ -3039,7 +3027,6 @@ msgstr "Il s'infiltre entre le latéral et le central adverses."
 msgid "Sud"
 msgstr "Sud"
 
-
 msgid "Suola"
 msgstr "Semelle"
 
@@ -3438,9 +3425,6 @@ msgstr "[b]%s[/b] offre [color=#4aeb9f][b]%s[/b][/color] · %s"
 
 msgid "[b]%s[/b] · %s"
 msgstr "[b]%s[/b] · %s"
-
-msgid "[b]Energia:[/b] il campione riparte al 100%%; gli altri recuperano %d punti, %d chi ha riposato (vedi la barretta in Rosa)."
-msgstr "[b]Énergie :[/b] le champion repart à 100%% ; les autres récupèrent %d points, %d pour ceux qui se sont reposés (voir la barre dans Effectif)."
 
 msgid "[center]%s [color=%s][b]%s[/b][/color][/center]"
 msgstr "[center]%s [color=%s][b]%s[/b][/color][/center]"
@@ -4020,7 +4004,6 @@ msgstr "Le gardien : automatique, ou manuel si tu veux arrêter les tirs toi-mê
 
 msgid "La lingua del gioco."
 msgstr "La langue du jeu."
-
 
 msgid "La prossima partita ha il bordo giallo. Sopra ci sono i risultati di quelle giocate."
 msgstr "Le prochain match a le bord jaune. Au-dessus, les résultats des matchs joués."
@@ -4955,9 +4938,6 @@ msgstr "Poste principal"
 msgid "Seconda scelta"
 msgstr "Second choix"
 
-msgid "energia %d%%"
-msgstr "énergie %d%%"
-
 msgid "PostoVuoto%d"
 msgstr "PostoVuoto%d"
 
@@ -5051,17 +5031,11 @@ msgstr "Les zones habituelles du poste."
 msgid "REPORT"
 msgstr "SIGNALER"
 
-
-
-
-
 msgid "SALVA REPORT"
 msgstr "ENREGISTRER"
 
-
 msgid "Report non salvato: riprova"
 msgstr "Signalement non enregistré : réessaie"
-
 
 msgid "ZXCVBNM,.?"
 msgstr "ZXCVBNM,.?"
@@ -5074,7 +5048,6 @@ msgstr "Signaler"
 
 msgid "Report salvati: %d"
 msgstr "Signalements enregistrés : %d"
-
 
 msgid "Report salvato"
 msgstr "Signalement enregistré"
@@ -5177,3 +5150,21 @@ msgstr "Le trophée le plus prestigieux"
 
 msgid "%s · %d° posto"
 msgstr "%s · %dᵉ place"
+
+msgid "Scarica il log"
+msgstr "Télécharger le journal"
+
+msgid "Log"
+msgstr "Journal"
+
+msgid "Log salvato"
+msgstr "Journal enregistré"
+
+msgid "Log copiato: incollalo in un messaggio"
+msgstr "Journal copié : colle-le dans un message"
+
+msgid "Log copiato e messo nei Report salvati"
+msgstr "Journal copié et ajouté aux rapports enregistrés"
+
+msgid "Se il gioco va a scatti, si blocca o si chiude da solo, riaprilo, scarica questo file e mandalo a chi ha fatto il gioco: dice cosa è successo. Dentro ci sono solo il modello del telefono e quello che ha fatto il gioco."
+msgstr "Si le jeu saccade, se bloque ou se ferme tout seul, rouvre-le, télécharge ce fichier et envoie-le au créateur du jeu : il indique ce qui s'est passé. Il contient seulement le modèle du téléphone et ce que le jeu a fait."

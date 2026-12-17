@@ -54,9 +54,6 @@ msgstr " · [color=#ff7079]満員: 誰かを放出しよう[/color]"
 msgid " · abbandonata"
 msgstr " · 棄権"
 
-msgid " · energia %d%%"
-msgstr " · 体力 %d%%"
-
 msgid " · forza %d"
 msgstr " · 戦力 %d"
 
@@ -324,7 +321,6 @@ msgstr "タイト"
 msgid "Aeroplano"
 msgstr "飛行機"
 
-
 msgid "Afro"
 msgstr "アフロ"
 
@@ -477,7 +473,6 @@ msgstr "シルバー"
 
 msgid "Arial"
 msgstr "Arial"
-
 
 msgid "Aspetto"
 msgstr "外見"
@@ -1349,8 +1344,6 @@ msgstr "オッドアイ 水色と茶"
 msgid "Eterocromia verde e nocciola"
 msgstr "オッドアイ 緑とヘーゼル"
 
-
-
 msgid "F. Zanella"
 msgstr "F. Zanella"
 
@@ -1515,7 +1508,6 @@ msgstr "Fortitudo"
 
 msgid "Forza %d → [font_size=20][color=%s][b]%d[/b][/color][/font_size]"
 msgstr "戦力 %d → [font_size=20][color=%s][b]%d[/b][/color][/font_size]"
-
 
 msgid "Frangia"
 msgstr "前髪"
@@ -1781,7 +1773,6 @@ msgstr "エリアへの侵入"
 msgid "Intervallo"
 msgstr "ハーフタイム"
 
-
 msgid "Istruzioni"
 msgstr "指示"
 
@@ -1926,7 +1917,6 @@ msgstr "Maxischermo"
 msgid "Medio"
 msgstr "普通"
 
-
 msgid "Menlo"
 msgstr "Menlo"
 
@@ -2055,7 +2045,6 @@ msgstr "重複ではありません"
 
 msgid "Nord"
 msgstr "Nord"
-
 
 msgid "Normale"
 msgstr "普通"
@@ -2338,7 +2327,6 @@ msgstr "クラシックGK"
 
 msgid "Portiere libero"
 msgstr "スイーパーGK"
-
 
 msgid "Possesso"
 msgstr "ポゼッション"
@@ -3039,7 +3027,6 @@ msgstr "相手のSBとCBの間に絞る。"
 msgid "Sud"
 msgstr "Sud"
 
-
 msgid "Suola"
 msgstr "足裏"
 
@@ -3438,9 +3425,6 @@ msgstr "[b]%s[/b]が[color=#4aeb9f][b]%s[/b][/color]を提示 · %s"
 
 msgid "[b]%s[/b] · %s"
 msgstr "[b]%s[/b] · %s"
-
-msgid "[b]Energia:[/b] il campione riparte al 100%%; gli altri recuperano %d punti, %d chi ha riposato (vedi la barretta in Rosa)."
-msgstr "[b]体力:[/b] エースは100%%で再スタート。他の選手は%d回復、休んだ選手は%d回復(スカッドのバーを確認)。"
 
 msgid "[center]%s [color=%s][b]%s[/b][/color][/center]"
 msgstr "[center]%s [color=%s][b]%s[/b][/color][/center]"
@@ -4020,7 +4004,6 @@ msgstr "ゴールキーパー：自動、または自分でセーブしたいな
 
 msgid "La lingua del gioco."
 msgstr "ゲームの言語。"
-
 
 msgid "La prossima partita ha il bordo giallo. Sopra ci sono i risultati di quelle giocate."
 msgstr "次の試合は黄色の枠。その上は終わった試合の結果。"
@@ -4955,9 +4938,6 @@ msgstr "メインポジション"
 msgid "Seconda scelta"
 msgstr "サブポジション"
 
-msgid "energia %d%%"
-msgstr "体力 %d%%"
-
 msgid "PostoVuoto%d"
 msgstr "PostoVuoto%d"
 
@@ -5051,17 +5031,11 @@ msgstr "ポジションのいつものエリア。"
 msgid "REPORT"
 msgstr "レポート"
 
-
-
-
-
 msgid "SALVA REPORT"
 msgstr "レポートを保存"
 
-
 msgid "Report non salvato: riprova"
 msgstr "レポートを保存できませんでした：もう一度"
-
 
 msgid "ZXCVBNM,.?"
 msgstr "ZXCVBNM,.?"
@@ -5074,7 +5048,6 @@ msgstr "レポート"
 
 msgid "Report salvati: %d"
 msgstr "保存したレポート：%d"
-
 
 msgid "Report salvato"
 msgstr "レポートを保存しました"
@@ -5177,3 +5150,21 @@ msgstr "最高峰のトロフィー"
 
 msgid "%s · %d° posto"
 msgstr "%s · %d位"
+
+msgid "Scarica il log"
+msgstr "ログをダウンロード"
+
+msgid "Log"
+msgstr "ログ"
+
+msgid "Log salvato"
+msgstr "ログを保存しました"
+
+msgid "Log copiato: incollalo in un messaggio"
+msgstr "ログをコピーしました。メッセージに貼り付けてください"
+
+msgid "Log copiato e messo nei Report salvati"
+msgstr "ログをコピーし、保存済みレポートに追加しました"
+
+msgid "Se il gioco va a scatti, si blocca o si chiude da solo, riaprilo, scarica questo file e mandalo a chi ha fatto il gioco: dice cosa è successo. Dentro ci sono solo il modello del telefono e quello che ha fatto il gioco."
+msgstr "ゲームがカクつく、固まる、勝手に終了する場合は、開き直してこのファイルをダウンロードし、ゲームの制作者に送ってください。何が起きたかがわかります。含まれるのは端末の機種名とゲームの動作記録だけです。"

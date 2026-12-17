@@ -82,6 +82,7 @@ func _ready() -> void:
 		if arg.begins_with("--"):
 			var parti := arg.substr(2).split("=", true, 1)
 			opzioni[parti[0]] = parti[1] if parti.size() > 1 else "1"
+	_avvia_diario()
 	carriera = CarrieraScript.new()
 	if opzioni.has("salvataggio"):
 		carriera.percorso = opzioni.salvataggio
@@ -234,7 +235,7 @@ func _partita(tipo: String, avversario: Dictionary, titolo: String, durata: floa
 	if schermata == "partita":
 		return # doppio tocco sul tasto: la partita sta già partendo
 	var s: Dictionary = carriera.s
-	# squadraPartita: niente infortunati, chi è giù di forma parte stanco
+	# squadraPartita: niente infortunati, tutti a energia piena
 	var opz := {"squadra_a": carriera.squadraPartita(), "squadra_b": avversario, "me": 0, "tipo": tipo,
 		"durata_tempo": durata, "seme": randi() % 1000000000, "titolo": titolo, "autoGk": Carriera.portiere_auto(s.settings, tipo),
 		"derby": derby, "nomi": NomiGiocatori.modo_valido(s.settings.get("nomi"))}
@@ -252,6 +253,7 @@ func _partita(tipo: String, avversario: Dictionary, titolo: String, durata: floa
 	opz.merge(extra)
 	s.tut = int(s.get("tut", 0)) + 1 # partite iniziate (come il web)
 	carriera.save()
+	_segna("INIZIO", "partita %s · %s · tempo %d s" % [tipo, titolo, int(durata)])
 	var scena: Node = (load(SCENA_PARTITA) as PackedScene).instantiate()
 	scena.avvia(opz)
 	scena.finita.connect(_fine_partita.bind(titolo))
@@ -265,6 +267,7 @@ func _partita(tipo: String, avversario: Dictionary, titolo: String, durata: floa
 # fischio finale o "Esci": il risultato si registra subito; la schermata cambia con "Continua" (o subito se si esce)
 func _fine_partita(esito: Dictionary, titolo: String) -> void:
 	var tipo: String = esito.tipo
+	_segna("FISCHIO", "partita finita: %s · %s%s" % [tipo, titolo, " · abbandonata" if esito.get("abbandonata", false) else ""])
 	if tipo == "allenamento":
 		if esito.get("completato", false): # allenamento finito (come il web: tutDone)
 			carriera.s.tutDone = true
@@ -329,6 +332,23 @@ static func _marcatori_per_me(log: Array, me: int) -> Array:
 		var c := g.duplicate()
 		c.team = 1 - int(g.team)
 		return c)
+
+
+# diario dell'app (Luis 2026-12-17, diario_app.gd): il log da scaricare dalle Impostazioni. Senza schermo (test) solo
+# con --diario
+func _avvia_diario() -> void:
+	if DisplayServer.get_name() == "headless" and not opzioni.has("diario"):
+		return
+	var d := DiarioApp.new()
+	add_child(d)
+	d.avvia()
+	schermata_cambiata.connect(func(nome: String) -> void: d.schermata(nome))
+
+
+func _segna(cosa: String, testo: String) -> void:
+	var d := DiarioApp.di(get_tree())
+	if d != null:
+		d.scrivi(cosa, testo)
 
 
 # sostituisce la scena corrente con `n`

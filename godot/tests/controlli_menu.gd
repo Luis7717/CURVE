@@ -805,6 +805,8 @@ func test_impostazioni_salvate_subito() -> bool:
 	n._imposta("nomi", "pallone")
 	eq(c.s.settings.nomi, "pallone", "nomi: solo pallone e controllato")
 	check(FileAccess.file_exists(SALVA), "salvato su file")
+	var lg := n.find_child("TastoScaricaLog", true, false) as Button
+	check(lg != null and not lg.disabled, "in fondo c'è Scarica il log (Luis 2026-12-17)")
 	_finisci(n)
 	return done()
 

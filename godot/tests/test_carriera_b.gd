@@ -200,28 +200,14 @@ func test_derby_pubblico_e_audio_piu_rumorosi() -> bool:
 
 
 # ---------------------------------------------------------------- 9. forma e infortuni
-func test_forma_cala_giocando_e_risale_riposando() -> bool:
-	eq(Forma.energia(100), 1.0, "in forma: energia piena")
-	eq(Forma.energia(80), 1.0, "fino a 80 niente stanchezza")
-	near(Forma.energia(0), Forma.ENERGIA_MIN, 1e-9, "forma 0: energia minima")
-	check(Forma.rischio(20) > Forma.rischio(100) * 3, "più rischio da stanchi")
-	var squad := [{"id": 1, "name": "A", "fis": 60}, {"id": 2, "name": "B", "fis": 60}]
-	var forma := {"1": 70, "2": 70}
-	var inf := {}
-	Forma.giornata(squad, [1], forma, inf, func() -> float: return 0.99)
-	eq(forma["1"], 70 - 11 + Forma.RECUPERO, "chi gioca cala")
-	eq(forma["2"], mini(100, 70 + Forma.RECUPERO_RIPOSO + Forma.RECUPERO), "chi riposa risale")
-	return done()
-
-
 func test_infortuni_con_seme_e_durata_in_giornate() -> bool:
 	var squad := [{"id": 1, "name": "A", "fis": 60}]
 	var inf := {}
-	var nuovi := Forma.giornata(squad, [1], {"1": 30}, inf, func() -> float: return 0.0)
+	var nuovi := Forma.giornata(squad, [1], inf, func() -> float: return 0.0)
 	eq(nuovi.size(), 1, "con un numero piccolo si fa male")
 	var g := int(inf["1"])
 	check(g >= 1 and g <= 2, "durata 1..2 giornate col primo numero (%d)" % g)
-	Forma.giornata(squad, [], {"1": 30}, inf, func() -> float: return 0.99)
+	Forma.giornata(squad, [], inf, func() -> float: return 0.99)
 	eq(int(inf.get("1", 0)), g - 1, "una giornata saltata")
 	# due carriere uguali = stessi infortuni
 	var a := _stagione_infortuni(31)
@@ -242,11 +228,10 @@ func _stagione_infortuni(seme: int) -> Array:
 	return tutti
 
 
-func test_infortunati_fuori_dalla_formazione_e_squadra_stanca() -> bool:
+func test_infortunati_fuori_dalla_formazione() -> bool:
 	var c := _nuova("rosa.json")
 	var titolare: int = c.s.lineup[9]
 	c.s.infortuni[str(titolare)] = 2
-	c.s.forma[str(c.s.lineup[3])] = 40
 	var cambi := c.schieraSani()
 	check(not c.s.lineup.has(titolare), "l'infortunato esce dalla formazione")
 	eq(cambi.size(), 1, "un cambio della CPU")
@@ -258,9 +243,6 @@ func test_infortunati_fuori_dalla_formazione_e_squadra_stanca() -> bool:
 	eq(t.players.size(), 11, "11 titolari")
 	check(t.players.all(func(p: Dictionary) -> bool: return c.infortunio(p.id) == 0), "nessun infortunato in campo")
 	check(not t.bench.any(func(p: Dictionary) -> bool: return p.id == titolare), "né in panchina")
-	near(float(t.players[3].get("energy0", 1.0)), Forma.energia(40), 1e-9, "chi è giù di forma parte stanco")
-	check(not t.players[0].has("energy0"), "chi è in forma no")
-	check(not c.player(c.s.lineup[3]).has("energy0"), "lo stato della carriera non cambia (copie)")
 	c.autoLineup()
 	check(not c.s.lineup.has(titolare), "neanche i Migliori 11 lo schierano")
 	c.reset()
@@ -279,7 +261,6 @@ func test_salvataggio_vecchio_senza_campi_nuovi_si_carica() -> bool:
 	check(c2.load(), "il salvataggio vecchio si carica")
 	for k: String in CarrieraScript.CHIAVI_GODOT:
 		check(c2.s.has(k), "campo nuovo %s con valore predefinito" % k)
-	eq(c2.forma_di(c2.s.squad[0].id), 100, "forma piena")
 	eq(c2.infortunio(c2.s.squad[0].id), 0, "nessun infortunio")
 	check(c2.s.divs[c2.div()].has(c2.s.rivale), "rivale scelta")
 	var res := c2.dopoPartita(c2.finishMatch(1, 0, []), {"gol_a": 1, "gol_b": 0, "me": 0})
@@ -323,27 +304,25 @@ func test_salva_e_ricarica_coi_campi_nuovi() -> bool:
 	c2.percorso = c.percorso
 	c2.load()
 	eq(JS.diff(c2.s, c.s), "", "stato uguale dopo il caricamento")
-	eq(typeof(c2.s.forma.values()[0]), TYPE_INT, "la forma resta intera")
 	c.reset()
 	return done()
 
 
-# Luis 2026-11-25: "Il campione parte sempre al 100%, durante la partita si stanca come gli altri ma poi riparte da
-# quella dopo al 100%"
-func test_campione_sempre_al_100() -> bool:
-	var squad := [{"id": 1, "name": "Campione", "fis": 60, "champ": true}, {"id": 2, "name": "Altro", "fis": 60}]
-	var forma := {"1": 100, "2": 100}
-	for i in 10:
-		Forma.giornata(squad, [1, 2], forma, {}, func() -> float: return 0.99)
-	eq(forma["1"], Forma.FORMA_MAX, "dopo 10 partite il campione è ancora al 100")
-	check(int(forma["2"]) < Forma.ENERGIA_DA, "gli altri si stancano: %d" % int(forma["2"]))
-	var c := _nuova("campione_100.json")
-	var ch := _campione(c)
-	c.s.forma[str(ch.id)] = 20 # salvataggio vecchio col campione stanco
+# Luis 2026-12-17: "falli giocare sempre a energia piena, tutti". Salvataggio vecchio con giocatori stanchi: tutti pieni
+func test_tutti_sempre_a_energia_piena() -> bool:
+	var c := _nuova("energia_piena.json")
+	for p: Dictionary in c.s.squad:
+		c.s.forma[str(p.id)] = 20
 	var t := c.squadraPartita()
-	for p: Variant in t.players:
-		if p is Dictionary and p.id == ch.id:
-			check(not p.has("energy0"), "in partita parte con l'energia piena")
+	for p: Variant in t.players + t.bench:
+		check(not p is Dictionary or not p.has("energy0"), "in partita parte con l'energia piena")
+	for i in 4:
+		c.dopoPartita(c.finishMatch(1, 0, []), {"gol_a": 1, "gol_b": 0, "me": 0})
+	c.save()
+	var c2 := CarrieraScript.new()
+	c2.percorso = c.percorso
+	c2.load()
+	check(c2.s.forma.is_empty(), "la stanchezza dei salvataggi vecchi sparisce")
 	Salv.cancella(c.percorso)
 	return done()
 

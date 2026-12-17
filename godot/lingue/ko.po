@@ -54,9 +54,6 @@ msgstr " · [color=#ff7079]가득 참: 선수를 방출하세요[/color]"
 msgid " · abbandonata"
 msgstr " · 기권"
 
-msgid " · energia %d%%"
-msgstr " · 체력 %d%%"
-
 msgid " · forza %d"
 msgstr " · 전력 %d"
 
@@ -330,7 +327,6 @@ msgstr "슬림핏"
 msgid "Aeroplano"
 msgstr "비행기"
 
-
 msgid "Afro"
 msgstr "아프로"
 
@@ -483,7 +479,6 @@ msgstr "실버"
 
 msgid "Arial"
 msgstr "Arial"
-
 
 msgid "Aspetto"
 msgstr "외모"
@@ -1361,8 +1356,6 @@ msgstr "오드아이 하늘색·갈색"
 msgid "Eterocromia verde e nocciola"
 msgstr "오드아이 초록·담갈색"
 
-
-
 msgid "F. Zanella"
 msgstr "F. Zanella"
 
@@ -1527,7 +1520,6 @@ msgstr "Fortitudo"
 
 msgid "Forza %d → [font_size=20][color=%s][b]%d[/b][/color][/font_size]"
 msgstr "전력 %d → [font_size=20][color=%s][b]%d[/b][/color][/font_size]"
-
 
 msgid "Frangia"
 msgstr "앞머리"
@@ -1796,7 +1788,6 @@ msgstr "박스 침투"
 msgid "Intervallo"
 msgstr "하프타임"
 
-
 msgid "Istruzioni"
 msgstr "선수 지시"
 
@@ -1944,7 +1935,6 @@ msgstr "대형 스크린"
 msgid "Medio"
 msgstr "보통"
 
-
 msgid "Menlo"
 msgstr "Menlo"
 
@@ -2073,7 +2063,6 @@ msgstr "중복 카드가 아니에요"
 
 msgid "Nord"
 msgstr "북"
-
 
 msgid "Normale"
 msgstr "보통"
@@ -2359,7 +2348,6 @@ msgstr "클래식 골키퍼"
 
 msgid "Portiere libero"
 msgstr "스위퍼 키퍼"
-
 
 msgid "Possesso"
 msgstr "점유율"
@@ -3063,7 +3051,6 @@ msgstr "상대 풀백과 센터백 사이로 파고들어요."
 msgid "Sud"
 msgstr "남"
 
-
 msgid "Suola"
 msgstr "솔 롤"
 
@@ -3462,9 +3449,6 @@ msgstr "[b]%s[/b] 제안 [color=#4aeb9f][b]%s[/b][/color] · %s"
 
 msgid "[b]%s[/b] · %s"
 msgstr "[b]%s[/b] · %s"
-
-msgid "[b]Energia:[/b] il campione riparte al 100%%; gli altri recuperano %d punti, %d chi ha riposato (vedi la barretta in Rosa)."
-msgstr "[b]체력:[/b] 에이스는 100%%로 회복, 다른 선수는 %d 회복, 쉰 선수는 %d 회복 (스쿼드의 바 참고)."
 
 msgid "[center]%s [color=%s][b]%s[/b][/color][/center]"
 msgstr "[center]%s [color=%s][b]%s[/b][/color][/center]"
@@ -4019,7 +4003,6 @@ msgstr "골키퍼: 자동, 또는 직접 막고 싶다면 수동."
 
 msgid "La lingua del gioco."
 msgstr "게임 언어."
-
 
 msgid "La prossima partita ha il bordo giallo. Sopra ci sono i risultati di quelle giocate."
 msgstr "다음 경기는 노란 테두리예요. 위에는 이미 치른 경기 결과가 있어요."
@@ -4954,9 +4937,6 @@ msgstr "주 포지션"
 msgid "Seconda scelta"
 msgstr "두 번째 포지션"
 
-msgid "energia %d%%"
-msgstr "체력 %d%%"
-
 msgid "PostoVuoto%d"
 msgstr "PostoVuoto%d"
 
@@ -5050,17 +5030,11 @@ msgstr "포지션의 평소 구역."
 msgid "REPORT"
 msgstr "신고"
 
-
-
-
-
 msgid "SALVA REPORT"
 msgstr "신고 저장"
 
-
 msgid "Report non salvato: riprova"
 msgstr "신고를 저장하지 못했습니다: 다시 시도하세요"
-
 
 msgid "ZXCVBNM,.?"
 msgstr "ZXCVBNM,.?"
@@ -5073,7 +5047,6 @@ msgstr "신고"
 
 msgid "Report salvati: %d"
 msgstr "저장한 신고: %d"
-
 
 msgid "Report salvato"
 msgstr "신고 저장됨"
@@ -5176,3 +5149,21 @@ msgstr "가장 중요한 트로피"
 
 msgid "%s · %d° posto"
 msgstr "%s · %d위"
+
+msgid "Scarica il log"
+msgstr "로그 다운로드"
+
+msgid "Log"
+msgstr "로그"
+
+msgid "Log salvato"
+msgstr "로그를 저장했습니다"
+
+msgid "Log copiato: incollalo in un messaggio"
+msgstr "로그를 복사했습니다. 메시지에 붙여넣으세요"
+
+msgid "Log copiato e messo nei Report salvati"
+msgstr "로그를 복사하고 저장된 리포트에 추가했습니다"
+
+msgid "Se il gioco va a scatti, si blocca o si chiude da solo, riaprilo, scarica questo file e mandalo a chi ha fatto il gioco: dice cosa è successo. Dentro ci sono solo il modello del telefono e quello che ha fatto il gioco."
+msgstr "게임이 끊기거나 멈추거나 저절로 종료되면 다시 열어 이 파일을 다운로드한 뒤 게임 제작자에게 보내 주세요. 무슨 일이 있었는지 알 수 있습니다. 휴대폰 모델과 게임 동작 기록만 들어 있습니다."

@@ -9,8 +9,8 @@
 #                             quattro volti con barba e occhi diversi, divisa coi 3 colletti aderente e larga,
 #                             esultanza del campione) →
 #                             partita → fine partita → dopo partita → statistiche (numeri, mappa dei tiri,
-#                             pagella) → menu → classifica → rosa (con un infortunato
-#                             e un giocatore stanco) → fine stagione (con l'obiettivo della dirigenza)
+#                             pagella) → menu → classifica → rosa (con un infortunato)
+#                             → fine stagione (con l'obiettivo della dirigenza)
 #                             (da usare con --app --bot --veloce=K --tempo=SEC, finestra vera, non --headless)
 #   --prova-uscite            "Esci" dalla pausa: in campionato sconfitta 0-3 registrata, in amichevole niente
 #                             cambia e si torna al menu; stampa i controlli ed esce (codice 0 se tutti veri)
@@ -209,7 +209,7 @@ func _giro_statistiche(dir: String) -> void:
 	_controlla(_app.schermata == _app.DOPO_PARTITA, "‹ dalle statistiche: di nuovo il dopo partita")
 
 
-# schermate della fase B: obiettivo e rivale in classifica, infortunato e stanco nella Rosa, fine stagione col
+# schermate della fase B: obiettivo e rivale in classifica, infortunato nella Rosa, fine stagione col
 # giudizio della dirigenza (dati finti: lo stato della carriera torna com'era)
 func _giro_fase_b(dir: String) -> void:
 	var c: CarrieraScript = _app.carriera
@@ -225,10 +225,8 @@ func _giro_fase_b(dir: String) -> void:
 	await _attendi(ATTESA_MENU)
 	await _scatto(dir, "classifica")
 	var inf: Dictionary = c.s.infortuni.duplicate()
-	var forma: Dictionary = c.s.forma.duplicate()
 	var lineup: Array = c.s.lineup.duplicate()
 	c.s.infortuni[str(c.s.lineup[9])] = 2
-	c.s.forma[str(c.s.lineup[5])] = 45
 	_app.vai("rosa")
 	await _attendi(ATTESA_MENU)
 	await _scatto(dir, "rosa")
@@ -236,7 +234,6 @@ func _giro_fase_b(dir: String) -> void:
 	await _attendi(ATTESA_MENU)
 	await _scatto(dir, "rosa_infortunato")
 	c.s.infortuni = inf
-	c.s.forma = forma
 	c.s.lineup = lineup
 	var ob := c.obiettivo()
 	_app.vai("fine_stagione", {"pos": 2, "prize": 756, "bonus": 210, "outcome": "up", "div": 2, "newDiv": 1,

@@ -200,11 +200,12 @@
   Il **campione non si vende** (Luis 2026-11-25): `Carriera.sell` lo rifiuta e nella Rosa ha solo il tasto Aspetto.
   Il **campione non si infortuna** (Luis 2026-11-28): gli infortuni nascono solo tra le partite (`Forma.giornata`),
   per il campione si saltano (stessi numeri casuali); `novita()` toglie quelli vecchi.
-  Il **campione parte sempre al 100%** (Luis 2026-11-25): in partita si stanca come gli altri, ma tra le partite la
-  sua forma torna a 100 (`Forma.giornata`) e in `squadraPartita` non ha mai `energy0`.
-  **Energia sempre visibile** (Luis 2026-11-25, "non capisco se si sono rigenerate"): nella Rosa ogni carta ha la
-  barretta dell'energia anche piena e il pannello scrive "energia N%" (fuori partita = forma tra le partite; nella
-  Rosa della pausa = energia vera del motore, `CambiPartita.leggi_energie`); nel dopo partita una riga spiega il recupero.
+  **Niente energia, tutti sempre al massimo** (Luis 2026-12-17: "eliminami l'energia dei giocatori, falli giocare sempre a
+  energia piena, tutti"): con `rifiniture` `p.energy` resta 1 per le due squadre (`sim/motion.gd`; senza rifiniture cala
+  come nel JS), niente forma tra le partite (`s.forma` si svuota al caricamento, `energy0` non si mette più), niente
+  barretta né "energia N%" nella Rosa. Gli infortuni restano con rischio uguale per tutti (`forma.gd` `INF_BASE` 0,8% a
+  partita, prima saliva con la stanchezza). La statistica Resistenza non ha più effetto in partita. Test
+  `test_nel_gioco_nessuno_si_stanca`, `test_tutti_sempre_a_energia_piena`.
   **Crescita coi voti, solo a metà stagione** (Luis 2026-11-25, `scripts/carriera/crescita_voti.gd`): dopo ogni
   partita di campionato si segnano solo i voti in pagella (`voti.gd` → `s.voti`, da metà a metà; `media_voti(id)` per il
   mercato); le statistiche cambiano **solo a metà stagione** (dopo la 9ª giornata, `Carriera.metaStagione`,
@@ -655,7 +656,7 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   **Controllo palla** = velocità col pallone × (`CTL_V0` 0,79 + `ctl` × `CTL_V_K` 0,0023), +10% da 50 a 90 (prima +4%,
   `ctlSpd` in `sim/motion.gd`); **dribbling** = Dribbling 70% + Agilità 30% (`dribbleSkill`, `DRIB_DRB_K`/`DRIB_AGI_K`
   in `sim/duel.gd`) contro il Contrasto di chi difende, sia nella riuscita sia nella voglia dell'IA di provarci;
-  **stanchezza su tutto**: oltre alla velocità, tutte le statistiche (tranne velocità, accelerazione e Resistenza)
+  **stanchezza su tutto** (nel gioco spenta dal 2026-12-17, l'energia resta piena): oltre alla velocità, tutte le statistiche (tranne velocità, accelerazione e Resistenza)
   calano con l'energia fino a `FATICA_MAX` 15% in meno all'energia minima 0,2 (`faticaStats`, `p.fatK`, riscalate a
   passi di `FATICA_PASSO`; azzerate con un cambio). La Potenza di tiro conta poco sui gol (misura
   `tools/misura_tiri_persona.gd -- N tir pot [distanza in più]`: dentro l'area da 50 a 90 circa +3-9 punti di gol, da
@@ -1177,6 +1178,15 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   `.partita` si rigioca uguale solo col motore della sua versione (prima riga del `.txt`): con un motore cambiato
   `--rivedi` avvisa "non torna uguale"; per rigiocarlo usare un worktree temporaneo al commit di quella versione. Prova col ricevitore acceso:
   `$G --headless --path godot -s res://tools/prova_invio_report.gd -- --da=CARTELLA [--modo=udp|giro]`.
+- **Log dell'app** (Luis 2026-12-17: "mettimi nelle impostazioni in fondo un pulsante per scaricare il log, così da capire
+  cosa succede dentro le app, se si bloccano, se crashano e perché"; un amico su Android ha lag e poi crash):
+  `scripts/diario_app.gd` (`DiarioApp`, figlio di App, spento senza schermo tranne con `--diario`) scrive subito su disco
+  `user://diario/sessione_*.txt` (ultime 6): telefono, schermate, inizio/fine partita, ogni 5 s FPS, fotogramma più lento,
+  scatti e memoria (su Android anche quella del processo), errori (`Logger`), sottofondo, poca memoria e i blocchi oltre
+  `BLOCCO_S` 3 s (thread a parte). `testo()` mette in cima come è finita ogni sessione (`come_finita`) e su Android 11+ il
+  motivo dato dal sistema (`ApplicationExitInfo`, mai provato su un telefono). Impostazioni → **Scarica il log**
+  (`scripts/menu/scarica_log.gd`): finestra di sistema su Android e PC; su iPhone diventa un report (arriva al PC) e va
+  negli appunti. I testi del diario non si traducono (`estrai.gd` `SALTA_FILE`, `_segna(`). Test `tests/test_diario_app.gd`.
 - Meteo e ora della partita: `scripts/partita/meteo.gd` (prove: `--meteo=sereno|nuvoloso|pioggia|neve`, `--ora=giorno|tramonto|notte`).
 - **Maniche lunghe d'inverno** (Luis 2026-12-03): nelle giornate d'inverno del campionato (`Meteo.inverno`: la fascia
   in mezzo, `PROB_INVERNO`) e con la neve (anche in amichevole) tutti giocano con le maniche lunghe, anche chi ha

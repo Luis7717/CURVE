@@ -1634,11 +1634,7 @@ func novita() -> void:
 	var ids := {}
 	for p: Dictionary in s.squad:
 		ids[str(p.id)] = true
-	for k: Variant in s.forma.keys():
-		if not ids.has(k) or not JS.is_integer(s.forma[k]):
-			s.forma.erase(k)
-		else:
-			s.forma[k] = clampi(s.forma[k], 0, Forma.FORMA_MAX)
+	s.forma.clear() # l'energia non c'è più (Luis 2026-12-17): tutti sempre al massimo, anche nei salvataggi vecchi
 	var ch: Variant = campione()
 	for k: Variant in s.infortuni.keys(): # il campione non salta partite (Luis 2026-11-28): via dai salvataggi vecchi
 		if not ids.has(k) or not JS.is_integer(s.infortuni[k]) or s.infortuni[k] <= 0 or (ch != null and k == str(ch.id)):
@@ -1869,11 +1865,6 @@ func campione() -> Variant:
 	return null
 
 
-func forma_di(id: Variant) -> int:
-	var f: Variant = s.get("forma", {}).get(str(id), Forma.FORMA_MAX) if s.get("forma") is Dictionary else Forma.FORMA_MAX
-	return int(f)
-
-
 ## giornate di infortunio che restano (0 = sano)
 func infortunio(id: Variant) -> int:
 	var inf: Variant = s.get("infortuni")
@@ -1967,8 +1958,8 @@ func schieraSani() -> Array:
 	return cambi
 
 
-## la mia squadra per la partita (al posto di myMatchTeam): niente infortunati, chi è giù di forma parte
-## stanco (energia iniziale `energy0` del motore) e le statistiche tengono conto del fisico (fisico.gd).
+## la mia squadra per la partita (al posto di myMatchTeam): niente infortunati, tutti a energia piena
+## (Luis 2026-12-17) e le statistiche tengono conto del fisico (fisico.gd).
 ## I giocatori sono copie: lo stato della carriera non cambia.
 func squadraPartita() -> Dictionary:
 	var prima: Array = s.lineup.duplicate()
@@ -1982,9 +1973,6 @@ func squadraPartita() -> Dictionary:
 			gioc.append(p)
 			continue
 		var q: Dictionary = Fisico.applica(p) # copia con le statistiche del fisico (altezza, corporatura)
-		var e := 1.0 if p.get("champ", false) else Forma.energia(forma_di(p.id)) # il campione parte sempre al 100%
-		if e < 1.0:
-			q["energy0"] = e
 		var ist := istruzioni(p.id)
 		if not ist.is_empty():
 			q["istr"] = ist # istruzioni del giocatore (sim/istruzioni.gd): le legge il motore
@@ -2322,7 +2310,7 @@ func dopoPartita(res: Dictionary, esito: Dictionary) -> Dictionary:
 	_crescita_voti(res, esito, mie, loro)
 	s.teams.me.rating = myRating()
 	if stagione is Dictionary:
-		Forma.estate(s.forma, s.infortuni)
+		Forma.estate(s.infortuni)
 		if not ob.is_empty() and int(ob.get("stagione", -1)) == int(s.season) - 1:
 			var val := Dirigenza.valuta(ob, int(stagione.pos), base, int(s.money))
 			s.money += int(val.soldi)
@@ -2331,7 +2319,7 @@ func dopoPartita(res: Dictionary, esito: Dictionary) -> Dictionary:
 		Mercato.nuova_stagione(s) # le squadre si riprendono i giocatori comprati
 		novita() # obiettivo e rivale della stagione nuova
 	else:
-		res["infortuni"] = Forma.giornata(s.squad, s.lineup.duplicate(), s.forma, s.infortuni, _rng_novita("infortuni"))
+		res["infortuni"] = Forma.giornata(s.squad, s.lineup.duplicate(), s.infortuni, _rng_novita("infortuni"))
 		res["cambi"] = schieraSani()
 	# offerte delle squadre per i miei giocatori: solo col mercato visibile (Luis 2026-12-01: mercato da parte)
 	res["offerte"] = Mercato.ricevi(self, _rng_novita("offerte")) if Pacchetti.MERCATO_VISIBILE else []

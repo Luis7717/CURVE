@@ -370,8 +370,7 @@ func _carta(p: Dictionary, slot_pos: String, sp: Variant, F: Array) -> MenuCarta
 	if _illuminato(p): # dalle Riserve: da toccare per scegliere chi sostituire
 		carta.illuminata = true
 		carta.set_process(true)
-	# energia: in partita quella vera del motore, fuori la forma tra le partite (il campione sempre 100)
-	carta.fisico(cambi.energia(p.id) if in_partita else carriera().forma_di(p.id), carriera().infortunio(p.id))
+	carta.fisico(carriera().infortunio(p.id))
 	carta.in_partita(_stato_partita(p.id))
 	carta.toccata.connect(_tocca_carta)
 	carta.trascinabile = true
@@ -824,7 +823,7 @@ func _prendi(id: Variant, pos: Vector2) -> void:
 	var f := Carta.new()
 	f.imposta(p, str(carta.get_meta("slot", "")), carta.faccia_svg, null)
 	f.ritratto = carta.ritratto
-	f.fisico(carta.forma, carta.infortunio)
+	f.fisico(carta.infortunio)
 	f.segna(true, false, false)
 	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	f.top_level = true
@@ -1216,7 +1215,7 @@ func _mostra_menu(quale: String) -> void:
 			var pg: Dictionary = g.p
 			var dove := "Panchina" if c.inPanchina(pg.id) else "Riserve"
 			voci.append({"id": str(pg.id), "nome": str(pg.name), "voto": int(g.voto), "bandiera": Nazioni.di(pg),
-				"spiega": "%s · %s · %s" % [D.ruolo_testo(pg), Lingua.t(dove), Lingua.t("energia %d%%") % c.forma_di(pg.id)]})
+				"spiega": "%s · %s" % [D.ruolo_testo(pg), Lingua.t(dove)]})
 		if voci.is_empty():
 			voci.append({"id": "", "sezione": "Nessun giocatore libero: apri un pacchetto o sposta un titolare"})
 	elif quale.begins_with("piazzati:"): # chi batte: automatico o uno dei titolari (non il portiere)
@@ -1467,8 +1466,6 @@ func _pannello_giocatore(p: Dictionary, F: Array) -> Control:
 	var info := D.ruolo_testo(p) + " · " + Fisico.testo(fis)
 	if c.infortunio(p.id) > 0:
 		info += Lingua.t(" · INFORTUNATO (%d)") % c.infortunio(p.id)
-	else: # sempre scritta (Luis 2026-11-25: "non capisco se si sono rigenerate")
-		info += Lingua.t(" · energia %d%%") % (cambi.energia(p.id) if in_partita else c.forma_di(p.id))
 	if at.where != D.pos_name(D.ruolo_di(p)) and at.where != "Panchina" and at.where != "Riserve":
 		info += Lingua.t(" · in campo %s%s") % [at.where, Lingua.t(" (fuori ruolo)") if D.fuori_ruolo(p, str(at.role)) else ""]
 	info += Lingua.t(" · %d anni") % int(p.age)

@@ -2,7 +2,7 @@
 # ruolo, ritratto, nome breve; fuori ruolo = ruolo vero in arancio a sinistra, a destra quanto cambia la squadra
 # scambiandola col giocatore scelto (verde/rosso). Bordo per fascia di valutazione; scelta = gialla, confronto =
 # bianca che pulsa, appena scambiata = lampo giallo che si spegne. Stato fisico (solo Godot, fisico()): croce rossa
-# sugli infortunati e barretta dell'energia in basso, sempre (verde, gialla, rossa; in partita quella del motore).
+# sugli infortunati.
 # In partita (Rosa e tattica dalla pausa, in_partita()): "USCITO" su chi è già uscito (grigia, non rientra) ed
 # "ESPULSO" col cartellino rosso sull'espulso.
 # Bandierina della nazione (Luis 2026-12-04, nazioni.gd / bandiera.gd) a destra del ritratto.
@@ -52,7 +52,6 @@ var appena := false
 var illuminata := false           # da scegliere (Rosa → Riserve → Aggiungi alla rosa): bordo giallo che respira
 var faccia_svg := ""
 var ritratto := {}                # {look, maglia, colletto, fondo}: ritratto 3D (ritratti.gd) al posto della faccina
-var forma := 100                 # 0..100
 var infortunio := 0              # giornate che mancano (0 = sano)
 var stato_partita := ""          # in partita: "uscito", "espulso" o ""
 var capitano := false            # il campione è il capitano: "C" gialla accanto al ritratto (Luis 2026-11-26)
@@ -95,9 +94,8 @@ func imposta(p: Dictionary, slot_pos: String, faccia: String, d: Variant) -> voi
 	queue_redraw()
 
 
-## forma (0..100) e giornate di infortunio (0 = sano)
-func fisico(forma_: int, infortunio_: int) -> void:
-	forma = forma_
+## giornate di infortunio (0 = sano)
+func fisico(infortunio_: int) -> void:
 	infortunio = infortunio_
 	if infortunio > 0:
 		tooltip_text += Lingua.t(" · infortunato (%d)") % infortunio
@@ -260,17 +258,12 @@ func _disegna_partita() -> void:
 		_rett(Rect2(W - 15, 5, 10, 14), Color("#e8202a"), 2)
 
 
-# croce rossa (infortunato) a sinistra del ritratto; barretta della forma sotto il nome
+# croce rossa (infortunato) a sinistra del ritratto
 func _disegna_fisico() -> void:
 	if infortunio > 0:
 		_rett(Rect2(3, 21, 15, 15), T.BAD, 4)
 		draw_rect(Rect2(9, 23.5, 3, 10), Color.WHITE)
 		draw_rect(Rect2(5.5, 27, 10, 3), Color.WHITE)
-	# barretta dell'energia sempre visibile, anche piena (Luis 2026-11-25: "non capisco se si sono rigenerate")
-	var col := T.GOOD if forma >= 80 else (Color("#f1c75a") if forma >= 50 else T.BAD)
-	var w := W - 16.0
-	draw_rect(Rect2(8, H - 6, w, 3), Color(1, 1, 1, 0.12))
-	draw_rect(Rect2(8, H - 6, w * clampf(forma / 100.0, 0.0, 1.0), 3), col)
 
 
 func _rett(r: Rect2, c: Color, raggio: int) -> void:

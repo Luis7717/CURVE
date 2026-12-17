@@ -1059,7 +1059,6 @@ func _apri_rosa() -> void:
 	if cambi == null or c == null or not paused or _rosa != null:
 		return
 	cambi.leggi_espulsi(m, me)
-	cambi.leggi_energie(m, me)
 	cambi.leggi_in_campo(m, me)
 	if not cambi.attesa:
 		cambi.ricorda(c) # la squadra in campo: torna questa se la partita finisce coi cambi ancora in attesa

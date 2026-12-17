@@ -30,12 +30,10 @@ func test_manda_alle_riserve_lascia_il_posto_vuoto() -> bool:
 	var c := _nuova("vuoto1.json")
 	var id := _un_titolare(c)
 	var i: int = c.s.lineup.find(id)
-	var forma_prima: int = c.forma_di(id)
 	eq(c.mandaAlleRiserve(id), "", "mandato alle riserve")
 	check(c.s.lineup[i] == null, "il suo posto resta vuoto")
 	eq(c.postiVuoti(), [i], "un posto vuoto")
 	check(c.inTribuna(id), "ora è tra le riserve")
-	eq(c.forma_di(id), forma_prima, "l'energia non cambia")
 	var ch: Variant = c.campione()
 	if ch != null:
 		check(c.mandaAlleRiserve(ch.id) != "", "il campione resta in campo")

@@ -54,9 +54,6 @@ msgstr " · [color=#ff7079]已满：请分解球员[/color]"
 msgid " · abbandonata"
 msgstr " · 已放弃"
 
-msgid " · energia %d%%"
-msgstr " · 体能 %d%%"
-
 msgid " · forza %d"
 msgstr " · 实力 %d"
 
@@ -324,7 +321,6 @@ msgstr "紧身"
 msgid "Aeroplano"
 msgstr "飞机"
 
-
 msgid "Afro"
 msgstr "爆炸头"
 
@@ -477,7 +473,6 @@ msgstr "白银"
 
 msgid "Arial"
 msgstr "Arial"
-
 
 msgid "Aspetto"
 msgstr "外观"
@@ -1349,8 +1344,6 @@ msgstr "异色瞳 蓝棕"
 msgid "Eterocromia verde e nocciola"
 msgstr "异色瞳 绿褐"
 
-
-
 msgid "F. Zanella"
 msgstr "F. Zanella"
 
@@ -1515,7 +1508,6 @@ msgstr "Fortitudo"
 
 msgid "Forza %d → [font_size=20][color=%s][b]%d[/b][/color][/font_size]"
 msgstr "实力 %d → [font_size=20][color=%s][b]%d[/b][/color][/font_size]"
-
 
 msgid "Frangia"
 msgstr "刘海"
@@ -1781,7 +1773,6 @@ msgstr "插入禁区"
 msgid "Intervallo"
 msgstr "中场休息"
 
-
 msgid "Istruzioni"
 msgstr "指令"
 
@@ -1926,7 +1917,6 @@ msgstr "Maxischermo"
 msgid "Medio"
 msgstr "中等"
 
-
 msgid "Menlo"
 msgstr "Menlo"
 
@@ -2055,7 +2045,6 @@ msgstr "不是重复卡"
 
 msgid "Nord"
 msgstr "Nord"
-
 
 msgid "Normale"
 msgstr "普通"
@@ -2338,7 +2327,6 @@ msgstr "传统门将"
 
 msgid "Portiere libero"
 msgstr "清道夫门将"
-
 
 msgid "Possesso"
 msgstr "控球"
@@ -3039,7 +3027,6 @@ msgstr "插向对方边后卫与中卫之间。"
 msgid "Sud"
 msgstr "Sud"
 
-
 msgid "Suola"
 msgstr "踩球"
 
@@ -3438,9 +3425,6 @@ msgstr "[b]%s[/b] 出价 [color=#4aeb9f][b]%s[/b][/color] · %s"
 
 msgid "[b]%s[/b] · %s"
 msgstr "[b]%s[/b] · %s"
-
-msgid "[b]Energia:[/b] il campione riparte al 100%%; gli altri recuperano %d punti, %d chi ha riposato (vedi la barretta in Rosa)."
-msgstr "[b]体能：[/b]球星恢复到100%%；其他人恢复%d点，休息者恢复%d点（见阵容中的体能条）。"
 
 msgid "[center]%s [color=%s][b]%s[/b][/color][/center]"
 msgstr "[center]%s [color=%s][b]%s[/b][/color][/center]"
@@ -4020,7 +4004,6 @@ msgstr "守门员：自动，或者你想自己扑救就选手动。"
 
 msgid "La lingua del gioco."
 msgstr "游戏语言。"
-
 
 msgid "La prossima partita ha il bordo giallo. Sopra ci sono i risultati di quelle giocate."
 msgstr "下一场比赛有黄色边框。上面是已经踢完的比赛结果。"
@@ -4955,9 +4938,6 @@ msgstr "主要位置"
 msgid "Seconda scelta"
 msgstr "次要位置"
 
-msgid "energia %d%%"
-msgstr "体能 %d%%"
-
 msgid "PostoVuoto%d"
 msgstr "PostoVuoto%d"
 
@@ -5051,17 +5031,11 @@ msgstr "该位置的常规区域。"
 msgid "REPORT"
 msgstr "报告"
 
-
-
-
-
 msgid "SALVA REPORT"
 msgstr "保存报告"
 
-
 msgid "Report non salvato: riprova"
 msgstr "报告未保存：请重试"
-
 
 msgid "ZXCVBNM,.?"
 msgstr "ZXCVBNM,.?"
@@ -5074,7 +5048,6 @@ msgstr "报告"
 
 msgid "Report salvati: %d"
 msgstr "已保存的报告：%d"
-
 
 msgid "Report salvato"
 msgstr "报告已保存"
@@ -5177,3 +5150,21 @@ msgstr "最重要的奖杯"
 
 msgid "%s · %d° posto"
 msgstr "%s · 第%d名"
+
+msgid "Scarica il log"
+msgstr "下载日志"
+
+msgid "Log"
+msgstr "日志"
+
+msgid "Log salvato"
+msgstr "日志已保存"
+
+msgid "Log copiato: incollalo in un messaggio"
+msgstr "日志已复制：请粘贴到消息中"
+
+msgid "Log copiato e messo nei Report salvati"
+msgstr "日志已复制并加入已保存的报告"
+
+msgid "Se il gioco va a scatti, si blocca o si chiude da solo, riaprilo, scarica questo file e mandalo a chi ha fatto il gioco: dice cosa è successo. Dentro ci sono solo il modello del telefono e quello che ha fatto il gioco."
+msgstr "如果游戏卡顿、卡死或自行关闭，请重新打开游戏，下载此文件并发送给游戏作者：它会说明发生了什么。其中只包含手机型号和游戏的运行记录。"
