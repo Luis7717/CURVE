@@ -73,9 +73,13 @@ const CURL_V_MIN := 0.75      # tiro a giro: almeno tanto della velocità del ti
 # alla fine della linea), solo con "rifiniture". Tiro: potenza massima = la velocità di prima × TIRO_FORZA_MAX, dito
 # lento = TIRO_FORZA_MIN di quella (a 0 il pallone non arriverebbe in porta); a giro più forte e più basso fino a
 # CURL_FORTE della velocità. Passaggi: dito lento = come prima (arriva al compagno), veloce = fino al massimo del
-# giocatore (rasoterra più forte, lancio più teso)
-const TIRO_FORZA_MIN := 0.5
+# giocatore (rasoterra più forte, lancio più teso). Luis 2026-12-17 (report: "Mitigare la potenza di passaggio in base
+# alla velocità di tracciamento linea. Per il tiro invece ridurre l'importanza, ovvero il 90% del dato è nelle
+# statistiche potenza tiro, il 10% in base alla velocità di tracciamento"): TIRO_FORZA_MIN 0,9 (prima 0,5) e nei
+# passaggi il dito conta PASS_FORZA_K della forza di prima
+const TIRO_FORZA_MIN := 0.9
 const TIRO_FORZA_MAX := 1.15
+const PASS_FORZA_K := 0.5
 const CURL_FORTE := 0.9
 const GROUND_ARRIVE := 5.0   # passaggio rasoterra: velocità con cui arriva al compagno (m/s)
 const GROUND_ARRIVE_SPACE := 1.0 # ... e nello spazio, dove si deve quasi fermare (m/s)
@@ -118,12 +122,14 @@ const RUN_MAX_LEN := 14.0 # lunghezza massima di una linea di difesa, misurata d
 # Luis 2026-12-04 ("riduci della metà la distanza di questa freccia, voglio che possano fare meno strada"): con le
 # rifiniture la linea di difesa è lunga al massimo la metà (runMaxLen); senza resta RUN_MAX_LEN come il JS
 const RUN_MAX_LEN_RIF := 7.0
-# Luis 2026-12-13 ("se sono lontani dal portatore avversario continuano a muoversi avanti e indietro sulla linea di
-# pressing disegnata: dopo una certa distanza la linea scompare e il giocatore torna libero"), con le rifiniture:
-# oltre RUN_LIBERA_M dal portatore avversario (o dal pallone libero) la linea finisce e il giocatore torna alla CPU;
-# l'ultimo punto lontano dal pallone (oltre RUN_FINE_PALLA_M) vale raggiunto già a PATH_REACH, non a RUN_END_REACH
-# (prima ci girava intorno avanti e indietro fino ai 20 s di PATH_TTL)
-const RUN_LIBERA_M := 15.0
+# Luis 2026-12-13 ("continuano a muoversi avanti e indietro sulla linea di pressing disegnata"), con le rifiniture:
+# l'ultimo punto lontano dal pallone (oltre RUN_FINE_PALLA_M) vale raggiunto già a PATH_REACH, non a RUN_END_REACH, e
+# un punto saltato tagliando una curva non blocca più la linea (_puntoSaltato: prima girava intorno alla fine fino ai
+# 20 s di PATH_TTL). Luis 2026-12-17 ("se la disegno io la linea il giocatore deve andare... al posto della distanza
+# sparisce dopo un tot di tempo"): tolta la regola dei 15 m dal portatore (la linea spariva appena disegnata), la linea
+# dura al massimo RUN_TTL_RIF; misura tools/misura_linea_difesa.gd: 7 m si fanno in 1,0-1,9 s (velocità 40-99, anche
+# partendo di corsa nel verso opposto, a zig-zag), quindi il tempo basta sempre a finirla e poi torna alla CPU.
+const RUN_TTL_RIF := 2.5
 const RUN_FINE_PALLA_M := 3.0
 const SPRINT_DIST := 6.0 # dito più lontano di così dal giocatore controllato (m) = scatto
 # Fischio di fine tempo (Luis 2026-11-25, solo con "rifiniture"): a tempo scaduto, col pallone in gioco nell'ultimo
@@ -631,8 +637,8 @@ func launch(p: R.Player, spec: Dictionary, noise: bool) -> Dictionary:
 		if tratto and mateNear(tm, p, spec.tx, spec.ty, MATE_AT_END) == null:
 			arrive = GROUND_ARRIVE_SPACE
 		v0 = minf(17.0 + abil * 0.13, sqrt(arrive * arrive + 2.0 * rollKick * D))
-		if fz > 0.0: # dito veloce: più forte, fino al massimo del giocatore (piano = come prima, arriva al compagno)
-			v0 = lerpf(v0, maxf(v0, 17.0 + abil * 0.13), fz)
+		if fz > 0.0: # dito veloce: più forte, verso il massimo del giocatore (piano = come prima, arriva al compagno)
+			v0 = lerpf(v0, maxf(v0, 17.0 + abil * 0.13), fz * PASS_FORZA_K)
 		var disc: float = v0 * v0 - 2.0 * rl * D
 		Tt = (v0 - sqrt(disc)) / rl if disc > 0.0 else v0 / rl
 	elif type == "loft":
@@ -641,7 +647,7 @@ func launch(p: R.Player, spec: Dictionary, noise: bool) -> Dictionary:
 		if curved:
 			Tt = C.clamp_(D / 14.0, CURVE_T_MIN, 2.6) + CURVE_T_EXTRA * k
 		if fz > 0.0: # dito veloce: più teso e più basso, fino alla velocità massima del lancio
-			Tt = lerpf(Tt, maxf(minf(Tt, D / vm), 0.6), fz)
+			Tt = lerpf(Tt, maxf(minf(Tt, D / vm), 0.6), fz * PASS_FORZA_K)
 		if D / Tt > vm:
 			D = vm * Tt
 		v0 = D / Tt
@@ -1394,10 +1400,29 @@ func userRun(tm: int, p: R.Player, pts: Array) -> bool:
 	run.p = p
 	run.path = path
 	run.i = 0
-	run.ttl = PATH_TTL
+	run.ttl = RUN_TTL_RIF if rifiniture else PATH_TTL
 	rs.append(run)
 	runs[tm] = rs
 	return true
+
+
+# linea che taglia una curva: il giocatore non passa mai entro PATH_REACH da un punto e l'indice restava lì (la fine
+# non contava più e girava intorno all'ultimo punto fino a PATH_TTL). Se un punto più avanti è più vicino di quello
+# attuale, il giocatore è già lì. Solo entro PATH_LOOK di linea più avanti: una linea a U che torna vicino
+# all'inizio non salta alla fine.
+func _puntoSaltato(path: Array, i: int, x: float, y: float) -> int:
+	var best := i
+	var bd: float = C.hyp(path[i].x - x, path[i].y - y)
+	var lungo := 0.0
+	for k in range(i + 1, path.size()):
+		lungo += C.hyp(path[k].x - path[k - 1].x, path[k].y - path[k - 1].y)
+		if lungo > PATH_LOOK:
+			break
+		var d: float = C.hyp(path[k].x - x, path[k].y - y)
+		if d < bd:
+			bd = d
+			best = k
+	return best
 
 
 # chiamata da assign(): punto da raggiungere lungo la linea; false quando la linea è finita o non vale più
@@ -1409,14 +1434,14 @@ func followRun(p: R.Player, r: R.Run) -> bool:
 	r.ttl -= dtT
 	while r.i < r.path.size() - 1 and C.hyp(r.path[r.i].x - p.x, r.path[r.i].y - p.y) < PATH_REACH:
 		r.i += 1
+	if rifiniture:
+		r.i = _puntoSaltato(r.path, r.i, p.x, p.y)
 	var q: Dictionary = r.path[r.i]
 	var fine := RUN_END_REACH
 	if rifiniture:
 		var bx: float = b.owner.x if b.owner != null else b.x
 		var by: float = b.owner.y if b.owner != null else b.y
-		if C.hyp(bx - p.x, by - p.y) > RUN_LIBERA_M:
-			r.ttl = 0.0
-		elif C.hyp(bx - q.x, by - q.y) > RUN_FINE_PALLA_M:
+		if C.hyp(bx - q.x, by - q.y) > RUN_FINE_PALLA_M:
 			fine = PATH_REACH
 	if r.ttl <= 0.0 or (r.i == r.path.size() - 1 and C.hyp(q.x - p.x, q.y - p.y) < fine):
 		runs[p.team] = runs[p.team].filter(func(z: R.Run) -> bool: return z != r)

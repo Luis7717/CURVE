@@ -88,13 +88,32 @@ func test_stanchezza_nei_passi_del_motore_e_senza_rifiniture() -> bool:
 	return done()
 
 
-# Luis 2026-12-17: "eliminami l'energia dei giocatori, falli giocare sempre a energia piena, tutti"
-func test_nel_gioco_nessuno_si_stanca() -> bool:
-	var m := _scena()
-	for i in 600:
-		m.step(DT)
-	for tm in 2:
-		for p: R.Player in m.team(tm):
-			eq(p.energy, 1.0, "squadra %d, giocatore %d: energia piena dopo %d passi" % [tm, p.i, 600])
-			eq(p.fatK, 1.0, "statistiche piene")
+# Luis 2026-12-17 (report): "durante la partita si stancano invece (a quello serve la statistica della resistenza)":
+# correndo l'energia cala anche nel gioco, più in fretta con meno Resistenza (stessa partita, cambia solo `res`)
+func test_in_partita_ci_si_stanca_secondo_la_resistenza() -> bool:
+	var en := []
+	for res: float in [95.0, 40.0]:
+		# partita intera CPU contro CPU, tempi da 30 s (nella scena di prova stanno fermi): calo in scala con la durata
+		# (motion.gd FATICA_PARTITA), a fine partita stanchi come con ogni altra durata
+		var m := H.newMatch(5, 30.0, [false, false], H.mkTeam("A", 60, 1), H.mkTeam("B", 60, 2), "", {"rifiniture": true})
+		m.rifiniture = true
+		m.team(0)[9].st.sub = {"res": res}
+		var i := 0
+		while m.phase != "full" and i < 60 * 200:
+			m.step(DT)
+			m.events.clear()
+			if m.phase == "half":
+				m.startSecondHalf()
+			i += 1
+		en.append(m.team(0)[9].energy)
+		var somma := 0.0
+		var n := 0
+		for p: R.Player in m.players:
+			if p.pos != "P":
+				somma += p.energy
+				n += 1
+		note("res %d: energia media a fine partita %.2f" % [int(res), somma / n])
+		check(somma / n > 0.4 and somma / n < 0.85, "a fine partita stanchi ma non a terra (%.2f)" % (somma / n))
+	note("a fine partita: Resistenza 95 → %.2f, Resistenza 40 → %.2f" % [en[0], en[1]])
+	check(en[1] < en[0] - 0.1, "con meno Resistenza si stanca di più")
 	return done()

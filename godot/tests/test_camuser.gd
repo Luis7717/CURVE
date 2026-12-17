@@ -241,16 +241,20 @@ func test_calcio_d_inizio_nostro_visuale_al_contrario_poi_torna_piano() -> bool:
 	m.setRestart("kickoff", 1, 0.0, 0.0)
 	check(not CU.kickoff_mio(m, 0), "calcio d'inizio della CPU: visuale di sempre")
 	near(CU.KICKOFF_YAW, PI, 1e-6, "al contrario")
-	# dopo il calcio: piano (dopo 1 s ancora a metà strada circa, dopo 5 s dritta)
+	# dopo il calcio: dolce (dopo 1 s ancora girata), sotto i 10° almeno il 30% prima della 0.1.32 (3,2 s, Luis 2026-12-17)
 	var y := PI
 	var dopo1 := 0.0
+	var sotto10 := -1.0
 	for i in 300:
 		var y2 := CU.kickoff_ritorno(y, 1.0 / 60.0)
 		check(y2 <= y and y2 >= 0.0, "scende sempre")
 		y = y2
 		if i == 59:
 			dopo1 = y
-	check(dopo1 > PI * 0.3 and dopo1 < PI * 0.6, "dopo 1 s a %.0f°" % rad_to_deg(dopo1))
+		if sotto10 < 0.0 and y < deg_to_rad(10.0):
+			sotto10 = (i + 1) / 60.0
+	check(dopo1 > PI * 0.2 and dopo1 < PI * 0.4, "dopo 1 s a %.0f°" % rad_to_deg(dopo1))
+	check(sotto10 > 0.0 and sotto10 <= 3.2 * 0.7, "sotto i 10° dopo %.2f s (prima 3,2)" % sotto10)
 	check(y < deg_to_rad(5.0), "dopo 5 s quasi dritta: %.1f°" % rad_to_deg(y))
 	# il dito sulla visuale al contrario non la fa scattare a ±100°
 	near(CU.drag_yaw(PI, 0.0, 390.0), PI, 1e-6, "dito appoggiato: resta al contrario")

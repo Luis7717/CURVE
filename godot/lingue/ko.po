@@ -5167,3 +5167,9 @@ msgstr "로그를 복사하고 저장된 리포트에 추가했습니다"
 
 msgid "Se il gioco va a scatti, si blocca o si chiude da solo, riaprilo, scarica questo file e mandalo a chi ha fatto il gioco: dice cosa è successo. Dentro ci sono solo il modello del telefono e quello che ha fatto il gioco."
 msgstr "게임이 끊기거나 멈추거나 저절로 종료되면 다시 열어 이 파일을 다운로드한 뒤 게임 제작자에게 보내 주세요. 무슨 일이 있었는지 알 수 있습니다. 휴대폰 모델과 게임 동작 기록만 들어 있습니다."
+
+msgid " · energia %d%%"
+msgstr " · 체력 %d%%"
+
+msgid "✕ Annulla"
+msgstr "✕ 취소"

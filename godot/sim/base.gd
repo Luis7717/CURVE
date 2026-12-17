@@ -469,6 +469,14 @@ func headGiven(_p: R.Player) -> bool:
 	return false # testa.gd
 
 
+## il pallone in volo è un tiro per tutti. Con "rifiniture" il lancio alto che finirebbe verso la porta (b.shot messo
+## da detectShot, per il portiere: parata.gd paraLancio) non lo è: un difensore lo respinge di testa, un attaccante lo
+## colpisce (Luis 2026-12-17, report: "Perché il mio difensore non è andato di testa?": il lancio cadeva sul difensore
+## a 0,8 m, ma col "tiro" in volo nessuno poteva colpirlo di testa e l'attaccante l'ha stoppato sotto di lui)
+func tiroInVolo() -> bool:
+	return ball.shot != null and not (rifiniture and ball.kick != null and ball.kick.type == "loft")
+
+
 func headCross(_k: R.Kick, _x: float, _y: float) -> bool:
 	return true # testa.gd
 

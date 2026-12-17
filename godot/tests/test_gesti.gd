@@ -196,6 +196,35 @@ func test_linea_nello_spazio_fuori_dal_rallenty_e_un_passaggio() -> bool:
 	return done()
 
 
+# Luis 2026-12-17 (report: "a volte avvio il passaggio ma cambio idea, tirando giù il dito come ho fatto io si cancella
+# la linea"): dito alzato nella striscia in basso = niente calcio; tornando su la linea vale di nuovo
+func test_dito_alzato_in_fondo_allo_schermo_annulla_la_linea() -> bool:
+	prepara()
+	var fondo := Vector2(g.dim.x * 0.5, g.dim.y - 10.0)
+	var punti := linea(sch(m.ball.x, m.ball.y, 0.3), sch(5.0, 12.0))
+	punti.append_array(linea(punti[-1], fondo))
+	g.down(punti[0], 1000)
+	for i in range(1, punti.size()):
+		g.move_ev(punti[i])
+	check(g.annulla, "il dito in fondo accende l'annulla")
+	g.up(punti[-1], 1000 + 16 * punti.size())
+	eq(reg.nomi(), [], "nessun ordine")
+	check(m.ball.owner == c, "il pallone resta al portatore")
+	eq(v.kind, "", "linea tolta")
+	check(not g.annulla, "annulla spento")
+	# tornando su dalla striscia la linea vale
+	prepara()
+	punti = linea(sch(m.ball.x, m.ball.y, 0.3), fondo)
+	punti.append_array(linea(fondo, sch(5.0, 12.0)))
+	g.down(punti[0], 1000)
+	for i in range(1, punti.size()):
+		g.move_ev(punti[i])
+	check(not g.annulla, "tornato su: niente annulla")
+	g.up(punti[-1], 1000 + 16 * punti.size())
+	eq(reg.nomi(), ["kick"], "tornato su: il calcio parte")
+	return done()
+
+
 func test_mentre_si_disegna_col_pallone_si_vede_un_passaggio() -> bool:
 	prepara()
 	g.down(sch(m.ball.x, m.ball.y, 0.3), 1000)

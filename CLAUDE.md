@@ -200,12 +200,19 @@
   Il **campione non si vende** (Luis 2026-11-25): `Carriera.sell` lo rifiuta e nella Rosa ha solo il tasto Aspetto.
   Il **campione non si infortuna** (Luis 2026-11-28): gli infortuni nascono solo tra le partite (`Forma.giornata`),
   per il campione si saltano (stessi numeri casuali); `novita()` toglie quelli vecchi.
-  **Niente energia, tutti sempre al massimo** (Luis 2026-12-17: "eliminami l'energia dei giocatori, falli giocare sempre a
-  energia piena, tutti"): con `rifiniture` `p.energy` resta 1 per le due squadre (`sim/motion.gd`; senza rifiniture cala
-  come nel JS), niente forma tra le partite (`s.forma` si svuota al caricamento, `energy0` non si mette più), niente
-  barretta né "energia N%" nella Rosa. Gli infortuni restano con rischio uguale per tutti (`forma.gd` `INF_BASE` 0,8% a
-  partita, prima saliva con la stanchezza). La statistica Resistenza non ha più effetto in partita. Test
-  `test_nel_gioco_nessuno_si_stanca`, `test_tutti_sempre_a_energia_piena`.
+  **Energia: piena a ogni partita, cala solo in partita** (Luis 2026-12-17, prima "eliminami l'energia dei giocatori"
+  nella 0.1.32, poi dal report: "La stanchezza (energia) va tolta solo dal menu rosa. Ovvero tutti i giocatori
+  recuperano tutta l'energia tra una partita e l'altra. Durante la partita si stancano invece (a quello serve la
+  statistica della resistenza). Così ha senso avere la panchina"): tra le partite niente forma (`s.forma` si svuota al
+  caricamento, `energy0` non si mette più), tutti partono al 100%, niente barretta nella Rosa del menu. In partita
+  (`sim/motion.gd` `_moveRunning`, con `rifiniture`) l'energia cala correndo, in scala con la durata: calo e recupero ×
+  `FATICA_PARTITA` 600 / (2 × `halfLen`) (stessa stanchezza a fine partita con tempi da 1 minuto o da 2:30), recupero
+  camminando × `FATICA_RECUPERO` 0,1, Resistenza che pesa di più (`FATICA_RES_A` 1,6 − res × `FATICA_RES_B` 0,012).
+  Misura (`tools/misura_stanchezza.gd -- --partite=6 --tempo=60`): a fine partita energia media 0,45 con Resistenza 45,
+  0,60 con 65, 0,72 con 85 (intervallo 0,74 / 0,81 / 0,87). Con l'energia calano velocità e statistiche (`faticaStats`).
+  Nella Rosa della pausa la barretta e "energia N%" tornano (`CambiPartita.leggi_energie`/`energia`, `MenuCarta.fisico`).
+  Infortuni con rischio uguale per tutti (`forma.gd` `INF_BASE` 0,8% a partita). Test
+  `test_in_partita_ci_si_stanca_secondo_la_resistenza`, `test_tutti_sempre_a_energia_piena`, `test_pausa_energia_del_motore`.
   **Crescita coi voti, solo a metà stagione** (Luis 2026-11-25, `scripts/carriera/crescita_voti.gd`): dopo ogni
   partita di campionato si segnano solo i voti in pagella (`voti.gd` → `s.voti`, da metà a metà; `media_voti(id)` per il
   mercato); le statistiche cambiano **solo a metà stagione** (dopo la 9ª giornata, `Carriera.metaStagione`,
@@ -427,6 +434,18 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   `restart_cam_on`): dito vicino al battitore o al pallone = calcio, lontano = trascinando si gira la visuale (la
   telecamera normale gira intorno al pallone, resta girata finché si batte). Le punizioni della CPU e i rigori come
   prima. Test `test_punizione_nostra_lontano_gira_la_visuale_vicino_calcia` in `tests/test_gesti.gd`.
+- **Lancio alto che il difensore respinge di testa** (Luis 2026-12-17, due report: "Perché il mio difensore non è andato
+  di testa?", "Perché il mio difensore non è intervenuto?"; rigiocati coi motori della 0.1.30 e della 0.1.32): il lancio
+  della CPU che dopo il rimbalzo finirebbe in porta `detectShot` lo segna come tiro (`b.shot`, per il portiere:
+  `paraLancio`) e con un tiro in volo nessuno colpisce di testa (`airPlay`): il pallone è passato a 0,2-0,8 m dalla
+  testa del nostro difensore e l'attaccante lo ha stoppato sotto di lui. Con `rifiniture` il lancio non è un tiro per
+  gli altri (`tiroInVolo()` in `sim/base.gd`, usata da `airPlay`, `contacts`, fermatempo di `testa.gd`,
+  `acrobazie.gd`). Test `test_lancio_segnato_come_tiro_il_difensore_lo_respinge_di_testa` in `tests/test_testa_contesa.gd`.
+- **Annullare la linea** (Luis 2026-12-17, report: "a volte avvio il passaggio ma cambio idea, tirando giù il dito come
+  ho fatto io si cancella la linea"): mentre si disegna (calcio, di prima, colpo di testa, linea di difesa) il dito
+  negli ultimi `ANNULLA_PX` 44 punti in basso dello schermo accende la striscia rossa "✕ Annulla" (`gesti.annulla`,
+  `hud.mostra_annulla`); alzato lì niente ordine, tornando su la linea vale. Test
+  `test_dito_alzato_in_fondo_allo_schermo_annulla_la_linea` in `tests/test_gesti.gd`.
 - **Colpo di testa senza calcio a vuoto** (Luis 2026-12-11, "colpo di testa: il calciatore tira comunque un calcio a
   vuoto"): la figura riconosceva il colpo di testa solo dal pallone sopra `HEAD_H` 1,3 m; il motore colpisce di testa
   anche più basso (fermatempo con la linea) e lì partiva la clip del calcio. Ora `airHit` segna `p.kickTesta` (falso
@@ -494,10 +513,15 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   muovi il controllato. Le linee di difesa sono lunghe al massimo 14 m (**7 m nel gioco**, Luis 2026-12-04: "riduci della metà
   la distanza di questa freccia, voglio che possano fare meno strada": `RUN_MAX_LEN_RIF` con le rifiniture,
   `runMaxLen()` in `sim/match.gd`, anche la linea a schermo in `gesti.gd`; test in `tests/test_defense.gd`); finita la linea il giocatore torna alla CPU.
-  **Lontano dal portatore la linea sparisce** (Luis 2026-12-13, "continuano a muoversi avanti e indietro sulla linea", con
-  `rifiniture`, `followRun`): oltre `RUN_LIBERA_M` 15 m dal portatore avversario (o dal pallone libero) la linea finisce
-  e il giocatore torna alla CPU; l'ultimo punto lontano dal pallone (oltre `RUN_FINE_PALLA_M` 3 m) vale raggiunto a
-  `PATH_REACH` (prima ci girava intorno fino ai 20 s di `PATH_TTL`).
+  **La linea dura un tempo, non una distanza** (Luis 2026-12-17, report "il centrocampista non seguiva la linea che
+  disegnavo (spariva appena fatta)" e poi "se la disegno io la linea il giocatore deve andare... farei che al posto della
+  distanza sparisce dopo un tot di tempo. Calcolalo tu il migliore"; dal 2026-12-13 spariva oltre 15 m dal portatore):
+  con `rifiniture` la linea dura al massimo `RUN_TTL_RIF` 2,5 s (`userRun`), poi il giocatore torna alla CPU. Misura
+  (`tools/misura_linea_difesa.gd`): una linea di 7 m si fa in 1,0-1,2 s da fermi, fino a 1,9 s correndo al contrario o
+  a zig-zag; 2,5 = quella più lenta +30%. Il giocatore che taglia un angolo passa al punto più avanti già più vicino
+  (`_puntoSaltato`, al massimo `PATH_LOOK` metri di linea più avanti: la linea a U non salta alla fine), così non torna
+  indietro a prendere i punti saltati (era l'"avanti e indietro sulla linea" del 2026-12-13). L'ultimo punto lontano dal
+  pallone (oltre `RUN_FINE_PALLA_M` 3 m) vale raggiunto a `PATH_REACH`. Test in `tests/test_defense.gd`.
   Senza linea la CPU difende (2026-11-20): uno (due vicino alla nostra porta) pressa il portatore, gli altri rientrano
   dietro la palla nella loro posizione; la linea disegnata ha sempre la precedenza. Contrasto un po' "magnetico" per chi
   muove la persona; un passaggio avversario intercettato dà il possesso. La scivolata del giocatore è stata tolta. Raggio di
@@ -656,7 +680,7 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   **Controllo palla** = velocità col pallone × (`CTL_V0` 0,79 + `ctl` × `CTL_V_K` 0,0023), +10% da 50 a 90 (prima +4%,
   `ctlSpd` in `sim/motion.gd`); **dribbling** = Dribbling 70% + Agilità 30% (`dribbleSkill`, `DRIB_DRB_K`/`DRIB_AGI_K`
   in `sim/duel.gd`) contro il Contrasto di chi difende, sia nella riuscita sia nella voglia dell'IA di provarci;
-  **stanchezza su tutto** (nel gioco spenta dal 2026-12-17, l'energia resta piena): oltre alla velocità, tutte le statistiche (tranne velocità, accelerazione e Resistenza)
+  **stanchezza su tutto** (nel gioco di nuovo accesa dalla 0.1.33, vedi Energia): oltre alla velocità, tutte le statistiche (tranne velocità, accelerazione e Resistenza)
   calano con l'energia fino a `FATICA_MAX` 15% in meno all'energia minima 0,2 (`faticaStats`, `p.fatK`, riscalate a
   passi di `FATICA_PASSO`; azzerate con un cambio). La Potenza di tiro conta poco sui gol (misura
   `tools/misura_tiri_persona.gd -- N tir pot [distanza in più]`: dentro l'area da 50 a 90 circa +3-9 punti di gol, da
@@ -770,14 +794,18 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   con `rifiniture`): `gesti.gd forza_dito` = lunghezza della linea / tempo dal tocco al dito alzato, in schermi al
   secondo: fino a `FORZA_V0` 0,3 = 0%, da `FORZA_V1` 2 = 100% (dai report: passaggi ~1, tiri mirati 0,2-0,5); campo
   `forza` del calcio (anche di prima; registrato col comando). Motore (`launch`, `forzaDito`, `TIRO_FORZA_*`): tiro =
-  velocità di prima × `TIRO_FORZA_MAX` 1,15 × da `TIRO_FORZA_MIN` 0,5 a 1 (potenza 80: 19 → 38 m/s, prima 33), a giro
-  più forte e più basso fino a `CURL_FORTE`; passaggi: dito lento = come prima (arriva al compagno), veloce = rasoterra
-  fino a 17 + 0,13 × bravura, lancio più teso fino alla velocità massima. CPU e calcio senza `forza` come prima.
+  velocità di prima × `TIRO_FORZA_MAX` 1,15 × da `TIRO_FORZA_MIN` 0,9 a 1 (Luis 2026-12-17, report: "per il tiro
+  invece ridurre l'importanza, ovvero il 90% del dato è nelle statistiche potenza tiro, il 10% è in base alla velocità
+  di tracciamento"; prima 0,5: potenza 80 da 34 a 38 m/s), a giro più forte e più basso fino a `CURL_FORTE`; passaggi
+  ("mitigare la potenza di passaggio in base alla velocità di tracciamento linea"): dito lento = come prima (arriva al
+  compagno), veloce = rasoterra e lancio solo per `PASS_FORZA_K` 0,5 della strada verso il più forte (rasoterra al
+  massimo ~17,6 m/s invece di 24). CPU e calcio senza `forza` come prima.
   L'anteprima mentre si disegna resta quella senza forza. Test `tests/test_tiro_forza.gd`, `test_forza_del_dito_dalla_velocita_della_linea`.
 - **Calcio d'inizio nostro: visuale al contrario** (Luis 2026-12-15, report "la telecamera deve essere al contrario
   (la palla si passa indietro), dopo il primo passaggio la telecamera ruota lentamente e torna quella standard"):
   finché si aspetta il nostro calcio d'inizio la visuale gira a `KICKOFF_YAW` 180° (`camuser.gd kickoff_mio`), dopo il
-  calcio torna dritta piano (`kickoff_ritorno`, ~3 s; il dito la ferma come sempre). `vista.gd _yaw_inizio`; il dito
+  calcio torna dritta piano (`kickoff_ritorno`, `KICKOFF_RITORNO` 1,3: sotto 10° in ~2,2 s, prima 0,9 e ~3,2 s, Luis
+  2026-12-17 "deve tornare dritta più velocemente, almeno del 30%"; il dito la ferma come sempre). `vista.gd _yaw_inizio`; il dito
   sulla visuale girata non la fa più scattare a ±100° (`drag_yaw`). Test in `tests/test_camuser.gd`.
 - **Fuorigioco dai report di Luis** (2026-12-14, report della 0.1.26 rigiocati con `tools/diag_report.gd -- --file=X.partita
   --da=S --a=S [--chi=nomi]`, che stampa pallone, linea e giocatori; va rigiocato col motore di quella versione, sennò

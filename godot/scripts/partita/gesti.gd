@@ -28,6 +28,12 @@ const PASS_SNAP := 5.0          # la linea che finisce entro tanti metri da un c
 const PUNTO_OGNI_PX := 5.0      # un nuovo punto della linea ogni tanti px di dito
 const PUNTI_MAX := 150          # oltre, si toglie il secondo punto (il primo è il pallone o il giocatore)
 const LINEA_MIN_PX := 28.0      # linea più corta di così (px sullo schermo) = nessun ordine
+# Annullare la linea (Luis 2026-12-17, report: "a volte avvio il passaggio ma cambio idea, tirando giù il dito come ho
+# fatto io si cancella la linea"): mentre si disegna (calcio, di prima, colpo di testa, linea di difesa) il dito portato
+# negli ultimi ANNULLA_PX in basso dello schermo accende la striscia "✕ Annulla" (hud.mostra_annulla); alzato lì, niente
+# ordine. Tornando su la linea vale di nuovo.
+const ANNULLA_PX := 44.0
+const MODI_ANNULLA := ["draw", "prima", "head", "dpath"]
 ## forza del dito (sim/match.gd TIRO_FORZA_*, Luis 2026-12-15): velocità della linea dal tocco alla fine, in schermi (altezza)
 ## al secondo; fino a FORZA_V0 = 0%, da FORZA_V1 = 100% (misurati sui report: passaggi ~1, tiri mirati 0,2-0,5)
 const FORZA_V0 := 0.3
@@ -99,6 +105,7 @@ var y := 0.0
 var t0 := 0
 var _forza := -1.0 # forza del dito dell'ultimo calcio disegnato (forza_dito)
 var moved := 0.0
+var annulla := false             # il dito che disegna è nella striscia in basso: alzato lì la linea si annulla
 var dito := -1                   # indice del dito giù (−1 = nessuno): un dito solo alla volta
 var drawing := false             # col pallone, mentre si disegna (rallenty più forte, visuale larga)
 var cam_on := false              # la visuale sta girando col dito
@@ -122,6 +129,7 @@ func set_match(m: SimMatchScript, tm: int) -> void:
 
 func cancel() -> void:
 	mode = ""
+	annulla = false
 	dito = -1
 	drawing = false
 	pts = []
@@ -158,6 +166,7 @@ func down(p: Vector2, now_ms: int, indice: int = 0) -> void:
 	y = p.y
 	t0 = now_ms
 	moved = 0.0
+	annulla = false
 	move_partito = false
 	var T := team
 	var b := m.ball
@@ -318,6 +327,7 @@ func move_ev(p: Vector2, indice: int = 0) -> void:
 	moved += Vector2(p.x - x, p.y - y).length()
 	x = p.x
 	y = p.y
+	annulla = MODI_ANNULLA.has(mode) and in_annulla(y)
 	if mode == "draw" or mode == "head" or mode == "prima":
 		var last: Dictionary = pts[-1]
 		if Vector2(x - last.sx, y - last.sy).length() >= PUNTO_OGNI_PX:
@@ -524,7 +534,9 @@ func _verso_schermo(g: R.Player) -> float:
 func up(_p: Vector2, now_ms: int, indice: int = 0, annullato: bool = false) -> void:
 	if indice != dito or dito < 0:
 		return
-	if annullato:
+	if annullato or (annulla and MODI_ANNULLA.has(mode)):
+		if mode == "dpath":
+			runner = null
 		cancel()
 		return
 	var m := partita
@@ -598,6 +610,11 @@ func up(_p: Vector2, now_ms: int, indice: int = 0, annullato: bool = false) -> v
 				out.move(g.x, g.y, false)
 		return
 	out.stop()
+
+
+## il punto dello schermo (y in punti) è nella striscia in basso che annulla la linea
+func in_annulla(py: float) -> bool:
+	return py > dim.y - ANNULLA_PX
 
 
 static func _lunghezza_px(linea: Array) -> float:

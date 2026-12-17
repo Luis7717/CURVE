@@ -575,8 +575,9 @@ func test_recupera_palla_senza_autodef_restano_fermi() -> bool:
 	return done()
 
 
-# Luis 2026-12-13: lontano dal portatore avversario la linea di difesa sparisce e il giocatore torna libero
-func test_linea_lontana_dal_portatore_sparisce() -> bool:
+# Luis 2026-12-17 ("se la disegno io la linea il giocatore deve andare"; report "il centrocampista non seguiva la linea,
+# spariva appena fatta"): anche lontano dal portatore avversario la linea resta e il giocatore la percorre fino in fondo
+func test_linea_lontana_dal_portatore_la_segue_fino_in_fondo() -> bool:
 	var m := newM()
 	m.rifiniture = true
 	m.phase = "play"
@@ -587,16 +588,96 @@ func test_linea_lontana_dal_portatore_sparisce() -> bool:
 	m.att = 1
 	var lontano: R.Player = m.players[3]
 	m.place(lontano, 20, 10)
-	var vicino: R.Player = m.players[4]
-	m.place(vicino, 0, -5)
 	check(m.userRun(0, lontano, [{"x": 20.0, "y": 13.0}, {"x": 20.0, "y": 16.0}]), "linea lontana accettata")
-	check(m.userRun(0, vicino, [{"x": 0.0, "y": -9.0}, {"x": 0.0, "y": -12.0}]), "linea vicina accettata")
+	var i := 0
+	while i < 5 * 60 and m.runOf(lontano) != null:
+		for o: R.Player in m.team(1):
+			o.stun = 0.2
+		c.protect = 1
+		m.ball.owner = c
+		m.move[0] = null
+		m.step(DT)
+		m.events.clear()
+		i += 1
+	check(i > 30, "la linea non sparisce subito (%d passi)" % i)
+	check(lontano.y > 14.6, "arrivato in fondo alla linea (y %.1f)" % lontano.y)
+	return done()
+
+
+# la linea dura al massimo RUN_TTL_RIF, poi il giocatore torna alla CPU (anche se non l'ha finita)
+func test_linea_dura_al_massimo_run_ttl() -> bool:
+	var m := newM()
+	m.rifiniture = true
+	m.phase = "play"
+	m.restart = null
+	var c: R.Player = m.players[18]
+	m.place(c, 0, -15)
+	m.ball.owner = c
+	m.att = 1
+	var d: R.Player = m.players[3]
+	m.place(d, 8, -5)
+	m.userRun(0, d, [{"x": 8.0, "y": -9.0}, {"x": 8.0, "y": -12.0}])
+	var i := 0
+	while i < 10 * 60 and m.runOf(d) != null:
+		for o: R.Player in m.team(1):
+			o.stun = 0.2
+		c.protect = 1
+		m.ball.owner = c
+		m.move[0] = null
+		d.stun = 0.2 # fermo: non può finirla
+		m.step(DT)
+		m.events.clear()
+		i += 1
+	near(i * DT, SimMatchScript.RUN_TTL_RIF, 0.05, "finita dopo RUN_TTL_RIF")
+	return done()
+
+
+# linea a zig-zag: tagliando la curva il giocatore non passa vicino a un punto; prima la linea non finiva più e lui
+# girava intorno alla fine per 20 s (l'avanti e indietro del 2026-12-13)
+func test_linea_a_zigzag_finisce() -> bool:
+	var m := newM()
+	m.rifiniture = true
+	m.phase = "play"
+	m.restart = null
+	var c: R.Player = m.players[18]
+	m.place(c, 4, -26)
+	m.ball.owner = c
+	m.att = 1
+	var d: R.Player = m.players[3]
+	m.place(d, 0, -20)
+	m.userRun(0, d, [{"x": 2.0, "y": -21.5}, {"x": 0.0, "y": -23.0}, {"x": 2.0, "y": -24.5}, {"x": 0.0, "y": -26.0}])
+	var i := 0
+	while i < 5 * 60 and m.runOf(d) != null:
+		for o: R.Player in m.team(1):
+			o.stun = 0.2
+		c.protect = 1
+		m.ball.owner = c
+		m.move[0] = null
+		m.step(DT)
+		m.events.clear()
+		i += 1
+	check(i * DT < SimMatchScript.RUN_TTL_RIF - 0.3, "finita percorrendola, non per il tempo (%.2f s)" % (i * DT))
+	return done()
+
+
+# linea a U che torna vicino a dove è partita: non salta subito alla fine
+func test_linea_a_u_non_salta_alla_fine() -> bool:
+	var m := newM()
+	m.rifiniture = true
+	m.phase = "play"
+	m.restart = null
+	var c: R.Player = m.players[18]
+	m.place(c, 0, -15)
+	m.ball.owner = c
+	m.att = 1
+	var d: R.Player = m.players[3]
+	m.place(d, 8, -5)
+	m.userRun(0, d, [{"x": 8.0, "y": -7.5}, {"x": 10.0, "y": -8.0}, {"x": 10.5, "y": -6.0}, {"x": 9.0, "y": -5.2}])
 	for o: R.Player in m.team(1):
 		o.stun = 0.2
 	c.protect = 1
 	m.step(DT)
-	eq(m.runOf(lontano), null, "oltre RUN_LIBERA_M la linea è finita")
-	check(m.runOf(vicino) != null, "vicino al portatore la linea resta")
+	check(m.runOf(d) != null and m.runOf(d).i <= 1, "resta all'inizio della linea")
 	return done()
 
 

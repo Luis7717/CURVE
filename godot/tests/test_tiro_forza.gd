@@ -31,7 +31,8 @@ func test_tiro_piu_forte_col_dito_veloce() -> bool:
 	var forte: float = _v(m, base.merged({"forza": 1.0})).v0
 	note("tiro dritto alto: prima %.1f m/s, dito lento %.1f, a metà %.1f, veloce %.1f" % [prima, lento, meta, forte])
 	near(forte, prima * m.TIRO_FORZA_MAX, 0.01, "al 100%% la potenza massima del giocatore")
-	near(lento, forte * m.TIRO_FORZA_MIN, 0.01, "al 0%% la metà")
+	near(lento, forte * m.TIRO_FORZA_MIN, 0.01, "al 0%% il 90%% (Luis 2026-12-17: 90%% statistica, 10%% dito)")
+	near(m.TIRO_FORZA_MIN, 0.9, 1e-6, "il dito pesa il 10%%")
 	check(lento < meta and meta < forte, "cresce con la forza")
 	# a giro: più forte col dito veloce
 	var giro := base.merged({"curve": 4.0})
@@ -56,7 +57,12 @@ func test_passaggi_dito_lento_come_prima_veloce_piu_forte() -> bool:
 	var terra := {"type": "auto", "tx": 2.0, "ty": 42.0, "curve": 0.0, "tratto": true}
 	var t_prima: Dictionary = _v(m, terra)
 	near(_v(m, terra.merged({"forza": 0.0})).v0, t_prima.v0, 1e-6, "rasoterra: dito lento come prima")
-	check(_v(m, terra.merged({"forza": 1.0})).v0 > t_prima.v0 + 3.0, "rasoterra: dito veloce più forte")
+	var t_forte: float = _v(m, terra.merged({"forza": 1.0})).v0
+	check(t_forte > t_prima.v0 + 1.0, "rasoterra: dito veloce più forte")
+	# mitigato (Luis 2026-12-17): il dito veloce porta solo PASS_FORZA_K della strada verso il massimo del giocatore
+	var massimo: float = 17.0 + m.ctrl[0].st.sv("pco") * 0.13
+	note("rasoterra: lento %.1f m/s, veloce %.1f, massimo del giocatore %.1f" % [t_prima.v0, t_forte, massimo])
+	check(t_forte < massimo - 1.0, "rasoterra: dito veloce sotto il massimo del giocatore")
 	var lancio := {"type": "auto", "tx": -20.0, "ty": 44.0, "curve": 0.0, "tratto": true}
 	var l_prima: Dictionary = _v(m, lancio)
 	eq(l_prima.type, "loft", "lancio lungo")

@@ -415,3 +415,64 @@ func test_rinvio_fermatempo_poco_prima_del_colpo() -> bool:
 		check(a[1].tx == m.headWin.x and a[1].ty == m.headWin.y, "seme %d: intanto corre sul punto" % sd)
 	eq(aperti, 6, "fermatempo a ogni rinvio")
 	return done()
+
+
+## lancio lungo della CPU verso la nostra area che detectShot segna come "tiro" (per il portiere, parata.gd paraLancio):
+## [m, nostro difensore, attaccante]. Il difensore sta sulla traiettoria dove il pallone scende a ~2 m (dal primo giro
+## a vuoto, stesso seme: nella scena nessuno si muove), l'attaccante dove cade
+func lancio_su_difensore(sd: int, rif: bool, punto: Variant) -> Array:
+	var m := H.scene(sd, [true, false])
+	m.rifiniture = rif
+	var att: R.Player = m.team(1)[9]
+	var cr: R.Player = m.team(1)[7]
+	var d: R.Player = m.team(0)[3]
+	H.wake(cr, 15.0, -24.0)
+	H.wake(att, 4.0, -42.0)
+	H.wake(d, punto.x if punto != null else 25.0, punto.y if punto != null else 0.0)
+	H.give(m, cr)
+	m.ctrl[0] = m.team(0)[5]
+	m.kick(cr, {"type": "loft", "tx": 4.0, "ty": -42.0})
+	m.events.clear()
+	return [m, d, att]
+
+
+# Luis 2026-12-17 (report: "Perché il mio difensore non è andato di testa?"): il lancio cadeva sul difensore a 0,8 m
+# ma, segnato come tiro per il portiere, nessuno poteva colpirlo di testa e l'attaccante l'ha stoppato sotto di lui
+func test_lancio_segnato_come_tiro_il_difensore_lo_respinge_di_testa() -> bool:
+	var a := lancio_su_difensore(4, true, null)
+	var m0: SimMatchScript = a[0]
+	var punto: Variant = null
+	var segnato := false
+	for i in 240:
+		m0.step(DT)
+		m0.events.clear()
+		if m0.ball.shot != null:
+			segnato = true
+		if punto == null and m0.ball.vh < 0.0 and m0.ball.h < 2.2 and m0.ball.h > 1.6:
+			punto = Vector2(m0.ball.x, m0.ball.y)
+		if m0.ball.owner != null:
+			break
+	check(segnato, "il lancio è segnato come tiro (per il portiere)")
+	check(punto != null, "il pallone scende sotto i 2,2 m")
+	if punto == null:
+		return done()
+	for rif: bool in [true, false]:
+		var b := lancio_su_difensore(4, rif, punto)
+		var m: SimMatchScript = b[0]
+		var chi: R.Player = null
+		var come := ""
+		for i in 240:
+			m.step(DT)
+			for e: Dictionary in m.events:
+				if chi == null and (e.type == "kick" or e.type == "control"):
+					chi = e.p
+					come = String(e.get("kind", e.type))
+			m.events.clear()
+			if chi != null:
+				break
+		if rif:
+			check(chi == b[1], "il difensore tocca per primo (%s)" % (chi.name if chi != null else "nessuno"))
+			check(come in ["clear", "header"], "di testa (%s)" % come)
+		else:
+			check(not (chi == b[1] and come in ["clear", "header"]), "senza rifiniture come prima: niente testa del difensore (%s %s)" % [chi.name if chi != null else "nessuno", come])
+	return done()

@@ -417,3 +417,19 @@ func test_gioco_fermo_alle_interruzioni() -> bool:
 	m.dispose()
 	_fine()
 	return done()
+
+
+# Luis 2026-12-17 (report: "la stanchezza va tolta solo dal menu rosa... durante la partita si stancano"): la Rosa della
+# pausa mostra l'energia del motore per chi è in campo, piena per chi è in panchina
+func test_pausa_energia_del_motore() -> bool:
+	var c := _carriera()
+	var m := _partita(c)
+	var cambi := CambiPartita.new()
+	m.team(0)[5].energy = 0.43
+	cambi.leggi_energie(m, 0)
+	eq(cambi.energia(c.s.lineup[5]), 43, "in campo: quella del motore")
+	eq(cambi.energia(c.s.lineup[2]), 100, "in campo e fresco: 100")
+	eq(cambi.energia(_panchinaro(c, cambi)), 100, "in panchina: piena")
+	m.dispose()
+	_fine()
+	return done()

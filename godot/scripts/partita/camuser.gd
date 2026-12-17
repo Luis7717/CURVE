@@ -44,7 +44,9 @@ static func freekick_cam_on(m: Object, tm: int) -> bool:
 ## con KICKOFF_RITORNO (vista.gd _yaw_inizio)
 const KICKOFF_YAW := PI
 const KICKOFF_GIRA := 4.0       # 1/s (tempo vero): quanto in fretta si gira al contrario
-const KICKOFF_RITORNO := 0.9    # 1/s (tempo vero): dopo il calcio torna dritta piano (~3 s)
+# Luis 2026-12-17, report "deve tornare dritta più velocemente, almeno del 30%": 1,3 invece di 0,9 = sotto i 10° in
+# 2,2 s invece di 3,2 (30% di tempo in meno)
+const KICKOFF_RITORNO := 1.3    # 1/s (tempo vero): dopo il calcio torna dritta
 
 static func kickoff_mio(m: Object, tm: int) -> bool:
 	return kickoff_cam_on(m) and m.restart.team == tm

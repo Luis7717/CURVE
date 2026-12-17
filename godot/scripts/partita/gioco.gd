@@ -717,6 +717,7 @@ func _aggiorna_hud() -> void:
 	var on: bool = allenamento == null and prove == null and not paused and not gesti.drawing and VD.user_cam_on(m, me)
 	hud.aiuto_visuale(("arr" if _cam_tip_visto else "tip") if on else "")
 	hud.mostra_cambio_pronto(cambi != null and cambi.attesa and not paused)
+	hud.mostra_annulla(gesti.annulla and gesti.dito >= 0 and not paused)
 	# niente suggerimenti in basso (Luis 2026-11-22: "la telecronaca è ok, togli i suggerimenti in basso"): in partita
 	# parla la cronaca in alto, in allenamento il riquadro in alto con la spiegazione di ogni lezione
 
@@ -1059,6 +1060,7 @@ func _apri_rosa() -> void:
 	if cambi == null or c == null or not paused or _rosa != null:
 		return
 	cambi.leggi_espulsi(m, me)
+	cambi.leggi_energie(m, me)
 	cambi.leggi_in_campo(m, me)
 	if not cambi.attesa:
 		cambi.ricorda(c) # la squadra in campo: torna questa se la partita finisce coi cambi ancora in attesa

@@ -95,7 +95,7 @@ func acroTiro(p: R.Player, tipo: String, press: float) -> Array:
 func acroPrevisto(p: R.Player) -> Dictionary:
 	var b := ball
 	var k := b.kick
-	if not rifiniture or phase != "play" or b.owner != null or k == null or k.team != p.team or k.kicker == p or k.type != "loft" or b.shot != null:
+	if not rifiniture or phase != "play" or b.owner != null or k == null or k.team != p.team or k.kicker == p or k.type != "loft" or tiroInVolo():
 		return {}
 	if p.state != "play" or p.pos == "P":
 		return {}

@@ -36,6 +36,7 @@ var base := {}                 # la squadra della carriera com'è nel motore (ri
 var prima := {}                # la squadra della carriera prima della partita (ricorda_prima): torna a fine partita
 var espulsi: Array = []        # id degli espulsi della persona (leggi_espulsi)
 var da_mostrare: Array = []    # cambi applicati al motore e non ancora mostrati dalla scena del cambio
+var energie := {}              # energia in partita (0..100) per id, letta all'apertura della Rosa (leggi_energie)
 
 
 func restano() -> int:
@@ -118,6 +119,20 @@ func leggi_espulsi(m: Object, me: int) -> void:
 	for p: Object in m.team(me):
 		if p.off and p.src is Dictionary and p.src.has("id"):
 			espulsi.append(p.src.id)
+
+
+## energia attuale nel motore dei giocatori in campo della squadra me: la Rosa della pausa la mostra (Luis 2026-12-17:
+## "durante la partita si stancano... così ha senso avere la panchina"; tra le partite tutti tornano al 100%)
+func leggi_energie(m: Object, me: int) -> void:
+	energie = {}
+	for p: Object in m.team(me):
+		if p.src is Dictionary and p.src.has("id"):
+			energie[str(p.src.id)] = clampi(int(round(float(p.energy) * 100.0)), 0, 100)
+
+
+## energia da mostrare per id in partita: quella del motore per chi è in campo, piena per chi è in panchina
+func energia(id: Variant) -> int:
+	return int(energie.get(str(id), 100))
 
 
 func uscito(id: Variant) -> bool:

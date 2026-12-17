@@ -5168,3 +5168,9 @@ msgstr "Protokoll kopiert und zu den gespeicherten Berichten hinzugefügt"
 
 msgid "Se il gioco va a scatti, si blocca o si chiude da solo, riaprilo, scarica questo file e mandalo a chi ha fatto il gioco: dice cosa è successo. Dentro ci sono solo il modello del telefono e quello che ha fatto il gioco."
 msgstr "Wenn das Spiel ruckelt, einfriert oder sich von selbst schließt, öffne es wieder, lade diese Datei herunter und schicke sie an den Entwickler: Sie zeigt, was passiert ist. Sie enthält nur das Telefonmodell und was das Spiel gemacht hat."
+
+msgid " · energia %d%%"
+msgstr " · Energie %d%%"
+
+msgid "✕ Annulla"
+msgstr "✕ Abbrechen"

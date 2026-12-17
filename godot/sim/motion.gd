@@ -56,6 +56,15 @@ const GK_GIRO_M := 16.0
 const GK_AVANTI_COS := 0.5
 const RECOVER_V := 2.5      # sotto questa velocità (camminata, fermo) l'energia si recupera (m/s)
 const RECOVER_RATE := 0.004 # energia recuperata al secondo camminando o da fermi
+# Stanchezza nel gioco (Luis 2026-12-17, report: "durante la partita si stancano invece (a quello serve la statistica
+# della resistenza). Così ha senso avere la panchina"), con "rifiniture": col calo del JS a fine partita (anche coi tempi
+# da 2:30) i giocatori erano al 97-99% (tools/misura_stanchezza.gd). Calo e recupero × FATICA_PARTITA / durata della
+# partita (2 × halfLen, s): a fine partita la stanchezza è la stessa con ogni durata; la Resistenza pesa di più
+# (FATICA_RES_A − res × FATICA_RES_B al posto di 1,3 − res × 0,006)
+const FATICA_PARTITA := 600.0
+const FATICA_RECUPERO := 0.1 # ... il recupero camminando solo questa parte (sennò in pochi passi si torna al 100%)
+const FATICA_RES_A := 1.6
+const FATICA_RES_B := 0.012
 const ADV_TIME := 2.5       # vantaggio: entro questo tempo, se la squadra perde palla, si torna alla punizione (s)
 const HEAD_LO := 1.3        # da questa altezza in su il pallone si colpisce di testa (m)
 const HEAD_HI := 2.6        # altezza massima raggiungibile di testa, saltando (m)
@@ -384,20 +393,24 @@ func _moveRunning(p: R.Player, dt: float, b: R.Ball) -> void:
 	p.fy /= n
 	p.phase += v * dt * 1.9
 	# stanchezza: correndo l'energia cala (più in fretta con meno `fis` = resistenza, e nello scatto); vmax() la usa.
-	# Nel gioco ("rifiniture") nessuno si stanca (Luis 2026-12-17: "falli giocare sempre a energia piena, tutti")
+	# In partita ci si stanca anche nel gioco (Luis 2026-12-17, report: "durante la partita si stancano invece (a quello
+	# serve la statistica della resistenza). Così ha senso avere la panchina"); tra le partite si recupera tutto (carriera)
+	var kf := 1.0
+	var resK: float = 1.3 - p.st.sv("res") * 0.006
 	if rifiniture:
-		return
+		kf = FATICA_PARTITA / maxf(60.0, 2.0 * halfLen)
+		resK = maxf(0.2, FATICA_RES_A - p.st.sv("res") * FATICA_RES_B)
 	if v < RECOVER_V:
-		p.energy = minf(1.0, p.energy + RECOVER_RATE * dt)
+		p.energy = minf(1.0, p.energy + RECOVER_RATE * dt * kf * (FATICA_RECUPERO if rifiniture else 1.0))
 	else:
-		p.energy = maxf(0.2, p.energy - (v / 8.0) * (v / 8.0) * dt * 0.0022 * (1.3 - p.st.sv("res") * 0.006) * (SPRINT_DRAIN if p.sprint else 1.0))
+		p.energy = maxf(0.2, p.energy - (v / 8.0) * (v / 8.0) * dt * 0.0022 * resK * (SPRINT_DRAIN if p.sprint else 1.0) * kf)
 
 
 # Pallone alto che arriva a p: 'header' / 'volley' = colpo verso la porta (attaccante su un lancio o cross
 # di un compagno, vicino alla porta), 'clear' = respinta di testa (difensore vicino alla propria porta), "" = niente.
 func airPlay(p: R.Player) -> String:
 	var b := ball
-	if b.shot != null or b.h < VOLLEY_LO or b.h > HEAD_HI:
+	if tiroInVolo() or b.h < VOLLEY_LO or b.h > HEAD_HI:
 		return ""
 	var dir: float = -1.0 if p.team else 1.0
 	var k := b.kick
@@ -829,7 +842,7 @@ func contacts(dt: float) -> void:
 		if d >= (GK_BOX_REACH if isGk else (maxf(reachOf(p), HEAD_GIVE_REACH) if given else reachOf(p))) or d >= bd:
 			continue
 		var air: String = "" if isGk else airPlay(p)
-		if air == "" and b.h >= VOLLEY_LO and b.h <= HEAD_HI and b.shot == null:
+		if air == "" and b.h >= VOLLEY_LO and b.h <= HEAD_HI and not tiroInVolo():
 			if given:
 				air = "rival" # salto ceduto (testa.gd): l'avversario colpisce lui, a qualunque altezza di testa
 			elif headWin != null and headWin.kind != "att" and headWin.aimed and headWin.p == p:

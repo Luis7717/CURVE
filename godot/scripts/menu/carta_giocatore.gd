@@ -2,7 +2,7 @@
 # ruolo, ritratto, nome breve; fuori ruolo = ruolo vero in arancio a sinistra, a destra quanto cambia la squadra
 # scambiandola col giocatore scelto (verde/rosso). Bordo per fascia di valutazione; scelta = gialla, confronto =
 # bianca che pulsa, appena scambiata = lampo giallo che si spegne. Stato fisico (solo Godot, fisico()): croce rossa
-# sugli infortunati.
+# sugli infortunati; nella Rosa della pausa anche la barretta dell'energia in partita (fisico(..., energia)).
 # In partita (Rosa e tattica dalla pausa, in_partita()): "USCITO" su chi è già uscito (grigia, non rientra) ed
 # "ESPULSO" col cartellino rosso sull'espulso.
 # Bandierina della nazione (Luis 2026-12-04, nazioni.gd / bandiera.gd) a destra del ritratto.
@@ -53,6 +53,7 @@ var illuminata := false           # da scegliere (Rosa → Riserve → Aggiungi 
 var faccia_svg := ""
 var ritratto := {}                # {look, maglia, colletto, fondo}: ritratto 3D (ritratti.gd) al posto della faccina
 var infortunio := 0              # giornate che mancano (0 = sano)
+var energia := -1                # energia in partita 0..100 (Rosa della pausa), -1 = niente barretta (Rosa del menu)
 var stato_partita := ""          # in partita: "uscito", "espulso" o ""
 var capitano := false            # il campione è il capitano: "C" gialla accanto al ritratto (Luis 2026-11-26)
 var trascinabile := false        # la Rosa la fa prendere col dito (presa / trascinata / lasciata)
@@ -94,9 +95,11 @@ func imposta(p: Dictionary, slot_pos: String, faccia: String, d: Variant) -> voi
 	queue_redraw()
 
 
-## giornate di infortunio (0 = sano)
-func fisico(infortunio_: int) -> void:
+## giornate di infortunio (0 = sano); energia 0..100 solo in partita (Luis 2026-12-17: "la stanchezza va tolta solo
+## dal menu rosa"), -1 = niente barretta
+func fisico(infortunio_: int, energia_: int = -1) -> void:
 	infortunio = infortunio_
+	energia = energia_
 	if infortunio > 0:
 		tooltip_text += Lingua.t(" · infortunato (%d)") % infortunio
 	queue_redraw()
@@ -258,8 +261,13 @@ func _disegna_partita() -> void:
 		_rett(Rect2(W - 15, 5, 10, 14), Color("#e8202a"), 2)
 
 
-# croce rossa (infortunato) a sinistra del ritratto
+# croce rossa (infortunato) a sinistra del ritratto; in partita la barretta dell'energia sotto il nome
 func _disegna_fisico() -> void:
+	if energia >= 0:
+		var col := T.GOOD if energia >= 80 else (Color("#f1c75a") if energia >= 50 else T.BAD)
+		var w := W - 16.0
+		draw_rect(Rect2(8, H - 6, w, 3), Color(1, 1, 1, 0.12))
+		draw_rect(Rect2(8, H - 6, w * clampf(energia / 100.0, 0.0, 1.0), 3), col)
 	if infortunio > 0:
 		_rett(Rect2(3, 21, 15, 15), T.BAD, 4)
 		draw_rect(Rect2(9, 23.5, 3, 10), Color.WHITE)

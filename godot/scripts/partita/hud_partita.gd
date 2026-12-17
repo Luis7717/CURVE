@@ -67,6 +67,8 @@ const LAMPO_S := 0.45
 const BIG_SOTTO_DIM := 26                          # carattere della seconda riga della scritta grande
 const BIG_SOTTO_MARGINE := 16.0
 const PUNTI_SALTO := 1.45                          # il punteggio cambiato si ingrandisce così e torna giù
+const TESTO_ANNULLA := "✕ Annulla"           # striscia in basso: alzando il dito lì la linea si annulla (gesti.gd)
+const ANNULLA_ALTO := 44.0                     # = gesti.gd ANNULLA_PX
 const TESTO_CAMBIO := "Cambio pronto"         # cambi in attesa che la palla esca (gioco.gd, cambi_partita.gd)
 const CAMBIO_SOTTO := 92.0                         # ... scritta piccola sotto il tasto della pausa e la scritta della visuale
 
@@ -103,6 +105,7 @@ var _cartellino: Panel            # cartellino giallo o rosso sopra la scritta g
 var _suggerimento: PanelContainer
 var _suggerimento_l: Label
 var _dribbling: Button
+var _annulla: PanelContainer       # striscia rossa "✕ Annulla" in basso mentre il dito che disegna è lì (gesti.gd ANNULLA_PX)
 var _cambio_pronto: PanelContainer   # "Cambio pronto": sostituzioni decise in pausa che aspettano la palla fuori
 var _cam_tip: PanelContainer
 var _frecce: Array[Label] = []
@@ -300,6 +303,18 @@ func _crea_angoli() -> void:
 	lc.add_theme_color_override("font_color", GIALLO)
 	_cambio_pronto.visible = false
 	add_child(_cambio_pronto)
+	_annulla = PanelContainer.new()
+	_annulla.add_theme_stylebox_override("panel", _stile(Color(0.78, 0.12, 0.14, 0.82), 0))
+	_annulla.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_annulla.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_annulla.offset_top = -ANNULLA_ALTO
+	var la := _etichetta(15)
+	la.text = TESTO_ANNULLA
+	la.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	la.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_annulla.add_child(la)
+	_annulla.visible = false
+	add_child(_annulla)
 
 
 func _crea_centro() -> void:
@@ -509,6 +524,16 @@ func aggiorna(m, me: int) -> void:
 ## scritta discreta "Cambio pronto" sotto la pausa (cambi in attesa che la palla esca)
 func mostra_cambio_pronto(si: bool) -> void:
 	_cambio_pronto.visible = si
+
+
+## striscia "✕ Annulla" in basso (gesti.annulla): alzando il dito lì la linea non parte
+func mostra_annulla(si: bool) -> void:
+	if _annulla != null:
+		_annulla.visible = si
+
+
+func annulla_visibile() -> bool:
+	return _annulla != null and _annulla.visible
 
 
 func cambio_pronto_visibile() -> bool:

@@ -5168,3 +5168,9 @@ msgstr "Registro copiado e adicionado aos relatórios salvos"
 
 msgid "Se il gioco va a scatti, si blocca o si chiude da solo, riaprilo, scarica questo file e mandalo a chi ha fatto il gioco: dice cosa è successo. Dentro ci sono solo il modello del telefono e quello che ha fatto il gioco."
 msgstr "Se o jogo engasgar, travar ou fechar sozinho, abra de novo, baixe este arquivo e envie para quem fez o jogo: ele mostra o que aconteceu. Contém apenas o modelo do celular e o que o jogo fez."
+
+msgid " · energia %d%%"
+msgstr " · energia %d%%"
+
+msgid "✕ Annulla"
+msgstr "✕ Cancelar"

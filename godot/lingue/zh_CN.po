@@ -5168,3 +5168,9 @@ msgstr "日志已复制并加入已保存的报告"
 
 msgid "Se il gioco va a scatti, si blocca o si chiude da solo, riaprilo, scarica questo file e mandalo a chi ha fatto il gioco: dice cosa è successo. Dentro ci sono solo il modello del telefono e quello che ha fatto il gioco."
 msgstr "如果游戏卡顿、卡死或自行关闭，请重新打开游戏，下载此文件并发送给游戏作者：它会说明发生了什么。其中只包含手机型号和游戏的运行记录。"
+
+msgid " · energia %d%%"
+msgstr " · 体能 %d%%"
+
+msgid "✕ Annulla"
+msgstr "✕ 取消"

@@ -150,7 +150,7 @@ func updateHead(dt: float) -> void:
 		elif hw.kind != "att" and not hw.aimed and headLeft() <= HEAD_AUTO_LEFT:
 			headExpire() # motore da solo: nessuno ha fermato il tempo né disegnato
 		return
-	if not headCtl or phase != "play" or b.owner != null or b.shot != null or headGive != null:
+	if not headCtl or phase != "play" or b.owner != null or tiroInVolo() or headGive != null:
 		return
 	var k := b.kick
 	if k == null or k.type != "loft" or k == _headSeen:

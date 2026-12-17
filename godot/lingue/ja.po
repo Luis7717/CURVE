@@ -5168,3 +5168,9 @@ msgstr "ログをコピーし、保存済みレポートに追加しました"
 
 msgid "Se il gioco va a scatti, si blocca o si chiude da solo, riaprilo, scarica questo file e mandalo a chi ha fatto il gioco: dice cosa è successo. Dentro ci sono solo il modello del telefono e quello che ha fatto il gioco."
 msgstr "ゲームがカクつく、固まる、勝手に終了する場合は、開き直してこのファイルをダウンロードし、ゲームの制作者に送ってください。何が起きたかがわかります。含まれるのは端末の機種名とゲームの動作記録だけです。"
+
+msgid " · energia %d%%"
+msgstr " · 体力 %d%%"
+
+msgid "✕ Annulla"
+msgstr "✕ キャンセル"

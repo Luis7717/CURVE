@@ -370,7 +370,8 @@ func _carta(p: Dictionary, slot_pos: String, sp: Variant, F: Array) -> MenuCarta
 	if _illuminato(p): # dalle Riserve: da toccare per scegliere chi sostituire
 		carta.illuminata = true
 		carta.set_process(true)
-	carta.fisico(carriera().infortunio(p.id))
+	# energia solo in partita (Rosa della pausa): fuori tutti sono sempre al 100% (Luis 2026-12-17)
+	carta.fisico(carriera().infortunio(p.id), cambi.energia(p.id) if in_partita else -1)
 	carta.in_partita(_stato_partita(p.id))
 	carta.toccata.connect(_tocca_carta)
 	carta.trascinabile = true
@@ -823,7 +824,7 @@ func _prendi(id: Variant, pos: Vector2) -> void:
 	var f := Carta.new()
 	f.imposta(p, str(carta.get_meta("slot", "")), carta.faccia_svg, null)
 	f.ritratto = carta.ritratto
-	f.fisico(carta.infortunio)
+	f.fisico(carta.infortunio, carta.energia)
 	f.segna(true, false, false)
 	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	f.top_level = true
@@ -1466,6 +1467,8 @@ func _pannello_giocatore(p: Dictionary, F: Array) -> Control:
 	var info := D.ruolo_testo(p) + " · " + Fisico.testo(fis)
 	if c.infortunio(p.id) > 0:
 		info += Lingua.t(" · INFORTUNATO (%d)") % c.infortunio(p.id)
+	elif in_partita: # energia in partita (Luis 2026-12-17: fuori partita tutti sempre al 100%)
+		info += Lingua.t(" · energia %d%%") % cambi.energia(p.id)
 	if at.where != D.pos_name(D.ruolo_di(p)) and at.where != "Panchina" and at.where != "Riserve":
 		info += Lingua.t(" · in campo %s%s") % [at.where, Lingua.t(" (fuori ruolo)") if D.fuori_ruolo(p, str(at.role)) else ""]
 	info += Lingua.t(" · %d anni") % int(p.age)
