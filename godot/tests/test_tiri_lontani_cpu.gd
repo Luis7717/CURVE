@@ -63,3 +63,35 @@ func test_la_scelta_si_fa_una_volta_per_pallone() -> bool:
 	if m.ball.owner == c:
 		check(c.lontanoDa == c.presaT, "decisione presa per questo pallone")
 	return done()
+
+
+## sparpaglio (gradi, deviazione standard) di 300 tiri col rumore da `dist` m, tiratore della squadra 0 al centro
+func _sparpaglio(dist: float, rif: bool) -> float:
+	var m := H.scene(5, [false, false])
+	m.rifiniture = rif
+	var p: R.Player = m.team(0)[9]
+	H.wake(p, 0.0, C.HL - dist)
+	p.fx = 0.0
+	p.fy = 1.0
+	H.give(m, p)
+	var spec := {"type": "shot", "tx": 2.5, "ty": C.HL, "th": 0.5}
+	var a0: float = atan2(C.HL - m.ball.y, 2.5 - m.ball.x)
+	var s2 := 0.0
+	for i in 300:
+		var L: Dictionary = m.launch(p, spec, true)
+		var a: float = rad_to_deg(wrapf(atan2(float(L.vy), float(L.vx)) - a0, -PI, PI))
+		s2 += a * a
+	return sqrt(s2 / 300.0)
+
+
+# Luis 2026-12-18, report "Perché i miei avversari segnano da distanza così esagerate?", "dovrebbe entrarne uno ogni
+# 10 di sti tiri non tutti": l'errore era uguale a ogni distanza e da 16-22 m la CPU segnava un tiro su due
+func test_tiro_da_lontano_meno_preciso() -> bool:
+	var vicino := _sparpaglio(12.0, true)
+	var lontano := _sparpaglio(22.0, true)
+	var lontano_prima := _sparpaglio(22.0, false)
+	check(lontano > vicino + 6.0, "da 22 m molto più largo che da 12 m (%.1f° contro %.1f°)" % [lontano, vicino])
+	check(lontano > lontano_prima + 6.0, "da 22 m più largo di prima (%.1f° contro %.1f°)" % [lontano, lontano_prima])
+	eq(SimMatchScript.tiroLontanoSig(15.0, 60.0), 0.0, "sotto TIRO_LONTANO_DA niente errore in più")
+	check(SimMatchScript.tiroLontanoSig(22.0, 90.0) < SimMatchScript.tiroLontanoSig(22.0, 50.0), "Tiri da lontano alta sbaglia meno")
+	return done()

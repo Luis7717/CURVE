@@ -67,7 +67,10 @@ func segui(m: SimMatchScript, g: R.Player, manuale_scade: bool = false) -> Dicti
 
 func _conta_lontano(def: int, extra: Dictionary, th: float, dist: float, auto: bool, manuale_scade: bool) -> Dictionary:
 	var st := {"n": 0, "parate": 0, "gol": 0, "presto": 0, "peggiore": 0.0}
-	for sd in range(1, 25):
+	# tiri finché 24 arrivano in porta: da lontano molti vanno fuori (match.gd TIRO_LONTANO_*, 2026-12-18)
+	for sd in range(1, 400):
+		if st.n >= 24:
+			break
 		var tx: float = [-3.1, -2.2, -1.2, 1.2, 2.2, 3.1][sd % 6]
 		var ex := extra.duplicate()
 		if ex.has("curve"):

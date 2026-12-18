@@ -81,6 +81,17 @@ const TIRO_FORZA_MIN := 0.9
 const TIRO_FORZA_MAX := 1.15
 const PASS_FORZA_K := 0.5
 const CURL_FORTE := 0.9
+# tiri da lontano meno precisi (Luis 2026-12-18, report "Perché i miei avversari segnano da distanza così esagerate?",
+# "dovrebbe entrarne uno ogni 10 di sti tiri non tutti", con `rifiniture`, solo in gioco): l'errore di mira era in
+# gradi, uguale a ogni distanza (~2°, da 20 m 0,7 m) e la CPU che mira a SHOT_POST dal palo segnava da 16-22 m un tiro
+# su due. Oltre TIRO_LONTANO_DA metri dal bersaglio l'errore cresce di TIRO_LONTANO_K gradi per metro, × (TIRO_LONTANO_B
+# − bravura × TIRO_LONTANO_S), al massimo TIRO_LONTANO_MAX: Tiri da lontano alta sbaglia meno. Vale per tutti (anche la
+# persona). Misura (tools/misura_tiri_cpu.gd, 32 partite): CPU da oltre 16 m da 51% a 13% di gol
+const TIRO_LONTANO_DA := 16.0
+const TIRO_LONTANO_K := 3.0
+const TIRO_LONTANO_B := 1.6
+const TIRO_LONTANO_S := 0.01
+const TIRO_LONTANO_MAX := 20.0 # al massimo tanti gradi in più (da 40 m il tiro non parte di traverso)
 const GROUND_ARRIVE := 5.0   # passaggio rasoterra: velocità con cui arriva al compagno (m/s)
 const GROUND_ARRIVE_SPACE := 1.0 # ... e nello spazio, dove si deve quasi fermare (m/s)
 const TRATTO_LOFT_M := 25.0  # tratto dritto più lungo di così (o con un avversario sulla linea) = pallone alto ma dritto (Luis 2026-11-23)
@@ -611,6 +622,8 @@ func launch(p: R.Player, spec: Dictionary, noise: bool) -> Dictionary:
 	var vShot: float = vMaxTiro * (lerpf(TIRO_FORZA_MIN, 1.0, fz) if fz >= 0.0 else 1.0) * (1.0 - GIRATA_V * gir)
 	if type == "shot":
 		sig = (0.5 + (100.0 - abil) * 0.04) * (1.5 if press < 2.0 else 1.0) * (1.0 + GIRATA_SIG * gir)
+		if rifiniture and phase == "play":
+			sig += tiroLontanoSig(D, abil)
 	else:
 		sig = (0.3 + (100.0 - abil) * 0.025) * (1.4 if type == "loft" else 1.0)
 	if spec.get("human", false):
@@ -695,6 +708,11 @@ func forzaDito(spec: Dictionary) -> float:
 	if not rifiniture or not spec.get("tratto", false) or not spec.has("forza"):
 		return -1.0
 	return C.clamp_(float(spec.forza), 0.0, 1.0)
+
+
+## errore in più (gradi) del tiro da D metri dal bersaglio con bravura abil (TIRO_LONTANO_*): 0 fino a TIRO_LONTANO_DA
+static func tiroLontanoSig(D: float, abil: float) -> float:
+	return minf(TIRO_LONTANO_MAX, maxf(0.0, D - TIRO_LONTANO_DA) * TIRO_LONTANO_K * maxf(0.3, TIRO_LONTANO_B - abil * TIRO_LONTANO_S))
 
 
 ## bravura di p nel calcio (launch) con la sotto-statistica k: senza `sub` è `tir` nei tiri e `pas` nei passaggi,

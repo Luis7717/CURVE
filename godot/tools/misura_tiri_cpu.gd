@@ -55,13 +55,28 @@ func _partita(sd: int, tempo: float) -> void:
 	var frames := 0
 	var ultimo: Variant = null
 	var fascia_tiro := ""
+	var sh_ult: Variant = null
+	var info := ""
+	var porta := OS.get_cmdline_user_args().has("--porta")
 	while m.phase != "full" and frames < 60 * 60 * 30:
 		frames += 1
 		dito.passo(m, H.DT, H.DT)
 		m.step(H.DT)
 		if m.phase == "half":
 			m.startSecondHalf()
+		var sh = m.ball.shot
+		if porta and sh != null and sh != sh_ult and sh.team == 1 and m.ball.kick != null and m.ball.kick.kicker != null:
+			var kk: R.Player = m.ball.kick.kicker
+			var g: R.Player = m.gk(0)
+			info = "da %.1f m · v %.1f · porta x %.2f h %.2f %s · portiere x %.2f (scarto %.2f) por %d tuf %d rif %d reazione %.2f s · volo %.2f s" % [
+				C.hyp(kk.x, kk.y + m.HL), C.hyp(m.ball.vx, m.ball.vy), sh.cx, sh.ch, "dentro" if sh.on else "fuori", sh.gx0,
+				absf(sh.cx - sh.gx0), int(g.st.sv("por")), int(g.st.sv("tuf")), int(g.st.sv("rif")), g.reactT, sh.tc]
+		if sh != null:
+			sh_ult = sh
 		for e: Dictionary in m.events:
+			if porta and info != "" and (e.get("type") == "goal" or e.get("type") == "save"):
+				print("  %s %s" % ["GOL    " if e.get("type") == "goal" else "PARATA ", info])
+				info = ""
 			if e.get("type") == "goal" and int(e.get("team", -1)) == 1 and fascia_tiro != "":
 				_add("gol")
 				_add(fascia_tiro + ".gol")

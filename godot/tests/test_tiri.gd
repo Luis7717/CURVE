@@ -25,8 +25,10 @@ const APPOGGIO_H := 0.18         # m del campo: caviglia del piede d'appoggio so
                                  # dopo il contatto il tallone comincia ad alzarsi)
 const APPOGGIO_SCIVOLA := 0.35   # m del campo: quanto scivola il piede d'appoggio mentre la gamba è carica e al contatto
 const PIEDE_PALLA := 0.45        # m del campo: punta del piede che calcia dal pallone quando parte (orizzontale)
-const PIEDE_PALLA_PRIMA := 0.9   # di prima il motore calcia appena il pallone entra nel raggio di controllo (~0,8 m
-                                 # dal giocatore): la figura non si sposta verso il pallone (limite, solo grafica)
+const PIEDE_PALLA_PRIMA := 1.0   # di prima il motore calcia appena il pallone entra nel raggio di controllo (reachOf in
+                                 # sim/motion.gd: 0,95 m dal giocatore sul passaggio di un compagno): la figura non si
+                                 # sposta verso il pallone (limite, solo grafica). Era 0,9: con i tiri da lontano del
+                                 # 2026-12-18 le partite del test cambiano e capita un calcio di prima a 0,91 m
 
 
 # ---------------------------------------------------------------- stile e clip

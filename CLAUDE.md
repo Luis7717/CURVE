@@ -801,6 +801,14 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   compagno), veloce = rasoterra e lancio solo per `PASS_FORZA_K` 0,5 della strada verso il più forte (rasoterra al
   massimo ~17,6 m/s invece di 24). CPU e calcio senza `forza` come prima.
   L'anteprima mentre si disegna resta quella senza forza. Test `tests/test_tiro_forza.gd`, `test_forza_del_dito_dalla_velocita_della_linea`.
+- **Tiri da lontano meno precisi** (Luis 2026-12-18, report "Perché i miei avversari segnano da distanza così
+  esagerate?", "dovrebbe entrarne uno ogni 10 di sti tiri non tutti", con `rifiniture`, solo in gioco, `launch` in
+  `sim/match.gd`): l'errore di mira era in gradi e uguale a ogni distanza (~2°, da 20 m 0,7 m), la CPU mira a
+  `SHOT_POST` dal palo e da 16-22 m segnava un tiro su due. Oltre `TIRO_LONTANO_DA` 16 m l'errore cresce di
+  `TIRO_LONTANO_K` 3° per metro × (`TIRO_LONTANO_B` 1,6 − bravura × 0,01), al massimo `TIRO_LONTANO_MAX` 20°
+  (`tiroLontanoSig`); vale anche per la persona. Misura (`tools/misura_tiri_cpu.gd -- --partite=16 [--porta]`, 32
+  partite): CPU da oltre 16 m da 51% a 13% di gol; `--porta` stampa punto d'arrivo, portiere e reazione di ogni tiro.
+  Test `test_tiro_da_lontano_meno_preciso` in `tests/test_tiri_lontani_cpu.gd`.
 - **Calcio d'inizio nostro: visuale al contrario** (Luis 2026-12-15, report "la telecamera deve essere al contrario
   (la palla si passa indietro), dopo il primo passaggio la telecamera ruota lentamente e torna quella standard"):
   finché si aspetta il nostro calcio d'inizio la visuale gira a `KICKOFF_YAW` 180° (`camuser.gd kickoff_mio`), dopo il
