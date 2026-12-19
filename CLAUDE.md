@@ -441,6 +441,10 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   testa del nostro difensore e l'attaccante lo ha stoppato sotto di lui. Con `rifiniture` il lancio non è un tiro per
   gli altri (`tiroInVolo()` in `sim/base.gd`, usata da `airPlay`, `contacts`, fermatempo di `testa.gd`,
   `acrobazie.gd`). Test `test_lancio_segnato_come_tiro_il_difensore_lo_respinge_di_testa` in `tests/test_testa_contesa.gd`.
+  **Tocco col colpo di testa aperto** (Luis 2026-12-19, report della 0.1.33 "Il tocco non disegnava la linea", "Touch
+  non funzionante"): su quel lancio `b.shot` resta acceso e `hint` diceva "dive": il dito mandava il tuffo del portiere
+  e il colpo andava all'avversario. Ora `diveWin` (`sim/parata.gd`) è falso finché un nostro ha `headWin` (non
+  `lost`). Test `test_colpo_di_testa_su_un_lancio_segnato_come_tiro` in `tests/test_gesti.gd`.
 - **Annullare la linea** (Luis 2026-12-17, report: "a volte avvio il passaggio ma cambio idea, tirando giù il dito come
   ho fatto io si cancella la linea"): mentre si disegna (calcio, di prima, colpo di testa, linea di difesa) il dito
   negli ultimi `ANNULLA_PX` 44 punti in basso dello schermo accende la striscia rossa "✕ Annulla" (`gesti.annulla`,

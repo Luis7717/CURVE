@@ -834,6 +834,24 @@ func test_colpo_di_testa_linea_in_porta() -> bool:
 	return done()
 
 
+# Luis 2026-12-19 (report della 0.1.33: "Il tocco non disegnava la linea", "Touch non funzionante"): il lancio che
+# finirebbe in porta è segnato come tiro (b.shot) e il dito mandava il tuffo del portiere invece del colpo di testa
+func test_colpo_di_testa_su_un_lancio_segnato_come_tiro() -> bool:
+	if not check(prepara_testa(), "fermatempo aperto"):
+		return done()
+	var sh := R.Shot.new()
+	sh.team = 1
+	m.ball.shot = sh
+	check(m.hint(0) != "dive", "col nostro colpo di testa aperto niente tuffo")
+	var hp: R.Player = m.headWin.p
+	trascina(linea(sch(hp.x, hp.y, 1.0), sch(-2.0, C.HL, 1.5)))
+	eq(reg.nomi(), ["header"], "un solo ordine: colpo di testa")
+	check(not m.diveWin(0), "linea data: niente visuale della parata prima del colpo")
+	m.headWin = null
+	check(m.diveWin(0), "senza colpo di testa il tiro si para come prima")
+	return done()
+
+
 func test_colpo_di_testa_linea_al_compagno_e_una_sponda() -> bool:
 	if not check(prepara_testa(), "fermatempo aperto"):
 		return done()

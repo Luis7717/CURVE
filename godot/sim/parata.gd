@@ -54,7 +54,11 @@ var paraGkDone: Array = [false, false] # per squadra: il portiere automatico ha 
 
 
 ## si può parare: tiro avversario in volo verso la porta della squadra T, portiere in piedi (come il web)
+## Non mentre un nostro ha il colpo di testa aperto (Luis 2026-12-19, "Touch non funzionante"): sul lancio segnato come
+## tiro per il portiere (tiroInVolo in base.gd) il dito deve disegnare il colpo di testa, non il tuffo
 func diveWin(tm: int) -> bool:
+	if headWin != null and headWin.team == tm and not headWin.lost:
+		return false
 	var b := ball
 	var g := gk(tm)
 	return bool(human[tm]) and phase == "play" and b.shot != null and b.shot.team != tm and b.owner == null and g.state == "play"
