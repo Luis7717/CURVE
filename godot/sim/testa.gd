@@ -227,7 +227,9 @@ func _headDuel(k: R.Kick, tm: int, kind: String) -> void:
 	if w.rival != null and not headDuelRoll(w):
 		_giveHead(w)
 		return
-	if rinvio and w.tc > HEAD_RINVIO_FERMA:
+	# con le rifiniture anche il salto conteso sui lanci e sui cross (Luis 2026-12-19, report "nel frattempo sono cambiate
+	# le posizioni dei giocatori"): prima prenotato, fermatempo poco prima del colpo
+	if (rinvio or (rifiniture and kind != "att")) and w.tc > HEAD_RINVIO_FERMA:
 		headPre = w # corre sul punto a tempo normale, il fermatempo si apre poco prima del colpo (HEAD_RINVIO_FERMA)
 		return
 	_apriHead(w)

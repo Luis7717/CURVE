@@ -753,6 +753,16 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   `MATE_PASS_T` 0,25 s in `sim/motion.gd`): un passaggio con destinatario (`Kick.mira`) non lo fermano gli altri
   compagni appena calciato (due della CPU a 0,7 m se lo fermavano a vicenda 4 volte in mezzo secondo). Test
   `tests/test_rimpalli.gd`.
+- **Il destinatario va sul pallone** (Luis 2026-12-19, report "Dove va Paris?" e "il giocatore che si può inserire si
+  disinteressa del pallone", con `rifiniture`, `_chaseMira` in `sim/ai.gd`, solo sui passaggi della persona, la CPU come
+  prima): sul pallone libero andava solo chi ci
+  arrivava prima (anche un altro da lontano) e il destinatario del passaggio (`Kick.mira`) tornava al suo posto. Ora
+  va anche lui (`Chase.pm`), di corsa, nel primo punto del volo dove arriva in tempo o dove ci va più vicino (sotto
+  `MIRA_ALTO_H` 1,5 m). Test `tests/test_passaggio_destinatario.gd`.
+- **Portiere lontano da chi batte** (Luis 2026-12-17, report "il portiere stava andando addosso al mio giocatore che
+  stava battendo la punizione", con `rifiniture`, `_gkLontanoDaRipresa` in `sim/ai.gd`): sulle nostre riprese il
+  portiere andava sempre a 9 m dalla porta al centro; con la ripresa lì vicino resta a `GK_RIPRESA_M` 5 m dal pallone
+  sulla linea pallone-porta. Test `test_portiere_non_va_addosso_a_chi_batte_la_punizione`.
 - **Esultanza senza statua** (Luis 2026-12-15, "a fine esultanza il giocatore si blocca"): finita l'esultanza prima
   della festa del gol la figura torna sfumando (`ESCE`) a muoversi col motore (`esultanza_regia.gd`); test
   `test_finita_l_esultanza_niente_statua`. Cronaca: col vantaggio il fallo non dice più "punizione" (`Cronaca.vantaggio`).
@@ -843,7 +853,10 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   corre sul punto con `headRun`, i compagni non toccano il pallone, `headSkip`) e il fermatempo (`headWin`, evento
   `head_win`) si apre solo quando al colpo mancano `HEAD_RINVIO_FERMA` 0,5 s (`_apriHead`). Il gioco non cambia
   (legge `headWin` come prima). Cross e salti contesi come prima. Test `test_rinvio_fermatempo_poco_prima_del_colpo`
-  in `tests/test_testa_contesa.gd`.
+  in `tests/test_testa_contesa.gd`. **Anche sui lanci e sui cross** (Luis 2026-12-19, report "nel frattempo sono
+  cambiate le posizioni dei giocatori. Non lo avevamo corretto?"): con `rifiniture` anche il salto conteso "def" e
+  "pass" è prima prenotato e il fermatempo si apre a `HEAD_RINVIO_FERMA` dal colpo (prima a `HEAD_WIN_T` 1 s); il
+  cross in attacco ("att") come prima. Test `test_salto_conteso_fermatempo_poco_prima_del_colpo`.
 - **Compiti dei giocatori** (Luis 2026-12-06, "ti mando le immagini di ogni ruolo su FC, adattali al mio gioco", 100 foto
   dei ruoli di un gioco di calcio; `godot/sim/compiti.gd`): ogni ruolo ha 3-5 **compiti** (portiere: classico, abile coi
   piedi, fuori dai pali; terzino: Terzino, Tornante, Tornante offensivo, Falso difensore; DC: Difensore, Stopper,
@@ -1258,7 +1271,8 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   (`DIF_COLOR` = `RUN_COLOR`, quella che si disegna bianca come prima; viola solo nella 0.1.12-0.1.13); il viola
   #b84dff va al fermatempo di testa: cerchio "Di testa!"/"Respingi!" (`cerchio_testa.gd` `COLORE`, quello della
   parata resta giallo `COLORE_PARA`) e linea disegnata finché c'è il colpo di testa nostro (`nastri.gd`
-  `TESTA_COLOR`, `vista.show_path` con `m.headWin.team == me`).
+  `TESTA_COLOR`, `vista.show_path` con `m.headWin.team == me`). La scritta "Di testa!"/"Respingi!" è bianca col bordo
+  viola (`TESTO_BIANCO`, `BORDO_VIOLA`; Luis 2026-12-19, nei video viola sul prato si leggeva male).
 - **Lingue** (Luis 2026-12-03, "fallo multilingua non solo inglese e italiano"): italiano, inglese, spagnolo,
   francese, tedesco, portoghese (Brasile), giapponese, coreano, cinese semplificato. I testi nel codice restano in
   italiano e fanno da chiave (gettext): traduzioni in `godot/lingue/<codice>.po`, registrate in `project.godot`

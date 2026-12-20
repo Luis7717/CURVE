@@ -26,6 +26,8 @@ const PRESS_REACT_T := 0.06  # tempo minimo di decisione sotto pressione (s), pi
 const SHOT_POST := 0.45      # distanza dal palo a cui mira l'IA (m): più vicino = più gol e più tiri fuori
 const HELPERS := 2           # compagni che vengono incontro al portatore
 const AIR_REACH := 2.4       # sui lanci vicino alle porte si va sul pallone fino a questa altezza (colpo di testa)
+const GK_RIPRESA_M := 5.0   # sulle nostre riprese il portiere resta almeno a questa distanza dal pallone (m)
+const MIRA_ALTO_H := 1.5    # il destinatario del passaggio va sul pallone dove passa sotto questa altezza (_chaseMira)
 const AIR_ZONE := 17.0       # distanza dalla porta avversaria entro cui l'attaccante va a colpire di testa (m)
 # Squadra umana senza palla: la CPU pressa il portatore con un giocatore (due vicino alla nostra porta) e gli altri
 # rientrano nella posizione di squadra. Le linee disegnate e il dito della persona hanno sempre la precedenza.
@@ -680,9 +682,59 @@ func _computeChase(b: R.Ball) -> void:
 			ch.p2 = bestO.p if bestO != null else null
 			ch.x2 = bestO.x if bestO != null else 0.0
 			ch.y2 = bestO.y if bestO != null else 0.0
+			if rifiniture:
+				_chaseMira(ch, b, tm, px, py, ph)
 			chase[tm] = ch
 		else:
 			chase[tm] = null
+
+
+# Report di Luis 2026-12-17 ("il portiere stava andando addosso al mio giocatore che stava battendo la punizione"):
+# sulle nostre riprese il portiere va a 9 m dalla porta; con la ripresa lì vicino resta a GK_RIPRESA_M dal pallone,
+# sulla linea pallone-porta
+func _gkLontanoDaRipresa(p: R.Player, own: float) -> void:
+	var r := restart
+	var dx: float = p.tx - r.x
+	var dy: float = p.ty - r.y
+	if C.hyp(dx, dy) >= GK_RIPRESA_M:
+		return
+	var gx: float = -r.x
+	var gy: float = own - r.y
+	var n: float = C.orf(C.hyp(gx, gy), 1.0)
+	var k: float = minf(GK_RIPRESA_M, maxf(0.0, n - 1.0))
+	p.tx = r.x + gx / n * k
+	p.ty = r.y + gy / n * k
+
+
+# Report di Luis 2026-12-19 ("Dove va Paris?", "il giocatore che si può inserire si disinteressa del pallone"): il
+# destinatario di un passaggio della persona (Kick.mira) che non è il primo ad arrivarci va anche lui sul pallone (la
+# CPU come prima), nel primo punto del
+# volo dove arriva in tempo o, se non ci arriva, dove ci va più vicino (niente numeri casuali)
+func _chaseMira(ch: R.Chase, b: R.Ball, tm: int, px: PackedFloat64Array, py: PackedFloat64Array, ph: PackedFloat64Array) -> void:
+	var k0: R.Kick = b.kick
+	if k0 == null or k0.team != tm or not human[tm] or k0.type == "shot" or k0.mira == null:
+		return
+	var q: R.Player = k0.mira
+	if q == ch.p or q == ch.p2 or q == k0.kicker or q.off or q.pos == "P" or q.state != "play":
+		return
+	var vm: float = vmax(q)
+	var bk: int = -1
+	var bs: float = 1e9
+	for k in px.size():
+		if ph[k] > MIRA_ALTO_H:
+			continue
+		var s: float = C.hyp(q.x - px[k], q.y - py[k]) - 0.8 - vm * maxf(0.0, k * 0.1 - 0.12)
+		if s <= 0.0:
+			bk = k
+			break
+		if s < bs:
+			bs = s
+			bk = k
+	if bk < 0:
+		return
+	ch.pm = q
+	ch.xm = px[bk]
+	ch.ym = py[bk]
 
 
 # il portiere esce sul cross: punto di presa r raggiunto in anticipo sul primo attaccante (oppT) e vicino alla porta
@@ -830,6 +882,11 @@ func assign(p: R.Player) -> void:
 		if ch != null and ch.p2 == p:
 			p.tx = ch.x2
 			p.ty = ch.y2
+			return
+		if ch != null and ch.pm == p:
+			p.tx = ch.xm
+			p.ty = ch.ym
+			p.sprint = true
 			return
 	if att != tm and cornerMark(p):
 		pass # marcatura sull'angolo avversario (angoli.gd); sotto, la distanza dal pallone nella ripresa
@@ -1492,6 +1549,8 @@ func gkAI(p: R.Player) -> void:
 	if phase == "restart":
 		p.tx = 0.0
 		p.ty = own + dir * (9.0 if restart.team == tm else 1.2)
+		if rifiniture and restart.team == tm:
+			_gkLontanoDaRipresa(p, own)
 		return
 	var s := b.shot
 	if s != null and s.team != tm:

@@ -60,3 +60,26 @@ func test_nelle_punizioni_nessuno_entra_nel_cerchio() -> bool:
 	check(peggio > RR - 1.0, "un nostro giocatore è passato a %.1f m dal pallone" % peggio)
 	note("distanza minima dal pallone: %.1f m" % peggio)
 	return done()
+
+
+# Report di Luis 2026-12-17 (0.1.32, "il portiere stava andando addosso al mio giocatore che stava battendo la
+# punizione"): sulle nostre riprese il portiere andava sempre a 9 m dalla porta, al centro, anche con la punizione
+# proprio lì. Con le rifiniture resta ad almeno GK_RIPRESA_M dal pallone, verso la porta.
+func test_portiere_non_va_addosso_a_chi_batte_la_punizione() -> bool:
+	var m := H.newMatch(1, 9999.0, [true, false], H.mkTeam("A", 60.0, 1), H.mkTeam("B", 60.0, 2), "", {"rifiniture": true})
+	m.phase = "play"
+	m.setRestart("freekick", 0, 0.5, -40.2)
+	var gk: R.Player = m.players[0]
+	check(gk.pos == "P" and gk.team == 0, "il portiere della squadra che batte")
+	m.gkAI(gk)
+	var r: R.Restart = m.restart
+	var d: float = C.hyp(gk.tx - r.x, gk.ty - r.y)
+	note("meta del portiere (%.1f, %.1f), %.1f m dal pallone" % [gk.tx, gk.ty, d])
+	check(d >= 4.9, "lontano dal pallone")
+	check(gk.ty < r.y and gk.ty > -50.0, "tra il pallone e la porta")
+	# punizione lontana: il solito posto a 9 m dalla porta
+	m.setRestart("freekick", 0, 10.0, -10.0)
+	m.gkAI(gk)
+	near(gk.tx, 0.0, 1e-6, "lontano: al centro")
+	near(gk.ty, -41.0, 1e-6, "lontano: a 9 m dalla porta")
+	return done()

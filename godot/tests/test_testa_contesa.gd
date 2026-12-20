@@ -476,3 +476,34 @@ func test_lancio_segnato_come_tiro_il_difensore_lo_respinge_di_testa() -> bool:
 		else:
 			check(not (chi == b[1] and come in ["clear", "header"]), "senza rifiniture come prima: niente testa del difensore (%s %s)" % [chi.name if chi != null else "nessuno", come])
 	return done()
+
+
+# Report di Luis 2026-12-19 (0.1.33, "Colpo di testa ma nel frattempo sono cambiate le posizioni dei giocatori. Non lo
+# avevamo corretto facendo che si attivava poco prima del colpo?"): era corretto solo sul rinvio del portiere. Con le
+# rifiniture anche il salto conteso sui lanci e sui cross ("def", "pass") è prima prenotato e il fermatempo si apre a
+# HEAD_RINVIO_FERMA dal colpo
+func test_salto_conteso_fermatempo_poco_prima_del_colpo() -> bool:
+	var aperti := 0
+	for sd in range(1, 9):
+		var a := cross_cpu(sd)
+		var m: SimMatchScript = a[0]
+		m.rifiniture = true
+		var prenotato := false
+		var e: Variant = null
+		for i in 240:
+			m.step(DT)
+			if m.headPre != null:
+				prenotato = true
+			for ev: Dictionary in m.events:
+				if ev.type == "head_win" or ev.type == "head_give":
+					e = ev
+			m.events.clear()
+			if e != null:
+				break
+		if e == null or e.type != "head_win":
+			continue
+		aperti += 1
+		check(prenotato, "seme %d: prima prenotato" % sd)
+		check(float(e.t) <= m.HEAD_RINVIO_FERMA + 0.02, "seme %d: si apre a %.2f s dal colpo" % [sd, float(e.t)])
+	check(aperti >= 5, "fermatempo in %d casi su 8" % aperti)
+	return done()

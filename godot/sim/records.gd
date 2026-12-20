@@ -347,6 +347,9 @@ class Chase:
 	var p2: Player = null
 	var x2: float = 0.0
 	var y2: float = 0.0
+	var pm: Player = null # destinatario del passaggio (Kick.mira) quando non è lui il primo: va anche lui sul pallone
+	var xm: float = 0.0
+	var ym: float = 0.0
 
 
 # raccattapalle (raccatta.gd, opzione "riprese"): non è un giocatore della partita, sta fuori dal campo. I campi da

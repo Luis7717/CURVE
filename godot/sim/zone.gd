@@ -302,7 +302,7 @@ func zonaLibera(p: R.Player) -> bool:
 		return true
 	if b.owner == null:
 		var ch: R.Chase = chase[tm]
-		if ch != null and (ch.p == p or ch.p2 == p):
+		if ch != null and (ch.p == p or ch.p2 == p or ch.pm == p):
 			return true
 	elif b.owner.team != tm:
 		if presser[tm] == p or presser2[tm] == p or cover[tm] == p or blocker[tm] == p:
