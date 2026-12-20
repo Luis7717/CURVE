@@ -684,6 +684,10 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   **Controllo palla** = velocità col pallone × (`CTL_V0` 0,79 + `ctl` × `CTL_V_K` 0,0023), +10% da 50 a 90 (prima +4%,
   `ctlSpd` in `sim/motion.gd`); **dribbling** = Dribbling 70% + Agilità 30% (`dribbleSkill`, `DRIB_DRB_K`/`DRIB_AGI_K`
   in `sim/duel.gd`) contro il Contrasto di chi difende, sia nella riuscita sia nella voglia dell'IA di provarci;
+  **riuscita minima della persona** (Luis 2026-12-20, report "Il dribling fallisce troppo spesso", "Miglioralo": 94
+  contro Contrasto 87 riusciva il 58%): `dribbleChance` per la squadra umana non scende sotto `DRIB_FLOOR` 0,7 ×
+  (bravura − `DRIB_FLOOR_DA` 70) / 15, cioè 70% da 85 in su; la CPU come prima (test
+  `test_dribbling_bravo_della_persona_riesce_almeno_sette_su_dieci`);
   **stanchezza su tutto** (nel gioco di nuovo accesa dalla 0.1.33, vedi Energia): oltre alla velocità, tutte le statistiche (tranne velocità, accelerazione e Resistenza)
   calano con l'energia fino a `FATICA_MAX` 15% in meno all'energia minima 0,2 (`faticaStats`, `p.fatK`, riscalate a
   passi di `FATICA_PASSO`; azzerate con un cambio). La Potenza di tiro conta poco sui gol (misura

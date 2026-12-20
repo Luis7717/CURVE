@@ -117,3 +117,26 @@ func test_in_partita_ci_si_stanca_secondo_la_resistenza() -> bool:
 	note("a fine partita: Resistenza 95 → %.2f, Resistenza 40 → %.2f" % [en[0], en[1]])
 	check(en[1] < en[0] - 0.1, "con meno Resistenza si stanca di più")
 	return done()
+
+
+# Luis 2026-12-20 (report "Il dribling fallisce troppo spesso", poi "Miglioralo"): Raimondi (Dribbling e Agilità 94)
+# contro Contrasto 87 riusciva il 58% delle volte. Per la persona la riuscita ha un minimo che sale con la bravura
+# (DRIB_FLOOR_*: 70% da 85 in su); la CPU resta com'era
+func test_dribbling_bravo_della_persona_riesce_almeno_sette_su_dieci() -> bool:
+	var m := H.scene(5, [true, false])
+	m.rifiniture = true
+	var p: R.Player = m.team(0)[9]
+	var o: R.Player = m.team(1)[3]
+	o.st.sub = {"ctr": 87.0}
+	p.st.sub = {"drb": 94.0, "agi": 94.0}
+	var bravo: float = m.dribbleChance(p, o)
+	note("persona 94 contro contrasto 87: %d%%" % roundi(bravo * 100.0))
+	check(bravo >= 0.7, "da 85 in su almeno 7 su 10")
+	p.st.sub = {"drb": 65.0, "agi": 65.0}
+	near(m.dribbleChance(p, o), 0.5 + 1.2 * (65.0 - 87.0) / 100.0, 1e-9, "sotto 70 come prima")
+	var c: R.Player = m.team(1)[9]
+	var d: R.Player = m.team(0)[3]
+	c.st.sub = {"drb": 94.0, "agi": 94.0}
+	d.st.sub = {"ctr": 87.0}
+	near(m.dribbleChance(c, d), 0.5 + 1.2 * (94.0 - 87.0) / 100.0, 1e-9, "la CPU come prima")
+	return done()

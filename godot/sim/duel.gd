@@ -18,6 +18,12 @@ const DRIB_MAX := 0.85
 # Contrasto di chi difende (dribbleSkill)
 const DRIB_DRB_K := 0.7
 const DRIB_AGI_K := 0.3
+# riuscita minima dei dribbling della persona (Luis 2026-12-20, report "Il dribling fallisce troppo spesso",
+# "Miglioralo": Dribbling e Agilità 94 contro Contrasto 87 riusciva il 58%): da DRIB_FLOOR_DA di bravura (dribbleSkill)
+# il minimo sale fino a DRIB_FLOOR a DRIB_FLOOR_A; la CPU resta com'era
+const DRIB_FLOOR := 0.7
+const DRIB_FLOOR_DA := 70.0
+const DRIB_FLOOR_A := 85.0
 const DRIB_STUN := 0.8    # dribbling riuscito: il difensore resta sbilanciato (fermo) per questo tempo da quando il portatore lo raggiunge (s)
 const DRIB_REACH := 1.0   # ... "raggiunto" = portatore arrivato a questa distanza dal difensore (m)
 const DRIB_BEAT := 1.2    # finito lo sbilanciamento, il difensore saltato resta ancora "saltato" per questo tempo (s;
@@ -539,7 +545,11 @@ func dribBookStep(d: R.Duel, dt: float) -> void:
 
 
 func dribbleChance(p: R.Player, o: R.Player) -> float:
-	return C.clamp_(DRIB_BASE + DRIB_SKILL * (dribbleSkill(p) - o.st.sv("ctr")) / 100.0, DRIB_MIN, DRIB_MAX)
+	var sk: float = dribbleSkill(p)
+	var ch: float = C.clamp_(DRIB_BASE + DRIB_SKILL * (sk - o.st.sv("ctr")) / 100.0, DRIB_MIN, DRIB_MAX)
+	if rifiniture and human[p.team]:
+		ch = maxf(ch, DRIB_FLOOR * C.clamp_((sk - DRIB_FLOOR_DA) / (DRIB_FLOOR_A - DRIB_FLOOR_DA), 0.0, 1.0))
+	return ch
 
 
 ## bravura nel dribbling di p: Dribbling (senza "rifiniture") o Dribbling + Agilità mescolati (DRIB_DRB_K, DRIB_AGI_K)
