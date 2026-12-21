@@ -206,7 +206,8 @@
   statistica della resistenza). Così ha senso avere la panchina"): tra le partite niente forma (`s.forma` si svuota al
   caricamento, `energy0` non si mette più), tutti partono al 100%, niente barretta nella Rosa del menu. In partita
   (`sim/motion.gd` `_moveRunning`, con `rifiniture`) l'energia cala correndo, in scala con la durata: calo e recupero ×
-  `FATICA_PARTITA` 600 / (2 × `halfLen`) (stessa stanchezza a fine partita con tempi da 1 minuto o da 2:30), recupero
+  `FATICA_PARTITA` 300 / (2 × `halfLen`) (600 fino alla 0.1.35: nelle partite vere a fine primo tempo centrocampisti al
+  36-53%, Luis 2026-12-21 "pochissima stamina"; dimezzato, nella stessa partita 82-89%) (stessa stanchezza a fine partita con tempi da 1 minuto o da 2:30), recupero
   camminando × `FATICA_RECUPERO` 0,1, Resistenza che pesa di più (`FATICA_RES_A` 1,6 − res × `FATICA_RES_B` 0,012).
   Misura (`tools/misura_stanchezza.gd -- --partite=6 --tempo=60`): a fine partita energia media 0,45 con Resistenza 45,
   0,60 con 65, 0,72 con 85 (intervallo 0,74 / 0,81 / 0,87). Con l'energia calano velocità e statistiche (`faticaStats`).
@@ -402,7 +403,11 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   gli altri sì: chi sta subito dietro lo ruba. Circa 1,2 m più avanti del solito, ripreso dopo ~1,2 s. **Quanto si
   allunga lo decide il Controllo palla** (Luis 2026-12-02, `allungoV` in `sim/duel.gd`): `ALLUNGO_V` 3 m/s a `ctl` 60,
   `ALLUNGO_CTL_K` 0,05 m/s in meno per punto sopra (in più sotto), tra 1 e 4,5 m/s (ctl 95 ≈ 1,25, ctl 45 ≈ 3,75). Test
-  `tests/test_scatto_decentrato.gd`. **I compagni non corrono sul pallone allungato** (Luis 2026-12-14, report "perché il
+  `tests/test_scatto_decentrato.gd`. **Scatto verso la strada libera** (Luis 2026-12-21, report "aveva tanto spazio,
+  come mai è finito contro l'avversario?", con `rifiniture`, per la persona, `burstLibero` in `sim/duel.gd`): tra il
+  verso di corsa e i versi girati di 20° e 40° (`BURST_ROT`, numeri fissi) sceglie quello con la strada più libera per
+  `BURST_LOOK` 10 m; dritto se nessuno sta entro `BURST_LIBERO_OK` 5 m dalla linea. Test
+  `test_scatto_piega_verso_la_strada_libera`. **I compagni non corrono sul pallone allungato** (Luis 2026-12-14, report "perché il
   campione mi correva incontro? Qui doveva andare verso la porta avversaria e creare spazio"): il pallone allungato è
   senza portatore e il compagno più vicino ci correva sopra come su un pallone libero; ora finché è allungato
   (`allungoDi` in `sim/ai.gd`) la squadra non manda nessuno (`chase` nullo: lo riprende chi ha fatto lo Scatto) e per il
@@ -758,7 +763,8 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   prima): sul pallone libero andava solo chi ci
   arrivava prima (anche un altro da lontano) e il destinatario del passaggio (`Kick.mira`) tornava al suo posto. Ora
   va anche lui (`Chase.pm`), di corsa, nel primo punto del volo dove arriva in tempo o dove ci va più vicino (sotto
-  `MIRA_ALTO_H` 1,5 m). Test `tests/test_passaggio_destinatario.gd`.
+  `MIRA_ALTO_H` 1,5 m). Il controllo passa subito a lui (`_ctrlDestinatario` in `match.gd`, Luis 2026-12-21: ci andava
+  ma telecamera e controllo restavano su un altro). Test `tests/test_passaggio_destinatario.gd`.
 - **Portiere lontano da chi batte** (Luis 2026-12-17, report "il portiere stava andando addosso al mio giocatore che
   stava battendo la punizione", con `rifiniture`, `_gkLontanoDaRipresa` in `sim/ai.gd`): sulle nostre riprese il
   portiere andava sempre a 9 m dalla porta al centro; con la ripresa lì vicino resta a `GK_RIPRESA_M` 5 m dal pallone
@@ -823,7 +829,10 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   esagerate?", "dovrebbe entrarne uno ogni 10 di sti tiri non tutti", con `rifiniture`, solo in gioco, `launch` in
   `sim/match.gd`): l'errore di mira era in gradi e uguale a ogni distanza (~2°, da 20 m 0,7 m), la CPU mira a
   `SHOT_POST` dal palo e da 16-22 m segnava un tiro su due. Oltre `TIRO_LONTANO_DA` 16 m l'errore cresce di
-  `TIRO_LONTANO_K` 3° per metro × (`TIRO_LONTANO_B` 1,6 − bravura × 0,01), al massimo `TIRO_LONTANO_MAX` 20°
+  `TIRO_LONTANO_K` 1° per metro × (`TIRO_LONTANO_B` 1,6 − bravura × 0,01), al massimo `TIRO_LONTANO_MAX` 5° (3° e 20°
+  nella 0.1.34-0.1.35: da 25 m tiri a caso, Luis 2026-12-21 "cosa cavolo è successo?"); in cambio il portiere sul tiro
+  partito da oltre 16 m reagisce prima (`GK_REACT_LONTANO` 0,6 in meno da 22 m, `gkLontano` in `motion.gd`; misura 16
+  partite: CPU da oltre 16 m 9 gol su 54, 17%)
   (`tiroLontanoSig`); vale anche per la persona. Misura (`tools/misura_tiri_cpu.gd -- --partite=16 [--porta]`, 32
   partite): CPU da oltre 16 m da 51% a 13% di gol; `--porta` stampa punto d'arrivo, portiere e reazione di ogni tiro.
   Test `test_tiro_da_lontano_meno_preciso` in `tests/test_tiri_lontani_cpu.gd`.

@@ -57,6 +57,10 @@ const BURST_SPD := 1.15   # ... di questo fattore (sopra lo scatto normale)
 const BURST_SHAKE := 0.6  # ... e l'avversario resta indietro: corre piano e non lo contrasta per questo tempo (s)
 const BURST_RUN := 14.0   # ... poi il portatore prosegue dritto fino a questa distanza (m)
 const BURST_FWD_MIN := 0.5 # con portaAuto e rifiniture: corsa meno in avanti di così (coseno) = lo Scatto va in avanti in diagonale ...
+const BURST_LOOK := 10.0  # con rifiniture, per la persona: strada dello Scatto guardata fin qui (m) ...
+const BURST_LIBERO_OK := 5.0 # ... libera se nessun avversario sta più vicino di tanto alla linea (m) ...
+const BURST_GIRO_PEN := 2.0 # ... e a parità meglio poco girato (m di strada libera per unità di seno)
+const BURST_ROT := [[1.0, 0.0], [0.9396926, 0.3420201], [0.9396926, -0.3420201], [0.7660444, 0.6427876], [0.7660444, -0.6427876]]
 const BURST_SIDE := 0.6    # ... con tanto di lato per metro in avanti (~31°), lontano dall'avversario
 # Dopo lo Scatto (Luis 2026-11-23: "dopo lo scatto il giocatore si blocca"): con portaAuto e rifiniture la corsa dritta
 # dura quanto lo scatto (non BURST_T + 1 s fino a fermarsi sulla meta), poi il portatore torna subito alla guida
@@ -391,6 +395,8 @@ func endFlee(reason: String) -> void:
 func burst(p: R.Player, o: R.Player) -> void:
 	var tm := p.team
 	var rd := burstDir(p, o)
+	if rifiniture and human[tm]:
+		rd = burstLibero(p, o, rd)
 	var rx: float = rd[0]
 	var ry: float = rd[1]
 	var tx: float = C.clamp_(p.x + rx * BURST_RUN, -HW + 1.0, HW - 1.0)
@@ -481,6 +487,35 @@ func burstDir(p: R.Player, o: R.Player) -> PackedFloat64Array:
 	var bx: float = side * BURST_SIDE
 	var n: float = C.hyp(bx, 1.0)
 	return PackedFloat64Array([bx / n, dir / n])
+
+
+# Report di Luis 2026-12-21 ("aveva tanto spazio, come mai è finito contro l'avversario?"): lo Scatto andava dritto e
+# un altro avversario più avanti sulla linea prendeva il pallone allungato. Tra il verso di corsa e i versi girati di
+# 20° e 40° (coseni e seni fissi, niente sin/cos: partite uguali su ogni telefono) sceglie quello con la strada più
+# libera per BURST_LOOK m (avversari tranne quello saltato), un po' meno girato a parità; dritto se è già libero
+func burstLibero(p: R.Player, o: R.Player, rd: PackedFloat64Array) -> PackedFloat64Array:
+	var best := rd
+	var bs: float = -1e9
+	for k in BURST_ROT.size():
+		var cs: float = BURST_ROT[k][0]
+		var sn: float = BURST_ROT[k][1]
+		var dx: float = rd[0] * cs - rd[1] * sn
+		var dy: float = rd[0] * sn + rd[1] * cs
+		if absf(p.x + dx * BURST_LOOK) > HW - 1.0 or absf(p.y + dy * BURST_LOOK) > HL - 1.0:
+			continue
+		var libero: float = BURST_LIBERO_OK
+		for q: R.Player in players:
+			if q.team == p.team or q == o or q.off:
+				continue
+			var t: float = C.clamp_((q.x - p.x) * dx + (q.y - p.y) * dy, 0.0, BURST_LOOK)
+			libero = minf(libero, C.hyp(q.x - p.x - dx * t, q.y - p.y - dy * t))
+		var sc: float = libero - BURST_GIRO_PEN * absf(sn)
+		if k == 0 and libero >= BURST_LIBERO_OK:
+			return rd
+		if sc > bs:
+			bs = sc
+			best = PackedFloat64Array([dx, dy])
+	return best
 
 
 # Lato del dribbling di p su o: +1 = alla sinistra di p (guardando il difensore), -1 = alla destra. Dalla parte opposta

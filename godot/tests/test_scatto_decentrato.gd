@@ -182,3 +182,38 @@ func test_i_compagni_non_corrono_sul_pallone_allungato() -> bool:
 		check(m.ball.owner == p, "seme %d: lo riprende chi ha fatto lo Scatto" % sd)
 		m.dispose()
 	return done()
+
+
+# Report di Luis 2026-12-21 (0.1.35, "aveva tanto spazio, come mai è finito contro l'avversario?"): lo Scatto andava
+# sempre dritto nel verso di corsa e un altro avversario più avanti sulla linea prendeva il pallone allungato. Con le
+# rifiniture, per la persona, lo Scatto piega (fino a 40°) verso dove la strada è libera (duel.gd burstLibero)
+func _scatto(con_avversario: bool) -> Array:
+	var s := _scena(5, 2.5, 0.0)
+	var m: SimMatchScript = s[0]
+	var p: R.Player = s[1]
+	p.vx = 0.0
+	p.vy = 6.0
+	var q: R.Player = m.players[11 + 6]
+	if con_avversario:
+		H.wake(q, 0.3, 8.0)
+	else:
+		H.wake(q, 25.0, -30.0)
+	m.burst(p, s[2])
+	return [m, p, q]
+
+
+func test_scatto_piega_verso_la_strada_libera() -> bool:
+	var a := _scatto(true)
+	var p: R.Player = a[1]
+	var q: R.Player = a[2]
+	# distanza dell'avversario dalla linea dello Scatto (dal punto dove parte)
+	var lato: float = absf((q.x - p.x) * p.fy - (q.y - p.y) * p.fx)
+	note("Scatto verso (%.2f, %.2f), avversario a %.1f m dalla linea" % [p.fx, p.fy, lato])
+	check(lato > 3.0, "lo Scatto non va addosso all'avversario più avanti")
+	check(p.fy > 0.7, "resta in avanti")
+	a[0].dispose()
+	var b := _scatto(false)
+	var p2: R.Player = b[1]
+	check(p2.fy > 0.99, "senza nessuno davanti va dritto (%.2f, %.2f)" % [p2.fx, p2.fy])
+	b[0].dispose()
+	return done()

@@ -61,7 +61,7 @@ const RECOVER_RATE := 0.004 # energia recuperata al secondo camminando o da ferm
 # da 2:30) i giocatori erano al 97-99% (tools/misura_stanchezza.gd). Calo e recupero × FATICA_PARTITA / durata della
 # partita (2 × halfLen, s): a fine partita la stanchezza è la stessa con ogni durata; la Resistenza pesa di più
 # (FATICA_RES_A − res × FATICA_RES_B al posto di 1,3 − res × 0,006)
-const FATICA_PARTITA := 600.0
+const FATICA_PARTITA := 300.0 # 600 fino alla 0.1.35: nelle partite vere metà campo a fine primo tempo al 36-53% (Luis 2026-12-21, report "pochissima stamina"), dimezzato
 const FATICA_RECUPERO := 0.1 # ... il recupero camminando solo questa parte (sennò in pochi passi si torna al 100%)
 const FATICA_RES_A := 1.6
 const FATICA_RES_B := 0.012
@@ -97,6 +97,8 @@ const GK_BOX_REACH := 1.25  # raggio in cui il portiere nella propria area tocca
 # preso tanto più vicino alla linea corpo-mano (GK_PARA_R_VICINO, prima 0,72 m + bravura) e alla sua profondità
 # (GK_FETTA_VICINO: prima ±0,9 m, il tiro di traverso dal lato ci passava dentro per 3 m buoni)
 const GK_PARA_R_VICINO := 0.25
+const GK_LONTANO_DA := 16.0
+const GK_LONTANO_RAMPA := 6.0
 const GK_FETTA_VICINO := 0.4
 const GK_PUNCH := 0.35      # pallone alto preso con un avversario a meno di GK_PUNCH_NEAR (m): respinta di pugno
 const GK_PUNCH_NEAR := 1.5
@@ -631,6 +633,19 @@ func diveStep(p: R.Player, dt: float) -> void:
 func gkVicino(p: R.Player) -> float:
 	var s := ball.shot
 	return s.vicino if (s != null and s.team != p.team) else 0.0
+
+
+## tiro partito da lontano verso la porta di p (0..1, da GK_LONTANO_DA a GK_LONTANO_DA + GK_LONTANO_RAMPA m), con le
+## rifiniture: il portiere reagisce prima (match.gd GK_REACT_LONTANO; Luis 2026-12-21: i tiri da lontano meno sbagliati
+## della 0.1.36, al loro posto il portiere ne para di più)
+func gkLontano(p: R.Player) -> float:
+	var b := ball
+	var s := b.shot
+	if not rifiniture or s == null or s.team == p.team or b.kick == null:
+		return 0.0
+	var gy: float = -HL if p.team == 0 else HL
+	var d: float = C.hyp(b.kick.x0, b.kick.y0 - gy)
+	return C.clamp_((d - GK_LONTANO_DA) / GK_LONTANO_RAMPA, 0.0, 1.0)
 
 
 func save(p: R.Player, central: bool) -> void:

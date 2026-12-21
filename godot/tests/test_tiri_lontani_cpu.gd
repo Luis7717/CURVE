@@ -90,8 +90,32 @@ func test_tiro_da_lontano_meno_preciso() -> bool:
 	var vicino := _sparpaglio(12.0, true)
 	var lontano := _sparpaglio(22.0, true)
 	var lontano_prima := _sparpaglio(22.0, false)
-	check(lontano > vicino + 6.0, "da 22 m molto più largo che da 12 m (%.1f° contro %.1f°)" % [lontano, vicino])
-	check(lontano > lontano_prima + 6.0, "da 22 m più largo di prima (%.1f° contro %.1f°)" % [lontano, lontano_prima])
+	# Luis 2026-12-21 (report "cosa cavolo è successo?"): fino a 20° in più da 25 m era un tiro a caso; ora al massimo
+	# TIRO_LONTANO_MAX 5° in più
+	check(lontano > vicino + 2.5, "da 22 m più largo che da 12 m (%.1f° contro %.1f°)" % [lontano, vicino])
+	check(lontano > lontano_prima + 2.5, "da 22 m più largo di prima (%.1f° contro %.1f°)" % [lontano, lontano_prima])
+	check(SimMatchScript.tiroLontanoSig(40.0, 40.0) <= 5.0, "mai più di 5° in più, neanche da 40 m")
 	eq(SimMatchScript.tiroLontanoSig(15.0, 60.0), 0.0, "sotto TIRO_LONTANO_DA niente errore in più")
 	check(SimMatchScript.tiroLontanoSig(22.0, 90.0) < SimMatchScript.tiroLontanoSig(22.0, 50.0), "Tiri da lontano alta sbaglia meno")
+	return done()
+
+
+# Luis 2026-12-21: al posto dei tiri da lontano sparati a caso il portiere ne para di più: sul tiro partito da lontano
+# (motion.gd gkLontano) reagisce prima (match.gd GK_REACT_LONTANO)
+func test_portiere_reagisce_prima_sul_tiro_da_lontano() -> bool:
+	var r := []
+	for y0: float in [-38.0, -24.0]:
+		var m := H.scene(3, [false, false])
+		m.rifiniture = true
+		var c: R.Player = m.team(1)[9]
+		H.wake(c, 0.0, y0)
+		c.fx = 0.0
+		c.fy = -1.0
+		H.give(m, c)
+		m.kick(c, {"type": "shot", "tx": 2.5, "ty": -C.HL, "th": 0.5})
+		m.step(DT)
+		r.append(m.gk(0).reactT)
+		m.dispose()
+	note("reazione del portiere: tiro da 12 m %.2f s, da 26 m %.2f s" % [r[0], r[1]])
+	check(r[1] < r[0] * 0.6, "da lontano reagisce molto prima")
 	return done()

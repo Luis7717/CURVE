@@ -45,6 +45,9 @@ func test_il_destinatario_va_sul_pallone() -> bool:
 	var lato: float = absf(per.tx * uy - per.ty * ux)
 	note("meta del destinatario (%.1f, %.1f), %.1f m dalla strada del pallone" % [per.tx, per.ty, lato])
 	check(lato < 1.5, "meta sulla strada del pallone")
+	# Luis 2026-12-21 (report "perché il giocatore non è andato sul pallone?"): il controllo passa subito a lui, così la
+	# telecamera e il triangolo seguono chi corre sul pallone
+	eq(m.ctrl[0], per, "il controllo passa subito al destinatario")
 	m.dispose()
 	var prima := _scena(false)
 	var m0: SimMatchScript = prima[0]

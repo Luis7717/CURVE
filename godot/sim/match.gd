@@ -87,11 +87,12 @@ const CURL_FORTE := 0.9
 # su due. Oltre TIRO_LONTANO_DA metri dal bersaglio l'errore cresce di TIRO_LONTANO_K gradi per metro, × (TIRO_LONTANO_B
 # − bravura × TIRO_LONTANO_S), al massimo TIRO_LONTANO_MAX: Tiri da lontano alta sbaglia meno. Vale per tutti (anche la
 # persona). Misura (tools/misura_tiri_cpu.gd, 32 partite): CPU da oltre 16 m da 51% a 13% di gol
+const GK_REACT_LONTANO := 0.6 # tiro da lontano (gkLontano = 1): reazione del portiere più corta di tanto
 const TIRO_LONTANO_DA := 16.0
-const TIRO_LONTANO_K := 3.0
+const TIRO_LONTANO_K := 1.0  # 3 nella 0.1.34-0.1.35: da 25 m fino a 20° di errore, tiri a caso (Luis 2026-12-21)
 const TIRO_LONTANO_B := 1.6
 const TIRO_LONTANO_S := 0.01
-const TIRO_LONTANO_MAX := 20.0 # al massimo tanti gradi in più (da 40 m il tiro non parte di traverso)
+const TIRO_LONTANO_MAX := 5.0 # al massimo tanti gradi in più (20 nella 0.1.34-0.1.35)
 const GROUND_ARRIVE := 5.0   # passaggio rasoterra: velocità con cui arriva al compagno (m/s)
 const GROUND_ARRIVE_SPACE := 1.0 # ... e nello spazio, dove si deve quasi fermare (m/s)
 const TRATTO_LOFT_M := 25.0  # tratto dritto più lungo di così (o con un avversario sulla linea) = pallone alto ma dritto (Luis 2026-11-23)
@@ -927,6 +928,9 @@ func detectShot() -> void:
 					sh.vicino = gkVicinoDa(C.hyp(b.x - g.x, b.y - g.y))
 					var fuori: float = HL - absf(g.y)
 					g.reactT += GK_REACT_VICINO * sh.vicino * C.clamp_((GK_REACT_FUORI_A - fuori) / (GK_REACT_FUORI_A - GK_REACT_FUORI_DA), 0.0, 1.0)
+				if rifiniture:
+					# tiro da lontano (Luis 2026-12-21): il portiere lo vede partire e reagisce prima (motion.gd gkLontano)
+					g.reactT *= 1.0 - GK_REACT_LONTANO * gkLontano(g)
 				g.decided = false
 			return
 		if absf(s.x) > HW + 2.0:
@@ -1246,6 +1250,20 @@ func _nearestCtrl(tm: int) -> R.Player:
 	return n
 
 
+## destinatario del passaggio della squadra tm ancora in volo (Kick.mira), con le rifiniture: il controllo passa a lui
+## (report di Luis 2026-12-21 "perché il giocatore non è andato sul pallone?": ci andava, ma il controllo e la
+## telecamera restavano su un altro). null se non c'è o se il pallone l'ha già toccato un altro
+func _ctrlDestinatario(tm: int) -> R.Player:
+	var b := ball
+	var k: R.Kick = b.kick
+	if not rifiniture or phase != "play" or b.owner != null or k == null or k.team != tm or k.type == "shot":
+		return null
+	var q: R.Player = k.mira
+	if q == null or q == k.kicker or q.off or q.pos == "P" or q.state != "play" or b.last != k.kicker:
+		return null
+	return q
+
+
 func updateCtrl(_dt: float, force: bool = false) -> void:
 	var b := ball
 	for tm in 2:
@@ -1261,6 +1279,8 @@ func updateCtrl(_dt: float, force: bool = false) -> void:
 			c = headWin.p # colpo di testa controllato: comanda chi deve colpire
 		elif b.owner == null and b.kick != null and b.kick.type == "allungo" and b.kick.team == tm and b.kick.kicker != null:
 			c = b.kick.kicker # Scatto col pallone allungato (duel.gd): resta a chi lo rincorre, col suo scatto
+		elif _ctrlDestinatario(tm) != null:
+			c = _ctrlDestinatario(tm) # Luis 2026-12-21: il controllo passa subito a chi riceve il passaggio
 		elif phase == "restart" or phase == "goal":
 			if c == null or c.pos == "P" or force:
 				c = _nearestCtrl(tm)
