@@ -6,6 +6,7 @@ const JS := preload("res://scripts/carriera/js.gd")
 const Salv := preload("res://scripts/carriera/salvataggio.gd")
 const CarrieraScript := preload("res://scripts/carriera/carriera.gd")
 const Crescita := preload("res://scripts/carriera/crescita.gd")
+const CrescitaOb := preload("res://scripts/carriera/crescita_obiettivi.gd")
 const Forma := preload("res://scripts/carriera/forma.gd")
 const Dirigenza := preload("res://scripts/carriera/dirigenza.gd")
 const Conta := preload("res://scripts/partita/conta_giocatori.gd")
@@ -105,18 +106,59 @@ static func _gioc(team: int, id: int) -> R.Player:
 	return p
 
 
-func test_dopo_partita_fa_crescere_il_campione() -> bool:
+func test_dopo_partita_il_campione_cresce_con_gli_obiettivi_del_ruolo() -> bool:
 	var c := _nuova("crescita.json")
 	var ch := _campione(c)
-	var res := c.finishMatch(2, 0, [])
-	res = c.dopoPartita(res, {"gol_a": 2, "gol_b": 0, "me": 0, "conteggi": {str(ch.id): {"gol": 2, "in_porta": 3, "tiri": 4, "dribbling": 3}}})
-	check(res.has("crescita"), "c'è la crescita nel risultato")
-	eq(res.crescita.nome, ch.name, "è il campione")
-	var fin: Dictionary = res.crescita.righe.filter(func(r: Dictionary) -> bool: return r.k == "fin")[0]
-	near(float(fin.parte), 1.0, 1e-9, "finalizzazione +1 (tetto)")
-	eq(int(fin.su), 1, "un punto intero")
-	check(c.s.progressi[str(ch.id)].has("drb"), "progresso salvato nello stato")
+	var ruolo := str(ch.get("ruolo", "ATT"))
+	var scala: Array = CrescitaOb.scale_di(ruolo)[0] # la prima scala del suo ruolo
+	var k: String = scala[0]
+	var st: String = scala[1][0]
+	var prima := int(Sotto.valore(ch, st)) if st != "tes" else int(ch.tes)
+	var altre := {}
+	for q: String in Sotto.NOMI:
+		if not (scala[1] as Array).has(q):
+			altre[q] = int(Sotto.valore(ch, q))
+	# una partita sotto la prima soglia: niente cresce (Luis 2026-12-22: "non più dopo ogni partita")
+	var res := c.finishMatch(0, 1, [])
+	res = c.dopoPartita(res, {"gol_a": 0, "gol_b": 1, "me": 0, "conteggi": {str(ch.id): {k: CrescitaOb.soglia(k, 1) - 1, "tiri": 9, "dribbling": 1, "scatti": 1, "km": 1}}})
+	eq(res.crescita.fatti, [], "nessun obiettivo raggiunto")
+	eq(res.crescita.righe, [], "niente cresce")
+	# arrivato alla prima soglia: livello 1, +1 alle sue statistiche e a nessun'altra
+	res = c.finishMatch(0, 1, [])
+	res = c.dopoPartita(res, {"gol_a": 0, "gol_b": 1, "me": 0, "conteggi": {str(ch.id): {k: 1}}})
+	eq(res.crescita.fatti, [CrescitaOb.testo(k, CrescitaOb.soglia(k, 1))], "obiettivo raggiunto (%s)" % str(res.crescita.fatti))
+	var ora := int(Sotto.valore(ch, st)) if st != "tes" else int(ch.tes)
+	eq(ora, mini(prima + 1, 99), "%s +1" % st)
+	for q: String in altre:
+		if q != "tes":
+			eq(int(Sotto.valore(ch, q)), altre[q], "%s non cambia" % q)
+	eq(int(c.s.crescitaCampione.livelli[k]), 1, "livello salvato nello stato")
 	c.reset()
+	return done()
+
+
+func test_obiettivi_del_campione_incrementali_e_del_ruolo() -> bool:
+	eq([CrescitaOb.soglia("gol", 1), CrescitaOb.soglia("gol", 2), CrescitaOb.soglia("gol", 3), CrescitaOb.soglia("gol", 4)], [1, 3, 6, 10], "soglie sempre più alte")
+	eq(CrescitaOb.soglia("passaggi", 2), 45, "col passo dei passaggi")
+	var chiavi := func(r: String) -> Array: return CrescitaOb.scale_di(r).map(func(x: Array) -> String: return x[0])
+	check((chiavi.call("ATT") as Array).has("gol"), "la punta cresce coi gol")
+	check(not (chiavi.call("DC") as Array).has("gol"), "il centrale no")
+	check((chiavi.call("DC") as Array).has("contrasti"), "il centrale coi contrasti")
+	check((chiavi.call("P") as Array).has("parate"), "il portiere con le parate")
+	eq(chiavi.call("TS"), chiavi.call("TD"), "terzino sinistro come il destro")
+	for r: String in CrescitaOb.SCALE:
+		for sc: Array in CrescitaOb.SCALE[r]:
+			check(CrescitaOb.CONTI.has(sc[0]), "%s: conteggio %s noto" % [r, sc[0]])
+			for q: String in sc[1]:
+				check(Sotto.NOMI.has(q), "%s: statistica %s nota" % [r, q])
+	# tanti in una partita: più livelli insieme
+	var s := {}
+	var p := {"id": 1, "ruolo": "ATT", "tes": 50, "vel": 60, "fis": 60, "dri": 60, "tir": 60, "dif": 40, "pas": 60, "por": 20}
+	var r1 := CrescitaOb.dopo_partita(s, p, {"gol": 6})
+	eq(r1.fatti.size(), 3, "6 gol = livelli 1, 2 e 3")
+	eq(int(s.crescitaCampione.livelli.gol), 3, "livello 3")
+	var el := CrescitaOb.elenco(s, p)
+	eq(el[0].soglia, 10, "prossima soglia 10 gol")
 	return done()
 
 

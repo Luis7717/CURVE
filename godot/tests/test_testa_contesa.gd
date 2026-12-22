@@ -507,3 +507,15 @@ func test_salto_conteso_fermatempo_poco_prima_del_colpo() -> bool:
 		check(float(e.t) <= m.HEAD_RINVIO_FERMA + 0.02, "seme %d: si apre a %.2f s dal colpo" % [sd, float(e.t)])
 	check(aperti >= 5, "fermatempo in %d casi su 8" % aperti)
 	return done()
+
+
+## Luis 2026-12-22, report della 0.1.36 "Fuori? È una follia.": colpo di testa disegnato da 9 m con Colpo di testa ~55
+## e avversario attaccato sbagliava di ~9,4° (σ). Col gioco (rifiniture) l'errore è un terzo più piccolo
+func test_colpo_di_testa_disegnato_piu_preciso_col_gioco() -> bool:
+	var m := H.newMatch(1, 9999.0, [true, false], H.mkTeam("A", 65.0, 3), H.mkTeam("B", 65.0, 5), "", {"testa": true, "rifiniture": true})
+	var con := m.headSig(55.0, true, 1.3)
+	near(con, (4.0 + 45.0 * 0.09) * 1.3 * 0.6, 1e-6, "errore col gioco (%.2f°)" % con)
+	check(con < 6.5, "sotto 6,5° (era 9,4°)")
+	var senza := H.newMatch(1, 9999.0, [true, false], H.mkTeam("A", 65.0, 3), H.mkTeam("B", 65.0, 5), "", {"testa": true})
+	near(senza.headSig(55.0, true, 1.3), (4.0 + 45.0 * 0.09) * 1.3 * 0.9, 1e-6, "senza rifiniture come prima")
+	return done()

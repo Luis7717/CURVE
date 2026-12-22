@@ -5173,3 +5173,36 @@ msgstr " · 체력 %d%%"
 
 msgid "✕ Annulla"
 msgstr "✕ 취소"
+
+msgid "%s cresce solo con questi obiettivi del suo ruolo: ogni livello alza le statistiche scritte sotto, il prossimo chiede di più."
+msgstr "%s은(는) 포지션별 이 목표로만 성장합니다. 레벨마다 아래 능력치가 오르고, 다음 목표는 더 어려워집니다."
+
+msgid "Corri %d km"
+msgstr "%dkm 달리기"
+
+msgid "Fai %d intercetti"
+msgstr "인터셉트 %d회"
+
+msgid "Fai %d parate"
+msgstr "선방 %d회"
+
+msgid "Fai %d passaggi riusciti"
+msgstr "패스 %d회 성공"
+
+msgid "Fai %d scatti"
+msgstr "스프린트 %d회"
+
+msgid "Fai %d tiri in porta"
+msgstr "유효 슈팅 %d회"
+
+msgid "Il tuo campione"
+msgstr "나의 챔피언"
+
+msgid "Vinci %d colpi di testa"
+msgstr "헤딩 경합 %d회 승리"
+
+msgid "Vinci %d contrasti"
+msgstr "태클 %d회 성공"
+
+msgid "[color=#ffd93d][b]Obiettivo del campione:[/b][/color] %s"
+msgstr "[color=#ffd93d][b]챔피언 목표:[/b][/color] %s"

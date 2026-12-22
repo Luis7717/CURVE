@@ -5174,3 +5174,36 @@ msgstr " · energy %d%%"
 
 msgid "✕ Annulla"
 msgstr "✕ Cancel"
+
+msgid "%s cresce solo con questi obiettivi del suo ruolo: ogni livello alza le statistiche scritte sotto, il prossimo chiede di più."
+msgstr "%s only grows with these goals for his role: each level raises the stats written below, and the next one asks for more."
+
+msgid "Corri %d km"
+msgstr "Run %d km"
+
+msgid "Fai %d intercetti"
+msgstr "Make %d interceptions"
+
+msgid "Fai %d parate"
+msgstr "Make %d saves"
+
+msgid "Fai %d passaggi riusciti"
+msgstr "Complete %d passes"
+
+msgid "Fai %d scatti"
+msgstr "Make %d sprints"
+
+msgid "Fai %d tiri in porta"
+msgstr "Have %d shots on target"
+
+msgid "Il tuo campione"
+msgstr "Your champion"
+
+msgid "Vinci %d colpi di testa"
+msgstr "Win %d headers"
+
+msgid "Vinci %d contrasti"
+msgstr "Win %d tackles"
+
+msgid "[color=#ffd93d][b]Obiettivo del campione:[/b][/color] %s"
+msgstr "[color=#ffd93d][b]Champion goal:[/b][/color] %s"

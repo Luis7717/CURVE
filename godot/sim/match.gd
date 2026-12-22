@@ -89,6 +89,7 @@ const CURL_FORTE := 0.9
 # persona). Misura (tools/misura_tiri_cpu.gd, 32 partite): CPU da oltre 16 m da 51% a 13% di gol
 const GK_REACT_LONTANO := 0.6 # tiro da lontano (gkLontano = 1): reazione del portiere più corta di tanto
 const TIRO_LONTANO_DA := 16.0
+const GOL_TETTO_RIMBALZO := 0.2 # quanto rimbalza il pallone che sbatte sul tetto della rete dopo il gol
 const TIRO_LONTANO_K := 1.0  # 3 nella 0.1.34-0.1.35: da 25 m fino a 20° di errore, tiri a caso (Luis 2026-12-21)
 const TIRO_LONTANO_B := 1.6
 const TIRO_LONTANO_S := 0.01
@@ -943,6 +944,22 @@ static func gkVicinoDa(d: float) -> float:
 
 
 # ------------------------------------------------------------ palla
+
+## dopo il gol il pallone resta sotto il tetto della rete (Luis 2026-12-22, report della 0.1.36 "Ha bucato la
+## porta…": tiro da 3 m che saliva, entrato a 2,3 m, poi nella fase del gol y si fermava al fondo ma l'altezza no e
+## volava fino a 6,9 m, attraverso il tetto). Il telo è quello di riprese.gd (netTop): il pallone (fondo a h, alto
+## 2 × NET_R) non va sopra; se ci sbatte salendo, ricade piano.
+func golSottoIlTetto(b: R.Ball) -> void:
+	var d: float = absf(b.y) - HL
+	if d <= 0.0:
+		return
+	var tetto: float = maxf(0.0, netTop(minf(d + NET_R, NET_D)) - 2.0 * NET_R)
+	if b.h > tetto:
+		b.h = tetto
+		if b.vh > 0.0:
+			b.vh = -b.vh * GOL_TETTO_RIMBALZO
+
+
 func updateBall(dt: float) -> void:
 	var b := ball
 	if b.noT > 0.0:
@@ -986,6 +1003,8 @@ func updateBall(dt: float) -> void:
 			b.vy *= 0.9
 			b.x = C.clamp_(b.x, -GW / 2.0 + 0.2, GW / 2.0 - 0.2)
 			b.y = C.clamp_(b.y, -HL - 1.9, HL + 1.9)
+			if rifiniture:
+				golSottoIlTetto(b)
 		elif phase == "restart" and restart.scena != "":
 			sceneBall(dt, px, py, ph)
 		return

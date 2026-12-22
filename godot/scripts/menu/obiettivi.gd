@@ -5,6 +5,7 @@
 extends MenuSchermata
 
 const Ob := preload("res://scripts/carriera/obiettivi.gd")
+const CrescitaOb := preload("res://scripts/carriera/crescita_obiettivi.gd")
 
 
 func prepara() -> void:
@@ -16,6 +17,7 @@ func costruisci() -> void:
 	if s.is_empty():
 		return
 	Ob.controlla(carriera()) # pacchetti aperti: i traguardi che non vengono dalle partite
+	_campione(s)
 	var oggi := U.sezione("Oggi")
 	oggi.set_meta("guida", "oggi")
 	corpo.add_child(oggi)
@@ -37,8 +39,23 @@ func costruisci() -> void:
 			corpo.add_child(_riga(str(t.testo), mini(int(t.totale), int(t.soglia)), int(t.soglia), int(t.crediti), false, stelle))
 
 
+# obiettivi del campione (Luis 2026-12-22, crescita_obiettivi.gd): cresce solo con questi, una riga per scala del
+# suo ruolo con la prossima soglia e le statistiche che salgono
+func _campione(s: Dictionary) -> void:
+	var ch: Variant = carriera().campione()
+	if not ch is Dictionary:
+		return
+	var sez := U.sezione("Il tuo campione")
+	sez.set_meta("guida", "campione")
+	corpo.add_child(sez)
+	corpo.add_child(U.paragrafo(Lingua.t("%s cresce solo con questi obiettivi del suo ruolo: ogni livello alza le statistiche scritte sotto, il prossimo chiede di più.") % str(ch.name), 12.5, T.DIM, T.PESO_MEDIO))
+	for r: Dictionary in CrescitaOb.elenco(s, ch):
+		var riga := _riga(str(r.testo), mini(int(r.totale), int(r.soglia)), int(r.soglia), 0, false, "★ %d" % int(r.livello), str(r.premio))
+		corpo.add_child(riga)
+
+
 # riga: testo, barra fatto/quanti, crediti a destra (o "fatto"), stelle della scala (traguardi)
-func _riga(testo: String, fatto: int, quanti: int, crediti: int, completato: bool, stelle: String) -> Control:
+func _riga(testo: String, fatto: int, quanti: int, crediti: int, completato: bool, stelle: String, premio_campione := "") -> Control:
 	var carta := U.pannello("Carta")
 	var v := U.vbox(6)
 	carta.add_child(v)
@@ -46,9 +63,12 @@ func _riga(testo: String, fatto: int, quanti: int, crediti: int, completato: boo
 	var t := U.paragrafo(testo, 14, T.GOOD if completato else T.TXT, T.PESO_FORTE)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	su.add_child(t)
-	var premio := "fatto ✓" if completato else "+" + D.fmt_money(float(crediti))
-	su.add_child(U.testo(premio, 13, T.GOOD if completato else T.GOLD, T.PESO_NERO))
+	if premio_campione == "":
+		var premio := "fatto ✓" if completato else "+" + D.fmt_money(float(crediti))
+		su.add_child(U.testo(premio, 13, T.GOOD if completato else T.GOLD, T.PESO_NERO))
 	v.add_child(su)
+	if premio_campione != "":
+		v.add_child(U.paragrafo(premio_campione, 12, T.GOOD, T.PESO_FORTE))
 	var giu := U.hbox(8)
 	var b := U.barra(float(fatto) / maxf(1.0, float(quanti)), 6.0, T.GOOD if completato else T.GOLD)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL

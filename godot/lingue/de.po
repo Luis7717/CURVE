@@ -5174,3 +5174,36 @@ msgstr " · Energie %d%%"
 
 msgid "✕ Annulla"
 msgstr "✕ Abbrechen"
+
+msgid "%s cresce solo con questi obiettivi del suo ruolo: ogni livello alza le statistiche scritte sotto, il prossimo chiede di più."
+msgstr "%s wächst nur mit diesen Zielen seiner Position: Jede Stufe erhöht die Werte darunter, die nächste verlangt mehr."
+
+msgid "Corri %d km"
+msgstr "Laufe %d km"
+
+msgid "Fai %d intercetti"
+msgstr "Schaffe %d abgefangene Bälle"
+
+msgid "Fai %d parate"
+msgstr "Schaffe %d Paraden"
+
+msgid "Fai %d passaggi riusciti"
+msgstr "Spiele %d erfolgreiche Pässe"
+
+msgid "Fai %d scatti"
+msgstr "Mache %d Sprints"
+
+msgid "Fai %d tiri in porta"
+msgstr "Gib %d Schüsse aufs Tor ab"
+
+msgid "Il tuo campione"
+msgstr "Dein Champion"
+
+msgid "Vinci %d colpi di testa"
+msgstr "Gewinne %d Kopfballduelle"
+
+msgid "Vinci %d contrasti"
+msgstr "Gewinne %d Zweikämpfe"
+
+msgid "[color=#ffd93d][b]Obiettivo del campione:[/b][/color] %s"
+msgstr "[color=#ffd93d][b]Ziel des Champions:[/b][/color] %s"

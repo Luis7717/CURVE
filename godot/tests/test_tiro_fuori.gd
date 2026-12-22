@@ -113,6 +113,41 @@ func segui(m: SimMatchScript, sec: float) -> Dictionary:
 	return r
 
 
+## Luis 2026-12-22, report della 0.1.36 "Ha bucato la porta…": tiro da 3 m che sale ed entra sotto la traversa; dopo il
+## gol il pallone si fermava al fondo della rete ma continuava a salire fino a 6,9 m, attraverso il tetto
+func test_dopo_il_gol_il_pallone_resta_sotto_il_tetto_della_rete() -> bool:
+	for rif: bool in [true, false]:
+		var m := H.newMatch(3, 9999.0, [false, false], H.mkTeam("A", 65.0, 22), H.mkTeam("B", 65.0, 44), "", {"riprese": true, "rifiniture": rif})
+		H.run(m, 3.0)
+		m.phase = "play"
+		m.restart = null
+		_sgombra(m)
+		var b := m.ball
+		b.owner = null
+		b.kick = null
+		b.shot = null
+		b.x = -4.9
+		b.y = C.HL - 2.8
+		b.h = 0.6
+		b.vx = 22.0
+		b.vy = 23.0
+		b.vh = 13.0
+		b.last = m.team(0)[9]
+		var gol := false
+		var alto := 0.0
+		for i in 120:
+			m.step(1.0 / 60.0)
+			if m.phase == "goal":
+				gol = true
+				alto = maxf(alto, b.h)
+		check(gol, "è gol (rifiniture %s)" % rif)
+		if rif:
+			check(alto <= C.GH + 0.1, "dopo il gol il pallone non passa il tetto della rete (più alto %.2f m)" % alto)
+		else:
+			check(alto > C.GH + 1.0, "senza rifiniture come prima (più alto %.2f m)" % alto)
+	return done()
+
+
 func test_tiro_sopra_la_traversa_vola_fino_al_pubblico() -> bool:
 	# tiro forte da 16 m che passa sopra la traversa: prima restava fermo 2,2 m dietro la linea e la grafica lo
 	# disegnava dentro la rete; ora vola sopra i cartelloni fino al pubblico

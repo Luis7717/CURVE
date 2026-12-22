@@ -28,6 +28,7 @@ const Stemma := preload("res://scripts/carriera/stemma_dati.gd")
 const Salv := preload("res://scripts/carriera/salvataggio.gd")
 const C := preload("res://sim/core.gd")
 const Crescita := preload("res://scripts/carriera/crescita.gd")
+const CrescitaOb := preload("res://scripts/carriera/crescita_obiettivi.gd")
 const CrescitaVoti := preload("res://scripts/carriera/crescita_voti.gd")
 const Voti := preload("res://scripts/partita/voti.gd")
 const Sotto := preload("res://sim/sottostat.gd")
@@ -91,7 +92,7 @@ const STAT_KEYS := ["vel", "fis", "dri", "tir", "dif", "pas", "por"]
 ## chiavi dello stato che ha solo la versione Godot (fase B): semeB = seme dei numeri casuali delle novità,
 ## forma/infortuni/progressi = per id del giocatore (testo), obiettivo = {stagione, div, tipo, posto}, rivale = id
 const CHIAVI_GODOT := ["semeB", "forma", "infortuni", "progressi", "obiettivo", "rivale", "stileAtt", "stileDif",
-	"voti", "progVoti", "metaStagione", "metaCpu", "ceduti", "trattative", "offerte", "inVendita", "piazzati", "pacchetti", "champions", "coppe", "tempo1min", "obiettivi", "panchina"]
+	"voti", "progVoti", "metaStagione", "metaCpu", "ceduti", "trattative", "offerte", "inVendita", "piazzati", "pacchetti", "champions", "coppe", "tempo1min", "obiettivi", "panchina", "crescitaCampione"]
 ## calci piazzati che la persona può affidare a un giocatore (s.piazzati: {chiave: id o null = automatico}):
 ## rigorista, punizioni lontane e vicine, angolo destro e sinistro (stesse chiavi del motore, SimMatch.PIAZZATI)
 const PIAZZATI := ["rig", "punL", "punV", "angD", "angS"]
@@ -1623,6 +1624,7 @@ func novita() -> void:
 	Pacchetti.prepara(s) # pacchetti di giocatori (Luis 2026-12-01): s.pacchetti con i valori predefiniti
 	_tipi_rosa()
 	Obiettivi.prepara(s) # obiettivi giornalieri e traguardi (Luis 2026-12-02): s.obiettivi con i valori predefiniti
+	CrescitaOb.stato(s) # obiettivi del campione (Luis 2026-12-22): s.crescitaCampione con i valori predefiniti
 	_rialza_livelli()
 	if tempo1min and s.get("tempo1min") != true and s.get("settings") is Dictionary:
 		s.settings["half"] = TEMPO_UN_MINUTO
@@ -2117,12 +2119,13 @@ func _migra_istruzioni() -> void:
 	_istr_dal_compito()
 
 
-## una volta sola (chiave nuova `s.istrCompito`, Luis 2026-12-12): nei posti di tutti i moduli e negli slot Con la
-## palla e Fase offensiva diventano quelle del compito (Istr.dal_compito); la Fase difensiva resta
+## una volta sola (chiave `s.istrCompito` Luis 2026-12-12, poi `s.istrCompitoDif` 2026-12-22): nei posti di tutti i
+## moduli e negli slot tutte e tre le istruzioni diventano quelle del compito (Istr.dal_compito)
 func _istr_dal_compito() -> void:
-	if not ruoli or s.get("istrCompito") == true:
+	if not ruoli or s.get("istrCompitoDif") == true:
 		return
 	s["istrCompito"] = true
+	s["istrCompitoDif"] = true
 	var tabelle: Array = [s.istrModuli]
 	for x: Variant in (s.get("slotFormazioni") if s.get("slotFormazioni") is Array else []):
 		if x is Dictionary and x.get("istr") is Dictionary:
@@ -2306,7 +2309,11 @@ func dopoPartita(res: Dictionary, esito: Dictionary) -> Dictionary:
 	var ch: Variant = campione()
 	var cont: Variant = esito.get("conteggi", {})
 	if ch != null and cont is Dictionary and cont.get(str(ch.id)) is Dictionary:
-		res["crescita"] = {"nome": ch.name, "righe": Crescita.applica(ch, cont[str(ch.id)], s.progressi)}
+		# cresce con gli obiettivi del ruolo, non più un po' dopo ogni partita (Luis 2026-12-22, crescita_obiettivi.gd)
+		var conti_ch: Dictionary = (cont[str(ch.id)] as Dictionary).duplicate()
+		conti_ch["inviolata"] = 1 if loro == 0 else 0
+		var cr := CrescitaOb.dopo_partita(s, ch, conti_ch)
+		res["crescita"] = {"nome": ch.name, "righe": cr.righe, "fatti": cr.fatti}
 	_crescita_voti(res, esito, mie, loro)
 	s.teams.me.rating = myRating()
 	if stagione is Dictionary:

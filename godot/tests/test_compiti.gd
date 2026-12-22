@@ -79,11 +79,11 @@ func test_carriera_compito_mette_le_istruzioni_e_si_salva() -> bool:
 	var id: Variant = c.s.lineup[i_t]
 	check(c.setIstruzione(id, "marcatura", "stretta"), "istruzione prima del compito")
 	check(c.setCompito(id, "tornante_off/offensivo"), "compito dato")
-	eq(c.istruzioni(id), {"compito": "tornante_off/offensivo", "spinta": "sovrapposizione", "palla_fascia": "fondo", "marcatura": "stretta"},
-		"il compito mette con la palla e fase offensiva; la fase difensiva scelta resta (Luis 2026-12-12)")
+	eq(c.istruzioni(id), {"compito": "tornante_off/offensivo", "spinta": "sovrapposizione", "palla_fascia": "fondo", "marcatura": "copre"},
+		"il compito mette tutte e tre le istruzioni, anche la fase difensiva (Luis 2026-12-22)")
 	check(not c.setCompito(id, "rapace/offensivo"), "compito di un altro ruolo rifiutato")
 	check(not c.setCompito(id, "tornante/boh"), "modo sconosciuto rifiutato")
-	check(c.setIstruzione(id, "marcatura", "equilibrato"), "poi le istruzioni si cambiano una per una")
+	check(c.setIstruzione(id, "marcatura", "equilibrato"), "per prove e test le istruzioni si cambiano ancora una per una")
 	var c2 := Carriera.new()
 	c2.percorso = SALVA
 	c2.load()
@@ -95,7 +95,7 @@ func test_carriera_compito_mette_le_istruzioni_e_si_salva() -> bool:
 	check(c2.setCompito(id, ""), "Standard")
 	eq(c2.istruzioni(id), {}, "Standard: con la palla e fase offensiva equilibrate")
 	check(c2.setCompito(id, "tornante_off/offensivo"), "di nuovo il compito")
-	eq(c2.istruzioni(id).get("marcatura"), "copre", "fase difensiva di mezzo: prende quella del compito")
+	eq(c2.istruzioni(id).get("marcatura"), "copre", "fase difensiva dal compito")
 	# in panchina niente compito
 	var panchinaro: Variant = null
 	for p: Dictionary in c2.s.squad:

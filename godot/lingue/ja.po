@@ -5174,3 +5174,36 @@ msgstr " · 体力 %d%%"
 
 msgid "✕ Annulla"
 msgstr "✕ キャンセル"
+
+msgid "%s cresce solo con questi obiettivi del suo ruolo: ogni livello alza le statistiche scritte sotto, il prossimo chiede di più."
+msgstr "%sはポジションごとのこの目標でのみ成長します。レベルが上がるたびに下の能力が上がり、次の目標はさらに難しくなります。"
+
+msgid "Corri %d km"
+msgstr "%dkm走る"
+
+msgid "Fai %d intercetti"
+msgstr "インターセプトを%d回する"
+
+msgid "Fai %d parate"
+msgstr "セーブを%d回する"
+
+msgid "Fai %d passaggi riusciti"
+msgstr "パスを%d本成功させる"
+
+msgid "Fai %d scatti"
+msgstr "スプリントを%d回する"
+
+msgid "Fai %d tiri in porta"
+msgstr "枠内シュートを%d本打つ"
+
+msgid "Il tuo campione"
+msgstr "あなたのチャンピオン"
+
+msgid "Vinci %d colpi di testa"
+msgstr "空中戦に%d回勝つ"
+
+msgid "Vinci %d contrasti"
+msgstr "タックルに%d回勝つ"
+
+msgid "[color=#ffd93d][b]Obiettivo del campione:[/b][/color] %s"
+msgstr "[color=#ffd93d][b]チャンピオンの目標：[/b][/color] %s"

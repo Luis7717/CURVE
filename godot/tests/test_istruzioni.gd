@@ -118,13 +118,15 @@ func test_salvataggio_vecchio_istruzioni_per_giocatore() -> bool:
 	var c := _carriera()
 	c.s.erase("istrModuli")
 	c.s.erase("istrCompito")
-	c.s["istruzioni"] = {str(c.s.lineup[1]): {"spinta": "sovrapposizione", "marcatura": "stretta"}, "999999": {"marcatura": "copre"}}
-	# la fase difensiva va al suo posto; la fase offensiva ora la decide il compito (Luis 2026-12-12): senza = equilibrata
-	eq(c.istruzioniPosto(1), {"marcatura": "stretta"}, "le istruzioni del titolare vanno al suo posto")
+	c.s.erase("istrCompitoDif")
+	c.s["istruzioni"] = {str(c.s.lineup[1]): {"compito": "tornante_off/offensivo", "spinta": "equilibrato", "marcatura": "stretta"}, "999999": {"marcatura": "copre"}}
+	# le istruzioni vanno al posto e tutte e tre le rifà il compito (Luis 2026-12-12 e 2026-12-22)
+	var ruolo1: String = String(c.ruoliPosti()[1])
+	eq(c.istruzioniPosto(1), Istr.dal_compito({"compito": "tornante_off/offensivo"}, ruolo1), "le istruzioni del titolare vanno al suo posto, rifatte dal compito")
 	var tutte := 0
 	for i in 11:
 		tutte += c.istruzioniPosto(i).size()
-	eq(tutte, 1, "chi non è titolare non porta niente")
+	eq(tutte, c.istruzioniPosto(1).size(), "chi non è titolare non porta niente")
 	_fine()
 	return done()
 

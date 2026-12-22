@@ -836,6 +836,11 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   (`tiroLontanoSig`); vale anche per la persona. Misura (`tools/misura_tiri_cpu.gd -- --partite=16 [--porta]`, 32
   partite): CPU da oltre 16 m da 51% a 13% di gol; `--porta` stampa punto d'arrivo, portiere e reazione di ogni tiro.
   Test `test_tiro_da_lontano_meno_preciso` in `tests/test_tiri_lontani_cpu.gd`.
+- **Pallone sotto il tetto della rete dopo il gol** (Luis 2026-12-22, report "Ha bucato la porta…", con `rifiniture`,
+  `golSottoIlTetto` in `sim/match.gd`): nella fase del gol `y` si fermava al fondo ma l'altezza no e il tiro che saliva
+  volava a 6,9 m attraverso il tetto; ora resta sotto `netTop`. Test in `tests/test_tiro_fuori.gd`.
+- **Colpo di testa disegnato più preciso** (Luis 2026-12-22, report "Fuori? È una follia.": da 9 m errore ~9,4°),
+  con `rifiniture` `HEAD_HUMAN_SIG_RIF` 0,6 invece di 0,9 (`headSig` in `sim/testa.gd`). Test in `tests/test_testa_contesa.gd`.
 - **Calcio d'inizio nostro: visuale al contrario** (Luis 2026-12-15, report "la telecamera deve essere al contrario
   (la palla si passa indietro), dopo il primo passaggio la telecamera ruota lentamente e torna quella standard"):
   finché si aspetta il nostro calcio d'inizio la visuale gira a `KICKOFF_YAW` 180° (`camuser.gd kickoff_mio`), dopo il
@@ -889,6 +894,10 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   Equilibrato), la fase difensiva resta quella scelta (se è di mezzo prende quella del compito); usata da
   `setCompitoPosto` e una volta sola sui salvataggi (`_istr_dal_compito`, chiave nuova `s.istrCompito`, anche negli
   slot). `setIstruzione` resta per prove e test.
+  **Anche la Fase difensiva dal compito** (Luis 2026-12-22, "metti la fase difensiva dentro a quella sopra. Così una
+  persona usa un solo tasto per scegliere il tipo di giocatore"): nel menu delle istruzioni resta solo **Compito**
+  (il portiere, senza compiti, tiene le sue tre); la spiegazione dice anche la fase difensiva. `Istr.dal_compito` mette
+  tutte e tre le istruzioni del compito; i salvataggi si rifanno una volta (chiave nuova `s.istrCompitoDif`).
   Pro e contro delle schermate di FC non riportati. Test `tests/test_compiti.gd`, controllo `test_rosa_compito_scelto_dal_menu`.
 - **Visuale girata in difesa che torna dritta** (Luis 2026-12-04, "in fase difensiva la visuale che sposto deve tornare
   dolcemente dritta, in fase offensiva è giusta"): in difesa, alzato il dito, la visuale torna dritta piano
@@ -1442,6 +1451,14 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   chiave = aspetto + colori + stile + `VERSIONE`: alzarla se cambia l'inquadratura). `MenuFaccia.disegna_ritratto`
   la disegna nel tondo col fondo della squadra (carte della Rosa `carta.ritratto`, pannelli, statistiche) o intera
   (carte FUT dei pacchetti); finché non è pronta resta la faccina SVG. Headless (test) spento.
+- **Il campione cresce con gli obiettivi del ruolo** (Luis 2026-12-22, "Il campione deve crescere ad obiettivi non
+  più dopo ogni partita. Ovviamente devono essere obiettivi incrementali e concordi con il ruolo",
+  `scripts/carriera/crescita_obiettivi.gd`): ogni ruolo ha 3-5 scale (`SCALE`: punta gol/tiri in porta/testa/dribbling/
+  scatti, centrale contrasti/intercetti/testa/partite senza gol subiti/passaggi, portiere parate/inviolate/passaggi...);
+  il livello n chiede passo × n(n+1)/2 (1, 3, 6, 10... volte `CONTI` passo) e dà +1 alle sue sotto-statistiche. Dopo
+  la partita (`dopoPartita`, al posto di `crescita.gd`) si sommano i conteggi del campione; in Obiettivi la sezione
+  **Il tuo campione** (prossima soglia, livello, statistiche che salgono), nel dopo partita "Obiettivo del campione".
+  Chiave nuova `s.crescitaCampione` {totali, livelli}. Test in `tests/test_carriera_b.gd`.
 - **Solo il campione cresce** (Luis 2026-12-01, "solo il protagonista da adesso in poi sale di livello dopo le
   partite"): `Carriera.soloCampione` true = la metà stagione non cambia più né fa invecchiare la mia rosa (gli
   avversari sì); il campione cresce dopo ogni partita come prima. Test in `tests/test_crescita_voti.gd`.

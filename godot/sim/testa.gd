@@ -28,6 +28,10 @@ const HEAD_DEF_MARGIN := 0.2 # niente fermatempo se un avversario (portiere comp
 const HEAD_DUEL_EDGE := 0.2 # contrasto aereo: chi colpisce con la linea già disegnata è in anticipo (probabilità in più)
 const HEAD_DUEL_R := 2.0    # un difensore arriva sul pallone e chi deve colpire è entro tanto: salto conteso (m)
 const HEAD_HUMAN_SIG := 0.9 # la linea disegnata è un po' più precisa del colpo automatico
+## ... e col gioco (rifiniture) ancora di più (Luis 2026-12-22, report della 0.1.36 "Fuori? È una follia.": colpo di
+## testa libero da 9 m mirato 0,85 m dentro il palo, Colpo di testa ~55 e avversario attaccato = errore di ~9,4° e
+## pallone 0,8 m fuori; ora ~6,3°)
+const HEAD_HUMAN_SIG_RIF := 0.6
 # salto conteso (kind "pass" / "def")
 const HEAD_ATT_R := 1.5     # avversario "attaccato": arriva entro tanto dal punto del colpo (m) ...
 const HEAD_ATT_T := 0.3     # ... al più tanto dopo il nostro e non dopo il pallone (s) ...
@@ -543,6 +547,12 @@ func endHead(reason: String) -> void:
 	ev("head_end", {"team": hw.team, "p": hw.p, "reason": reason})
 
 
+## errore (gradi) del colpo con la linea disegnata: bravura (Colpo di testa o Al volo), pressione dell'avversario
+func headSig(skill: float, head: bool, press: float) -> float:
+	var k: float = HEAD_HUMAN_SIG_RIF if rifiniture else HEAD_HUMAN_SIG
+	return ((4.0 if head else 3.0) + (100.0 - skill) * (0.09 if head else 0.08)) * press * k
+
+
 ## colpo diretto dalla linea (chiamata da airHit quando colpisce chi ha il fermatempo con la linea già disegnata)
 func headStrike(p: R.Player, kind: String) -> void:
 	var b := ball
@@ -554,13 +564,13 @@ func headStrike(p: R.Player, kind: String) -> void:
 	var head: bool = kind != "volley" # "clear": il nostro difensore col fermatempo in difesa
 	var skill: float = p.st.tes if head else p.st.sv("vol")
 	var press: float = 1.3 if nearOpp(p.x, p.y, tm) < 1.5 else 1.0
-	var sig: float = ((4.0 if head else 3.0) + (100.0 - skill) * (0.09 if head else 0.08)) * press * HEAD_HUMAN_SIG
+	var sig: float = headSig(skill, head, press)
 	# rovesciata / mezza rovesciata (acrobazie.gd): solo il tiro in porta, la sponda resta un colpo al volo
 	var acro: String = acroTipo(p, b.h, b.vx, b.vy) if (not head and hw.goal) else ""
 	var bvx0: float = b.vx
 	var bvy0: float = b.vy
 	if acro != "":
-		sig = float(acroTiro(p, acro, press)[0]) * HEAD_HUMAN_SIG
+		sig = float(acroTiro(p, acro, press)[0]) * (HEAD_HUMAN_SIG_RIF if rifiniture else HEAD_HUMAN_SIG)
 	var tx: float
 	var ty: float
 	if hw.goal:

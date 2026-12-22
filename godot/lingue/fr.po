@@ -5174,3 +5174,36 @@ msgstr " · énergie %d%%"
 
 msgid "✕ Annulla"
 msgstr "✕ Annuler"
+
+msgid "%s cresce solo con questi obiettivi del suo ruolo: ogni livello alza le statistiche scritte sotto, il prossimo chiede di più."
+msgstr "%s ne progresse qu'avec ces objectifs de son poste : chaque niveau augmente les statistiques ci-dessous, le suivant en demande plus."
+
+msgid "Corri %d km"
+msgstr "Cours %d km"
+
+msgid "Fai %d intercetti"
+msgstr "Fais %d interceptions"
+
+msgid "Fai %d parate"
+msgstr "Fais %d arrêts"
+
+msgid "Fai %d passaggi riusciti"
+msgstr "Réussis %d passes"
+
+msgid "Fai %d scatti"
+msgstr "Fais %d sprints"
+
+msgid "Fai %d tiri in porta"
+msgstr "Fais %d tirs cadrés"
+
+msgid "Il tuo campione"
+msgstr "Ton champion"
+
+msgid "Vinci %d colpi di testa"
+msgstr "Gagne %d duels aériens"
+
+msgid "Vinci %d contrasti"
+msgstr "Gagne %d tacles"
+
+msgid "[color=#ffd93d][b]Obiettivo del campione:[/b][/color] %s"
+msgstr "[color=#ffd93d][b]Objectif du champion :[/b][/color] %s"

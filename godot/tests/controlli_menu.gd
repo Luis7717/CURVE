@@ -476,10 +476,10 @@ func test_rosa_compito_scelto_dal_menu() -> bool:
 	n._apri_menu("istr:%s" % str(id))
 	var testi: Array = n._velo.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
 	check(testi.has("Compito: Standard"), "in cima il compito (Standard)")
-	# Luis 2026-12-12: con la palla e fase offensiva vengono dal compito, si sceglie solo la fase difensiva
-	check(not testi.any(func(t: String) -> bool: return t.begins_with("Con la palla:") or t.begins_with("Fase offensiva:")), "niente tasti Con la palla e Fase offensiva")
-	check(testi.any(func(t: String) -> bool: return t.begins_with("Fase difensiva:")), "resta la Fase difensiva")
-	check(testi.any(func(t: String) -> bool: return t.contains("\nCon la palla: ") and t.contains("\nFase offensiva: ")), "il compito dice cosa fa con la palla e in fase offensiva")
+	# Luis 2026-12-12 e 2026-12-22: tutte e tre le istruzioni vengono dal compito, un solo tasto
+	check(not testi.any(func(t: String) -> bool: return t.begins_with("Con la palla:") or t.begins_with("Fase offensiva:") or t.begins_with("Fase difensiva:")), "niente tasti delle tre istruzioni")
+	eq(_bottoni(n._velo).size(), 2, "solo × e il compito")
+	check(testi.any(func(t: String) -> bool: return t.contains("\nCon la palla: ") and t.contains("\nFase offensiva: ") and t.contains("\nFase difensiva: ")), "il compito dice cosa fa con la palla, in fase offensiva e in difesa")
 	n._scelto(Compiti.CHIAVE, "istr:%s" % str(id))
 	eq(n._menu, "istr:%s:compito" % str(id), "si apre la lista dei compiti")
 	eq(_bottoni(n._velo).size(), 1 + 1 + Compiti.del_ruolo("ATT").size(), "× + Standard + un compito per riga")

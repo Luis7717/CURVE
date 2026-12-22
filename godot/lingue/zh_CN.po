@@ -5174,3 +5174,36 @@ msgstr " · 体能 %d%%"
 
 msgid "✕ Annulla"
 msgstr "✕ 取消"
+
+msgid "%s cresce solo con questi obiettivi del suo ruolo: ogni livello alza le statistiche scritte sotto, il prossimo chiede di più."
+msgstr "%s只能通过这些位置目标成长：每升一级提升下方的属性，下一级要求更高。"
+
+msgid "Corri %d km"
+msgstr "跑动%d公里"
+
+msgid "Fai %d intercetti"
+msgstr "完成%d次拦截"
+
+msgid "Fai %d parate"
+msgstr "完成%d次扑救"
+
+msgid "Fai %d passaggi riusciti"
+msgstr "完成%d次成功传球"
+
+msgid "Fai %d scatti"
+msgstr "完成%d次冲刺"
+
+msgid "Fai %d tiri in porta"
+msgstr "完成%d次射正"
+
+msgid "Il tuo campione"
+msgstr "你的冠军"
+
+msgid "Vinci %d colpi di testa"
+msgstr "赢得%d次头球争顶"
+
+msgid "Vinci %d contrasti"
+msgstr "赢得%d次抢断"
+
+msgid "[color=#ffd93d][b]Obiettivo del campione:[/b][/color] %s"
+msgstr "[color=#ffd93d][b]冠军目标：[/b][/color] %s"

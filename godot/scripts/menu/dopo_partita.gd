@@ -280,6 +280,9 @@ func _novita(res: Dictionary) -> Control:
 				su.append("[color=#4aeb9f][b]%s[/b][/color]" % U.esc(Crescita.testo(r)))
 			elif float(r.parte) >= 0.05:
 				su.append(U.esc(Crescita.testo(r)))
+		# obiettivi del campione raggiunti (Luis 2026-12-22, crescita_obiettivi.gd)
+		for f: Variant in cr.get("fatti", []):
+			righe.append(Lingua.t("[color=#ffd93d][b]Obiettivo del campione:[/b][/color] %s") % U.esc(str(f)))
 		if not su.is_empty():
 			righe.append(Lingua.t("[b]%s cresce:[/b] %s") % [U.esc(str(cr.nome)), " · ".join(su)])
 	righe.append_array(righe_voti(res))

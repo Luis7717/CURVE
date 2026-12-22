@@ -1156,11 +1156,12 @@ func _mostra_menu(quale: String) -> void:
 			titolo_menu = Lingua.t("Istruzioni del posto · %s") % D.pos_name(ruolo) # valgono per chi gioca lì
 			if not Istr.Compiti.del_ruolo(ruolo).is_empty(): # il compito in cima (Luis 2026-12-06, i ruoli di FC)
 				voci.append(_voce_compito(c.istruzioni(g.id), ruolo))
-			for k: String in Istr.del_ruolo(ruolo):
-				if Istr.momento(k) != Istr.DIFENSIVA: # con la palla e fase offensiva vengono dal compito (Luis 2026-12-12)
-					continue
-				var ora := Istr.di(c.istruzioni(g.id), k)
-				voci.append({"id": k, "nome": "%s: %s" % [Lingua.t(Istr.nome(k)), Lingua.t(Istr.nome_scelta(k, ora))], "spiega": Istr.scelte(k)[Istr.verso(c.istruzioni(g.id), k) + 1][2]})
+			# con la palla, fase offensiva e fase difensiva vengono dal compito (Luis 2026-12-12 e 2026-12-22: "un solo
+			# tasto per scegliere il tipo di giocatore"); il portiere, senza compiti, tiene le sue tre istruzioni
+			if Istr.Compiti.del_ruolo(ruolo).is_empty():
+				for k: String in Istr.del_ruolo(ruolo):
+					var ora := Istr.di(c.istruzioni(g.id), k)
+					voci.append({"id": k, "nome": "%s: %s" % [Lingua.t(Istr.nome(k)), Lingua.t(Istr.nome_scelta(k, ora))], "spiega": Istr.scelte(k)[Istr.verso(c.istruzioni(g.id), k) + 1][2]})
 			sopra = _zone_testa(g, ruolo, c.istruzioni(g.id))
 		elif pz[2] == Istr.Compiti.CHIAVE and pz.size() == 3: # i compiti del ruolo
 			titolo_menu = "Compito"
