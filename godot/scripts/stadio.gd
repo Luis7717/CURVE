@@ -251,6 +251,9 @@ func _tribuna_lato(x0: float, x1: float, ya: float, yb: float, mat: StandardMate
 	_tribune.append({"a0": a0, "b0": b0, "a1": a1, "b1": b1, "tipo": "lato", "tetto": (TETTO_FONDO - 1.0) / TRIBUNA_FONDA})
 	_parete(Coord.a_godot(x0, ya), Coord.a_godot(x0, yb), 0.0, MURETTO_H, muro)
 	_parete(Coord.a_godot(x1, ya), Coord.a_godot(x1, yb), 0.0, TRIBUNA_H + 1.2, muro)
+	# pareti di testa (Luis 2026-12-28): senza, dalle telecamere alte negli angoli si vedeva il prato oltre lo stadio
+	for y: float in [ya, yb]:
+		_parete(Coord.a_godot(x0, y), Coord.a_godot(x1, y), 0.0, TRIBUNA_H + 1.2, muro)
 
 
 func _tribuna_fondo(y0: float, y1: float, xa: float, xb: float, mat: StandardMaterial3D, muro: Material, tipo: String) -> void:

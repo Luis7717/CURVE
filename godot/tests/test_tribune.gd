@@ -167,3 +167,24 @@ func test_nessun_filtro_anisotropico() -> bool:
 			if r.to_lower().contains("anisotropic"):
 				failures.append("%s:%d usa un filtro anisotropico" % [rel, i + 1])
 	return done()
+
+
+# negli angoli, sopra le file basse delle tribune lunghe, si vedeva il prato oltre lo stadio (Luis 2026-12-28)
+func test_tribune_chiuse_in_testa() -> bool:
+	var s: Node3D = Stadio.new()
+	s._ready()
+	var x0: float = Stadio.Coord.HW + Stadio.TRIBUNA_DX
+	var x1: float = x0 + Stadio.TRIBUNA_FONDA
+	var yt: float = Stadio.Coord.HL + Stadio.TRIBUNA_DY + Stadio.TRIBUNA_FONDA
+	var trovate := 0
+	for n in s.get_children():
+		if not (n is MeshInstance3D) or n.mesh == null:
+			continue
+		var b: AABB = n.get_aabb()
+		var in_testa: bool = is_equal_approx(absf(b.position.z), yt) and b.size.z < 0.01
+		if in_testa and is_equal_approx(b.size.x, x1 - x0) and is_equal_approx(minf(absf(b.position.x), absf(b.end.x)), x0):
+			trovate += 1
+			check(b.position.y <= 0.0 and b.end.y >= Stadio.TRIBUNA_H, "da terra fino all'ultima fila")
+	eq(trovate, 4, "una parete per ogni testa delle due tribune lunghe")
+	s.free()
+	return done()

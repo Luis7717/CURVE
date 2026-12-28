@@ -9,6 +9,7 @@ const VISTE := {
 	"panchine": [Vector3(-24, 3.2, -4), Vector3(-39, 1.0, -13)],
 	"fotografi": [Vector3(12, 2.6, -47), Vector3(16, 1.0, -58)],
 	"steward": [Vector3(26, 3.0, 6), Vector3(40, 2.0, -2)],
+	"angolo": [Vector3(14, 24, -12), Vector3(46, 2, -92)],
 }
 
 func _initialize() -> void:
