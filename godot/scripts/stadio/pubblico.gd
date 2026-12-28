@@ -17,6 +17,7 @@ const Coord := preload("res://scripts/coord.gd")
 # finché vive lo script, cioè fino a dopo lo spegnimento della grafica ("DummyShader leaked" sul Mac della build)
 const SHADER_PATH := "res://shaders/pubblico.gdshader"
 const Bandiere := preload("res://scripts/stadio/bandiere.gd")
+const Arredo := preload("res://scripts/stadio/arredo.gd")
 
 const POSTO := 0.68            # distanza tra due tifosi lungo la fila (m)
 const FILA := 1.02             # distanza tra due file lungo la pendenza (m)
@@ -177,7 +178,7 @@ func _tribuna(t: Dictionary) -> void:
 			var w := (f + 0.5) / file
 			for i in posti:
 				var u := (i + 0.5 + _rng.randf_range(-0.12, 0.12)) / posti
-				if u < u0 or u >= u1:
+				if u < u0 or u >= u1 or Arredo.sulla_scaletta(u * lungo, lungo):
 					continue
 				var tipo := _tifoseria(t.tipo, u, lungo)
 				if _rng.randf() > (PIENO - 0.08 if tipo > 0.75 else PIENO):

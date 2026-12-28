@@ -555,6 +555,13 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   (`motion.gd`): giallo (secondo = rosso, espulso), rigore in area (fallo in ritardo sul tiro in area: il tiro va avanti,
   rigore se non è gol), vantaggio o punizione con barriera. HUD: cartellino disegnato sopra la scritta (`hud.mostra_cartellino`); Ammonizioni/Espulsioni nel tabellino.
   Prove: `--scena=fallo|rigore|espulso`.
+- **Arredo dello stadio** (Luis 2026-12-28, foto di un video su Blender "possono migliorare il mio gioco?", `scripts/stadio/
+  arredo.gd`, solo grafica): tra cartelloni e tribune pista di cemento (texture e normali a codice, `materiale_cemento`,
+  anche sui muri), ringhiere, striscioni e panchine coi colori delle squadre (`imposta_colori`), scalette tra i settori
+  (`sulla_scaletta`: lì niente tifosi), tettoie dietro le porte aperte al centro per il maxischermo, fotografi, steward,
+  cameraman. Mesh fuse coi colori nei vertici (~6 chiamate di disegno in più); le persone spariscono se la telecamera è
+  oltre quella linea (`cam_dietro`) e a qualità minima. Giacche dei fotografi mai del colore di una maglia. Misura e foto:
+  `-s res://tools/misura_stadio.gd -- --cartella=DIR`; test `tests/test_arredo.gd`.
 - **Meteo** (2026-11-21, campo facoltativo `meteo` delle opzioni del motore, senza = come prima): **pioggia** = palla più
   veloce (attrito del rotolamento ×0,75), scivolata ×1,3 e chi perde un contrasto resta fermo ×1,25; **neve** = palla
   più lenta (×1,35). Sereno e nuvoloso non cambiano niente. Il meteo e l'ora (pomeriggio, tramonto, notte coi fari)

@@ -12,6 +12,7 @@ const Coord := preload("res://scripts/coord.gd")
 const Pubblico := preload("res://scripts/stadio/pubblico.gd")
 const Cartelloni := preload("res://scripts/stadio/cartelloni.gd")
 const Maxischermo := preload("res://scripts/stadio/maxischermo.gd")
+const Arredo := preload("res://scripts/stadio/arredo.gd")
 
 const CARTELLONI_X := 5.0        # distanza dei cartelloni dalle linee laterali (m)
 const CARTELLONI_Y := 5.5        # ... e dalle linee di porta (dietro la rete, profonda 2 m)
@@ -45,6 +46,7 @@ var _tribune: Array = []               # per il pubblico 3D: {a0, b0, a1, b1, ti
 var pubblico: Node3D
 var cartelloni: Node3D
 var maxischermo: Node3D
+var arredo: Node3D                      # pista, scalette, ringhiere, fotografi, steward, panchine
 # pannelli delle lampade delle 4 torri faro (meteo.gd li accende di notte): riferimenti diretti, perché fuori
 # dall'albero o con nomi doppi Godot rinomina i nodi (@MeshInstance3D@n) e cercarli per nome ne trova uno solo
 var lampade_fari: Array[MeshInstance3D] = []
@@ -53,6 +55,7 @@ var lampade_fari: Array[MeshInstance3D] = []
 func _ready() -> void:
 	_rng.seed = 20261120
 	var mat_muro := _materiale_semplice(Color("#3b4252"))
+	var mat_cemento := Arredo.materiale_cemento()
 	var mat_tetto := _materiale_semplice(Color("#d6d9de"))
 	var mat_ferro := _materiale_semplice(Color("#5d6672"))
 	cartelloni = Cartelloni.new()
@@ -65,17 +68,20 @@ func _ready() -> void:
 		var x0: float = s * (Coord.HW + TRIBUNA_DX)
 		var x1: float = s * (Coord.HW + TRIBUNA_DX + TRIBUNA_FONDA)
 		var y_est := Coord.HL + TRIBUNA_DY + TRIBUNA_FONDA
-		_tribuna_lato(x0, x1, -y_est, y_est, _mat_sedili, mat_muro)
+		_tribuna_lato(x0, x1, -y_est, y_est, _mat_sedili, mat_cemento)
 		_tetto_lato(s, y_est, mat_tetto, mat_ferro)
 	# tribune dietro le porte (lati y = ±): curva di casa dietro la porta della squadra 0 (y < 0), ospiti dall'altra
 	for s: float in [1.0, -1.0]:
 		var y0: float = s * (Coord.HL + TRIBUNA_DY)
 		var y1: float = s * (Coord.HL + TRIBUNA_DY + TRIBUNA_FONDA)
 		var x_est := Coord.HW + TRIBUNA_DX
-		_tribuna_fondo(y0, y1, -x_est, x_est, _mat_sedili, mat_muro, "ospiti" if s > 0.0 else "curva")
+		_tribuna_fondo(y0, y1, -x_est, x_est, _mat_sedili, mat_cemento, "ospiti" if s > 0.0 else "curva")
 	for sx: float in [1.0, -1.0]:
 		for sy: float in [1.0, -1.0]:
 			_faro(sx, sy)
+	arredo = Arredo.new()
+	add_child(arredo)
+	arredo.costruisci({"dx": TRIBUNA_DX, "dy": TRIBUNA_DY, "fonda": TRIBUNA_FONDA, "h": TRIBUNA_H, "muretto": MURETTO_H}, _tribune, mat_cemento)
 	pubblico = Pubblico.new()
 	add_child(pubblico)
 	pubblico.costruisci(_tribune)
@@ -90,6 +96,7 @@ func _ready() -> void:
 func squadre(nomi: Array, colori: Array) -> void:
 	maxischermo.squadre(nomi, colori)
 	pubblico.imposta_colori(colori[0], colori[1])
+	arredo.imposta_colori(colori[0], colori[1])
 
 
 func punteggio(a: int, b: int, gol: bool) -> void:
@@ -110,6 +117,7 @@ func aggiorna(dt: float) -> void:
 ## quanto pubblico 3D (0..1). A 0 sparisce e le tribune tornano col pubblico dipinto
 func set_pubblico(k: float) -> void:
 	pubblico.set_densita(k)
+	arredo.set_persone(k > 0.0)
 	var mat := _mat_sedili if k > 0.0 else _mat_dipinto
 	for r in _rampe:
 		r.material_override = mat
@@ -220,9 +228,13 @@ func _parete(a: Vector3, b: Vector3, h0: float, h1: float, mat: Material) -> voi
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var pts := [a + Vector3(0, h0, 0), b + Vector3(0, h0, 0), b + Vector3(0, h1, 0), a + Vector3(0, h1, 0)]
+	var u := a.distance_to(b) / 4.0      # una ripetizione del cemento ogni 4 m
+	var uvs := [Vector2(0, h0 / 4.0), Vector2(u, h0 / 4.0), Vector2(u, h1 / 4.0), Vector2(0, h1 / 4.0)]
 	for i: int in [0, 1, 2, 0, 2, 3]:
+		st.set_uv(uvs[i])
 		st.add_vertex(pts[i])
 	st.generate_normals()
+	st.generate_tangents()
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
 	mi.material_override = mat
