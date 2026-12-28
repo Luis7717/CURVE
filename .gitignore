@@ -4,3 +4,8 @@ build/
 *.ipa
 dist/
 report_ricevuti/
+
+# Epic Online Services: plugin e chiavi solo su questo PC (repo pubblica, il contratto non fa distribuire il pacchetto da solo)
+godot/addons/epic-online-services-godot/
+godot/override.cfg
+epic_chiavi*

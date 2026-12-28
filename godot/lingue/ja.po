@@ -5207,3 +5207,42 @@ msgstr "タックルに%d回勝つ"
 
 msgid "[color=#ffd93d][b]Obiettivo del campione:[/b][/color] %s"
 msgstr "[color=#ffd93d][b]チャンピオンの目標：[/b][/color] %s"
+
+msgid "Cerco un avversario..."
+msgstr "対戦相手を探しています..."
+
+msgid "Codice dell'amico"
+msgstr "友達のコード"
+
+msgid "Codice non valido"
+msgstr "コードが無効です"
+
+msgid "Collegamento a internet non riuscito"
+msgstr "インターネットに接続できませんでした"
+
+msgid "Crea un codice"
+msgstr "コードを作成"
+
+msgid "Gioca con un amico"
+msgstr "友達と対戦"
+
+msgid "Gioca su internet, ognuno con la sua squadra."
+msgstr "それぞれ自分のチームでオンライン対戦。"
+
+msgid "L'avversario si è scollegato"
+msgstr "対戦相手の接続が切れました"
+
+msgid "Manda questo codice al tuo amico: lo scrive in \"Gioca con un amico\"."
+msgstr "このコードを友達に送ってください。友達は「友達と対戦」で入力します。"
+
+msgid "Nessuna sfida con questo codice"
+msgstr "このコードの対戦はありません"
+
+msgid "Partite online non disponibili"
+msgstr "オンライン対戦は利用できません"
+
+msgid "Serve la stessa versione del gioco e lo stesso tipo di telefono"
+msgstr "同じバージョンのゲームと同じ種類の端末が必要です"
+
+msgid "Trova avversario"
+msgstr "対戦相手を探す"

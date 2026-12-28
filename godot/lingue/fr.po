@@ -5207,3 +5207,42 @@ msgstr "Gagne %d tacles"
 
 msgid "[color=#ffd93d][b]Obiettivo del campione:[/b][/color] %s"
 msgstr "[color=#ffd93d][b]Objectif du champion :[/b][/color] %s"
+
+msgid "Cerco un avversario..."
+msgstr "Recherche d'un adversaire..."
+
+msgid "Codice dell'amico"
+msgstr "Code de l'ami"
+
+msgid "Codice non valido"
+msgstr "Code non valide"
+
+msgid "Collegamento a internet non riuscito"
+msgstr "Connexion à Internet impossible"
+
+msgid "Crea un codice"
+msgstr "Créer un code"
+
+msgid "Gioca con un amico"
+msgstr "Jouer avec un ami"
+
+msgid "Gioca su internet, ognuno con la sua squadra."
+msgstr "Jouez en ligne, chacun avec son équipe."
+
+msgid "L'avversario si è scollegato"
+msgstr "L'adversaire s'est déconnecté"
+
+msgid "Manda questo codice al tuo amico: lo scrive in \"Gioca con un amico\"."
+msgstr "Envoie ce code à ton ami : il le saisit dans \"Jouer avec un ami\"."
+
+msgid "Nessuna sfida con questo codice"
+msgstr "Aucun défi avec ce code"
+
+msgid "Partite online non disponibili"
+msgstr "Matchs en ligne indisponibles"
+
+msgid "Serve la stessa versione del gioco e lo stesso tipo di telefono"
+msgstr "Il faut la même version du jeu et le même type de téléphone"
+
+msgid "Trova avversario"
+msgstr "Trouver un adversaire"

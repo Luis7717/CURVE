@@ -5207,3 +5207,42 @@ msgstr "赢得%d次抢断"
 
 msgid "[color=#ffd93d][b]Obiettivo del campione:[/b][/color] %s"
 msgstr "[color=#ffd93d][b]冠军目标：[/b][/color] %s"
+
+msgid "Cerco un avversario..."
+msgstr "正在寻找对手..."
+
+msgid "Codice dell'amico"
+msgstr "好友的代码"
+
+msgid "Codice non valido"
+msgstr "代码无效"
+
+msgid "Collegamento a internet non riuscito"
+msgstr "无法连接到互联网"
+
+msgid "Crea un codice"
+msgstr "创建代码"
+
+msgid "Gioca con un amico"
+msgstr "与好友对战"
+
+msgid "Gioca su internet, ognuno con la sua squadra."
+msgstr "在线对战，各用自己的球队。"
+
+msgid "L'avversario si è scollegato"
+msgstr "对手已断开连接"
+
+msgid "Manda questo codice al tuo amico: lo scrive in \"Gioca con un amico\"."
+msgstr "把这个代码发给好友，让对方在“与好友对战”中输入。"
+
+msgid "Nessuna sfida con questo codice"
+msgstr "没有使用此代码的对战"
+
+msgid "Partite online non disponibili"
+msgstr "在线比赛不可用"
+
+msgid "Serve la stessa versione del gioco e lo stesso tipo di telefono"
+msgstr "需要相同的游戏版本和相同类型的手机"
+
+msgid "Trova avversario"
+msgstr "寻找对手"

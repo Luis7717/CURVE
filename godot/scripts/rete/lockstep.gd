@@ -19,6 +19,7 @@ const Gesti := preload("res://scripts/partita/gesti.gd")
 
 const DT := 1.0 / 60.0          # durata di un turno (secondi di partita)
 const RITARDO := 6              # i comandi valgono 6 turni dopo (0,1 s): il tempo di arrivare all'altro telefono
+const RITARDO_MAX := 30
 const TURNI_MAX_FOTOGRAMMA := 12 # al massimo tanti turni per fotogramma (rincorsa dopo un'attesa)
 const CONTROLLO_OGNI := 120     # impronta ogni 2 s di partita
 const INTERVALLO_TURNI := 300   # all'intervallo il secondo tempo parte da solo dopo 5 s di partita (uguale per tutti)
@@ -29,6 +30,7 @@ var invia := Callable()         # func(msg: Dictionary)
 ## func() -> bool: true = il motore resta fermo a questo turno (festa del gol e replay, scripts/partita/replay.gd):
 ## dipende solo dalla partita, quindi tutti e due si fermano allo stesso turno
 var trattieni := Callable()
+var ritardo := RITARDO          # turni di ritardo dei comandi: uguale per tutti e due (online: rete_epic.gd ritardo())
 var tick := 0                   # prossimo turno da giocare
 var scala_mia := 1.0
 var scala_loro := 1.0
@@ -46,9 +48,10 @@ var _cmd: Array = []            # [ComandiPartita squadra 0, squadra 1]
 var _intervallo := 0            # turni passati all'intervallo
 
 
-func _init(match_: Object, mia_squadra: int) -> void:
+func _init(match_: Object, mia_squadra: int, ritardo_: int = RITARDO) -> void:
 	m = match_
 	me = mia_squadra
+	ritardo = clampi(ritardo_, RITARDO, RITARDO_MAX)
 	_cmd = [Gesti.ComandiPartita.new(m, 0), Gesti.ComandiPartita.new(m, 1)]
 
 
@@ -136,9 +139,9 @@ func _cornici_fino(k: int) -> void:
 ## avanza la partita: dt = secondi veri passati; ritorna quanti turni ha giocato (0 = in attesa o tempo fermo)
 func passo(dt: float) -> int:
 	if str(m.phase) == "full":
-		_cornici_fino(tick + RITARDO - 1)
+		_cornici_fino(tick + ritardo - 1)
 		return 0
-	_cornici_fino(tick + RITARDO - 1)
+	_cornici_fino(tick + ritardo - 1)
 	var scala := minf(scala_mia, scala_loro)
 	_acc = minf(_acc + dt * scala / DT, float(TURNI_MAX_FOTOGRAMMA))
 	var fatti := 0
@@ -149,7 +152,7 @@ func passo(dt: float) -> int:
 		_turno()
 		_acc -= 1.0
 		fatti += 1
-		_cornici_fino(tick + RITARDO - 1)
+		_cornici_fino(tick + ritardo - 1)
 	if _loro_fino < tick and scala > 0.0:
 		attese += 1
 		_acc = minf(_acc, 1.0)

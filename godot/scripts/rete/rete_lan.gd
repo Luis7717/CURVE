@@ -6,8 +6,11 @@
 # - cerca(): ascolta gli annunci (segnale trovata(ip, nome)); entra(ip): si collega.
 # - manda(msg): Dictionary spedito sicuro e in ordine (var_to_bytes, senza oggetti); arrivano col segnale messaggio.
 # - collegato / scollegato: l'altro telefono c'è o è andato via.
+# - su internet (scripts/rete/rete_epic.gd, nodo figlio `epic`): stessi segnali e stessi manda()/chiudi().
 # Usato da scripts/menu/uno_contro_uno.gd (accordo e avvio) e scripts/partita/gioco.gd (cornici del lockstep).
 extends Node
+
+const ReteEpic := preload("res://scripts/rete/rete_epic.gd")
 
 signal trovata(ip: String, nome: String)
 signal collegato
@@ -19,11 +22,15 @@ const PORTA_RICERCA := 47272
 const VERSIONE := 1             # cambia se cambiano i messaggi: telefoni con versioni diverse non giocano insieme
 const ANNUNCIO_MS := 1000
 const NOME_NODO := "ReteLan"
+const DATI_PROFONDITA := 10      # limiti dei dati che arrivano da un altro telefono (dati_sani)
+const DATI_VOCI := 600
+const DATI_TESTO := 200
 
 var peer: ENetMultiplayerPeer = null
 var ospita := false
 var connesso := false
 var nome := ""
+var epic: Node = null
 var _udp: PacketPeerUDP = null
 var _annuncio_ms := 0
 
@@ -36,6 +43,44 @@ static func di(albero: SceneTree) -> Node:
 		n.name = NOME_NODO
 		albero.root.add_child(n)
 	return n
+
+
+func _ready() -> void:
+	epic = ReteEpic.new()
+	epic.name = "epic"
+	add_child(epic)
+	epic.collegato.connect(func() -> void:
+		connesso = true
+		ospita = epic.ospita
+		collegato.emit())
+	epic.scollegato.connect(func() -> void:
+		connesso = false
+		scollegato.emit())
+	epic.messaggio.connect(_arrivato)
+
+
+## numeri finiti, testi corti e liste non enormi: niente dati strani da un altro telefono
+static func dati_sani(v: Variant, livello: int = 0) -> bool:
+	if livello > DATI_PROFONDITA:
+		return false
+	match typeof(v):
+		TYPE_NIL, TYPE_BOOL, TYPE_INT, TYPE_VECTOR2, TYPE_VECTOR3, TYPE_COLOR:
+			return true
+		TYPE_FLOAT:
+			return is_finite(v)
+		TYPE_STRING, TYPE_STRING_NAME:
+			return str(v).length() <= DATI_TESTO
+		TYPE_ARRAY:
+			return (v as Array).size() <= DATI_VOCI and (v as Array).all(func(x: Variant) -> bool: return dati_sani(x, livello + 1))
+		TYPE_DICTIONARY:
+			return (v as Dictionary).size() <= DATI_VOCI and (v as Dictionary).keys().all(func(k: Variant) -> bool:
+				return dati_sani(k, livello + 1) and dati_sani(v[k], livello + 1))
+	return false
+
+
+func _arrivato(msg: Dictionary) -> void:
+	if dati_sani(msg):
+		messaggio.emit(msg)
 
 
 ## indirizzi IPv4 di questo telefono nella rete di casa (192.168.x.x, 10.x.x.x, 172.16-31.x.x)
@@ -119,6 +164,9 @@ func _collega_segnali() -> void:
 
 
 func manda(msg: Dictionary) -> void:
+	if epic != null and epic.attiva:
+		epic.manda(msg)
+		return
 	if peer == null or not connesso:
 		return
 	peer.set_transfer_mode(MultiplayerPeer.TRANSFER_MODE_RELIABLE)
@@ -126,7 +174,14 @@ func manda(msg: Dictionary) -> void:
 	peer.put_packet(var_to_bytes(msg))
 
 
+## turni di ritardo dei comandi: fisso in Wi-Fi, misurato su internet
+func ritardo() -> int:
+	return await epic.ritardo() if epic.attiva else ReteEpic.RITARDO_MIN
+
+
 func chiudi() -> void:
+	if epic != null:
+		epic.chiudi()
 	if peer != null:
 		peer.close()
 	peer = null
@@ -144,7 +199,7 @@ func _process(_delta: float) -> void:
 			var b := peer.get_packet()
 			var msg: Variant = bytes_to_var(b) # senza oggetti: dati dell'altro telefono, mai codice
 			if msg is Dictionary:
-				messaggio.emit(msg)
+				_arrivato(msg)
 	if _udp == null:
 		return
 	if ospita:

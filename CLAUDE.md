@@ -1512,6 +1512,19 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   in memoria), `-s res://tools/prova_rete.gd` (ENet vero su 127.0.0.1, partita intera), `res://scenes/partita.tscn --
   --rete-prova [--me=1] --bot --veloce --esci-a-fine` (partita vera con un "altro telefono" ombra). Mai provato su
   due telefoni veri.
+- **1 contro 1 su internet con Epic** (Luis 2026-12-28, "Ok proviamo a metterlo in gioco", `scripts/rete/rete_epic.gd`,
+  figlio di `rete_lan.gd`: stessi segnali e `manda`/`chiudi`, menu e partita non cambiano): tasti **Trova avversario** e
+  **Gioca con un amico** (codice di 6 cifre) in 1 contro 1. Epic Online Services tramite il plugin EOSG 3.1.0 (GitHub
+  `3ddelano/epic-online-services-godot`), identità anonima, stanza ("lobby") da 2 e collegamento diretto; messaggi spezzati
+  da 1000 byte. **Fuori da git, solo sul PC di Luis**: `godot/addons/epic-online-services-godot/` (solo le librerie
+  Windows), `godot/override.cfg` (accende gli autoload del plugin) e le chiavi in `Documenti/epic_chiavi.txt` (mai
+  stamparle né metterle nel progetto: la repo è pubblica). Senza, `ReteEpic.disponibile` è falso e i tasti non compaiono:
+  il codice del gioco non usa mai le classi del plugin. **Non nelle build dei telefoni finché Luis non ha gli account
+  sviluppatore Apple e Google** (contratto Epic, punto 9.1). Si incontrano solo stessa versione e stesso sistema
+  (`gioco()`). Ritardo dei comandi misurato all'inizio (12 ping, `ritardo_per`, 6-24 turni, `opz.ritardo`; Wi-Fi sempre
+  6); `ReteLan.dati_sani` scarta i dati strani dell'altro telefono. Portale Epic: prodotto Curve, policy
+  `curve-giocatori` (solo Lobbies), client `curve-app`. Prova vera con due processi: `tools/prova_epic.gd` (istruzioni in
+  testa al file); test `tests/test_rete_epic.gd`.
 - **APK Android** (Luis 2026-12-01, "prova a farlo"): preset `Android` in `godot/export_presets.cfg` (solo arm64,
   senza Gradle, pacchetto `it.tiroagiro.godot`), workflow `.github/workflows/tiro-a-giro-godot-apk.yml` (Linux,
   JDK 17, SDK 35, push su `tiro-a-giro` che tocca `godot/**` o `android/**`) → release **`tiro-a-giro-godot-apk`**,

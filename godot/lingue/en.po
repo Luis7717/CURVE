@@ -5207,3 +5207,42 @@ msgstr "Win %d tackles"
 
 msgid "[color=#ffd93d][b]Obiettivo del campione:[/b][/color] %s"
 msgstr "[color=#ffd93d][b]Champion goal:[/b][/color] %s"
+
+msgid "Cerco un avversario..."
+msgstr "Looking for an opponent..."
+
+msgid "Codice dell'amico"
+msgstr "Friend's code"
+
+msgid "Codice non valido"
+msgstr "Invalid code"
+
+msgid "Collegamento a internet non riuscito"
+msgstr "Couldn't connect to the internet"
+
+msgid "Crea un codice"
+msgstr "Create a code"
+
+msgid "Gioca con un amico"
+msgstr "Play with a friend"
+
+msgid "Gioca su internet, ognuno con la sua squadra."
+msgstr "Play online, each with your own team."
+
+msgid "L'avversario si è scollegato"
+msgstr "Your opponent disconnected"
+
+msgid "Manda questo codice al tuo amico: lo scrive in \"Gioca con un amico\"."
+msgstr "Send this code to your friend: they enter it in \"Play with a friend\"."
+
+msgid "Nessuna sfida con questo codice"
+msgstr "No match found with this code"
+
+msgid "Partite online non disponibili"
+msgstr "Online matches unavailable"
+
+msgid "Serve la stessa versione del gioco e lo stesso tipo di telefono"
+msgstr "You both need the same game version and the same type of phone"
+
+msgid "Trova avversario"
+msgstr "Find opponent"

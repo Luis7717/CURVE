@@ -396,7 +396,7 @@ func _crea_partita() -> void:
 	if registrazione != null:
 		gesti.out = registrazione.comandi_del_dito(gesti.out)
 	if _avvio.get("rete", false): # 1 contro 1: i comandi passano dalla rete e valgono per tutti e due i telefoni
-		ls = Lockstep.new(m, me)
+		ls = Lockstep.new(m, me, int(_avvio.get("ritardo", Lockstep.RITARDO)))
 		ls.trattieni = func() -> bool: return replay != null and replay.trattieni(m, Lockstep.DT)
 		gesti.out = ls.comandi()
 		rete = ReteLan.di(get_tree())

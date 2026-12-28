@@ -5206,3 +5206,42 @@ msgstr "태클 %d회 성공"
 
 msgid "[color=#ffd93d][b]Obiettivo del campione:[/b][/color] %s"
 msgstr "[color=#ffd93d][b]챔피언 목표:[/b][/color] %s"
+
+msgid "Cerco un avversario..."
+msgstr "상대를 찾는 중..."
+
+msgid "Codice dell'amico"
+msgstr "친구 코드"
+
+msgid "Codice non valido"
+msgstr "잘못된 코드입니다"
+
+msgid "Collegamento a internet non riuscito"
+msgstr "인터넷에 연결하지 못했습니다"
+
+msgid "Crea un codice"
+msgstr "코드 만들기"
+
+msgid "Gioca con un amico"
+msgstr "친구와 플레이"
+
+msgid "Gioca su internet, ognuno con la sua squadra."
+msgstr "각자 자신의 팀으로 온라인 대결을 하세요."
+
+msgid "L'avversario si è scollegato"
+msgstr "상대의 연결이 끊어졌습니다"
+
+msgid "Manda questo codice al tuo amico: lo scrive in \"Gioca con un amico\"."
+msgstr "이 코드를 친구에게 보내세요. 친구는 \"친구와 플레이\"에 입력하면 됩니다."
+
+msgid "Nessuna sfida con questo codice"
+msgstr "이 코드의 대결이 없습니다"
+
+msgid "Partite online non disponibili"
+msgstr "온라인 경기를 이용할 수 없습니다"
+
+msgid "Serve la stessa versione del gioco e lo stesso tipo di telefono"
+msgstr "게임 버전과 휴대폰 종류가 같아야 합니다"
+
+msgid "Trova avversario"
+msgstr "상대 찾기"

@@ -5207,3 +5207,42 @@ msgstr "Gewinne %d Zweikämpfe"
 
 msgid "[color=#ffd93d][b]Obiettivo del campione:[/b][/color] %s"
 msgstr "[color=#ffd93d][b]Ziel des Champions:[/b][/color] %s"
+
+msgid "Cerco un avversario..."
+msgstr "Gegner wird gesucht..."
+
+msgid "Codice dell'amico"
+msgstr "Code des Freundes"
+
+msgid "Codice non valido"
+msgstr "Ungültiger Code"
+
+msgid "Collegamento a internet non riuscito"
+msgstr "Verbindung zum Internet fehlgeschlagen"
+
+msgid "Crea un codice"
+msgstr "Code erstellen"
+
+msgid "Gioca con un amico"
+msgstr "Mit einem Freund spielen"
+
+msgid "Gioca su internet, ognuno con la sua squadra."
+msgstr "Spielt online, jeder mit seinem eigenen Team."
+
+msgid "L'avversario si è scollegato"
+msgstr "Der Gegner hat die Verbindung getrennt"
+
+msgid "Manda questo codice al tuo amico: lo scrive in \"Gioca con un amico\"."
+msgstr "Schick diesen Code an deinen Freund: Er gibt ihn unter \"Mit einem Freund spielen\" ein."
+
+msgid "Nessuna sfida con questo codice"
+msgstr "Keine Herausforderung mit diesem Code"
+
+msgid "Partite online non disponibili"
+msgstr "Online-Spiele nicht verfügbar"
+
+msgid "Serve la stessa versione del gioco e lo stesso tipo di telefono"
+msgstr "Ihr braucht dieselbe Spielversion und denselben Telefontyp"
+
+msgid "Trova avversario"
+msgstr "Gegner finden"

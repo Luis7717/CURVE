@@ -1414,7 +1414,11 @@ msgstr ""
 msgid "Cerca il fondo"
 msgstr ""
 
-#: uno_contro_uno.gd:124
+#: uno_contro_uno.gd:75
+msgid "Cerco un avversario..."
+msgstr ""
+
+#: uno_contro_uno.gd:222
 msgid "Cerco... (se non compare, scrivi sotto l'indirizzo che vede il tuo amico)"
 msgstr ""
 
@@ -1462,7 +1466,7 @@ msgstr ""
 msgid "Chevron"
 msgstr ""
 
-#: uno_contro_uno.gd:78
+#: uno_contro_uno.gd:100
 msgid "Chi crea la sfida gioca in casa e sceglie la durata (quella delle sue Impostazioni). Su iPhone, la prima volta, permetti l'accesso alla rete locale."
 msgstr ""
 
@@ -1534,6 +1538,14 @@ msgstr ""
 msgid "Coda"
 msgstr ""
 
+#: uno_contro_uno.gd:143
+msgid "Codice dell'amico"
+msgstr ""
+
+#: uno_contro_uno.gd:20
+msgid "Codice non valido"
+msgstr ""
+
 #: istruzioni.gd:30
 msgid "Col pallone corre lungo la fascia fino in fondo per il cross."
 msgstr ""
@@ -1570,11 +1582,15 @@ msgstr ""
 msgid "Col pallone va sul fondo per il cross."
 msgstr ""
 
-#: uno_contro_uno.gd:62
+#: uno_contro_uno.gd:18
+msgid "Collegamento a internet non riuscito"
+msgstr ""
+
+#: uno_contro_uno.gd:82
 msgid "Collegamento in corso..."
 msgstr ""
 
-#: rete_lan.gd:104
+#: rete_lan.gd:149
 msgid "Collegamento non riuscito (errore %d)"
 msgstr ""
 
@@ -1850,12 +1866,16 @@ msgstr ""
 msgid "Crea il tuo campione"
 msgstr ""
 
-#: uno_contro_uno.gd:71
+#: uno_contro_uno.gd:93
 msgid "Crea la sfida"
 msgstr ""
 
 #: nuova_carriera.gd:47
 msgid "Crea la tua squadra e parti dalla Terza Divisione."
+msgstr ""
+
+#: uno_contro_uno.gd:136
+msgid "Crea un codice"
 msgstr ""
 
 #: pacchetti.gd:233
@@ -2166,7 +2186,7 @@ msgstr ""
 msgid "Elimina tutti"
 msgstr ""
 
-#: uno_contro_uno.gd:139
+#: uno_contro_uno.gd:152, uno_contro_uno.gd:237
 msgid "Entra"
 msgstr ""
 
@@ -2174,7 +2194,7 @@ msgstr ""
 msgid "Entra in area quando serve."
 msgstr ""
 
-#: uno_contro_uno.gd:74
+#: uno_contro_uno.gd:96
 msgid "Entra in una sfida"
 msgstr ""
 
@@ -2438,7 +2458,7 @@ msgstr ""
 msgid "Fantasista largo che taglia verso il centro."
 msgstr ""
 
-#: stadio.gd:318, prova_vista.gd:212
+#: stadio.gd:330, prova_vista.gd:212
 msgid "Faro"
 msgstr ""
 
@@ -2686,6 +2706,10 @@ msgstr ""
 msgid "Gioca coi piedi e si offre per il passaggio; quando difendiamo resta tra i pali."
 msgstr ""
 
+#: uno_contro_uno.gd:109
+msgid "Gioca con un amico"
+msgstr ""
+
 #: istruzioni.gd:28
 msgid "Gioca corto: i centrali si aprono ai lati dell'area e il mediano viene a prendere palla."
 msgstr ""
@@ -2696,6 +2720,10 @@ msgstr ""
 
 #: compiti.gd:148
 msgid "Gioca largo o si inserisce."
+msgstr ""
+
+#: uno_contro_uno.gd:107
+msgid "Gioca su internet, ognuno con la sua squadra."
 msgstr ""
 
 #: istruzioni.gd:75
@@ -2930,7 +2958,7 @@ msgstr ""
 msgid "Il tempo si ferma: linea dal giocatore cerchiato <b>dentro la porta</b>."
 msgstr ""
 
-#: uno_contro_uno.gd:101
+#: uno_contro_uno.gd:199
 msgid "Il tuo amico tocca \"Entra in una sfida\": ti vede nell'elenco, oppure scrive questo indirizzo:"
 msgstr ""
 
@@ -2970,7 +2998,7 @@ msgstr ""
 msgid "Impostazioni"
 msgstr ""
 
-#: uno_contro_uno.gd:104
+#: uno_contro_uno.gd:174, uno_contro_uno.gd:202
 msgid "In attesa dell'amico..."
 msgstr ""
 
@@ -3054,11 +3082,11 @@ msgstr ""
 msgid "Indietro"
 msgstr ""
 
-#: report_salvati.gd:83, uno_contro_uno.gd:131
+#: report_salvati.gd:83, uno_contro_uno.gd:229
 msgid "Indirizzo"
 msgstr ""
 
-#: rete_lan.gd:97
+#: rete_lan.gd:142
 msgid "Indirizzo non valido"
 msgstr ""
 
@@ -3138,11 +3166,11 @@ msgstr ""
 msgid "Km percorsi"
 msgstr ""
 
-#: uno_contro_uno.gd:210
+#: uno_contro_uno.gd:308
 msgid "L'amico ha un'altra versione del gioco"
 msgstr ""
 
-#: uno_contro_uno.gd:196
+#: uno_contro_uno.gd:294
 msgid "L'amico si è scollegato"
 msgstr ""
 
@@ -3152,6 +3180,10 @@ msgstr ""
 
 #: gioco.gd:1353
 msgid "L'avversario ha lasciato la sfida"
+msgstr ""
+
+#: uno_contro_uno.gd:294
+msgid "L'avversario si è scollegato"
 msgstr ""
 
 #: squadre_prova.gd:14
@@ -3364,6 +3396,10 @@ msgstr ""
 
 #: rosa.gd:345
 msgid "Manca un giocatore in campo: tocca il posto vuoto e scegli chi ci gioca"
+msgstr ""
+
+#: uno_contro_uno.gd:172
+msgid "Manda questo codice al tuo amico: lo scrive in \"Gioca con un amico\"."
 msgstr ""
 
 #: esultanze.gd:16
@@ -3590,8 +3626,12 @@ msgstr ""
 msgid "Nessuna riserva: i giocatori nuovi arrivano qui quando la panchina è piena."
 msgstr ""
 
-#: uno_contro_uno.gd:173
+#: uno_contro_uno.gd:271
 msgid "Nessuna risposta da %s: siete sulla stessa rete Wi-Fi?"
+msgstr ""
+
+#: uno_contro_uno.gd:21
+msgid "Nessuna sfida con questo codice"
 msgstr ""
 
 #: impostazioni.gd:28
@@ -3634,11 +3674,11 @@ msgstr ""
 msgid "Non esce mai dai pali."
 msgstr ""
 
-#: rete_lan.gd:75
+#: rete_lan.gd:120
 msgid "Non riesco ad aprire la partita (errore %d)"
 msgstr ""
 
-#: uno_contro_uno.gd:99
+#: uno_contro_uno.gd:197
 msgid "Non trovo la rete Wi-Fi: collegati al Wi-Fi e riprova."
 msgstr ""
 
@@ -4002,8 +4042,12 @@ msgstr ""
 msgid "Partita di prova: non conta per il campionato e non cambia i crediti."
 msgstr ""
 
-#: uno_contro_uno.gd:226
+#: uno_contro_uno.gd:328
 msgid "Partita non valida"
+msgstr ""
+
+#: uno_contro_uno.gd:19
+msgid "Partite online non disponibili"
 msgstr ""
 
 #: istruzioni.gd:39, istruzioni.gd:43, istruzioni.gd:47
@@ -4266,7 +4310,7 @@ msgstr ""
 msgid "Prima Divisione"
 msgstr ""
 
-#: uno_contro_uno.gd:50
+#: uno_contro_uno.gd:63
 msgid "Prima crea la tua squadra."
 msgstr ""
 
@@ -5342,15 +5386,19 @@ msgstr ""
 msgid "Serve almeno un portiere"
 msgstr ""
 
+#: uno_contro_uno.gd:22
+msgid "Serve la stessa versione del gioco e lo stesso tipo di telefono"
+msgstr ""
+
 #: carriera.gd:1227
 msgid "Servono almeno 14 giocatori in rosa"
 msgstr ""
 
-#: uno_contro_uno.gd:96
+#: uno_contro_uno.gd:194
 msgid "Sfida aperta"
 msgstr ""
 
-#: uno_contro_uno.gd:232
+#: uno_contro_uno.gd:334
 msgid "Sfida rifiutata"
 msgstr ""
 
@@ -5358,11 +5406,11 @@ msgstr ""
 msgid "Sfida un amico"
 msgstr ""
 
-#: uno_contro_uno.gd:70
+#: uno_contro_uno.gd:92
 msgid "Sfida un amico vicino: tutti e due sulla stessa rete Wi-Fi, ognuno con la sua squadra."
 msgstr ""
 
-#: uno_contro_uno.gd:122
+#: uno_contro_uno.gd:220
 msgid "Sfide vicine"
 msgstr ""
 
@@ -5566,7 +5614,7 @@ msgstr ""
 msgid "Squadra bassa; appena si ruba palla, passaggi rapidi in avanti."
 msgstr ""
 
-#: uno_contro_uno.gd:215
+#: uno_contro_uno.gd:313
 msgid "Squadra non valida"
 msgstr ""
 
@@ -5702,11 +5750,11 @@ msgstr ""
 msgid "T. Silva"
 msgstr ""
 
-#: rete_lan.gd:160
+#: rete_lan.gd:215
 msgid "TAG"
 msgstr ""
 
-#: rete_lan.gd:154
+#: rete_lan.gd:209
 msgid "TAG|%d|%s"
 msgstr ""
 
@@ -5794,7 +5842,7 @@ msgstr ""
 msgid "Testa"
 msgstr ""
 
-#: stadio.gd:264, prova_vista.gd:212
+#: stadio.gd:276, prova_vista.gd:212
 msgid "Tettoia"
 msgstr ""
 
@@ -6038,6 +6086,10 @@ msgstr ""
 msgid "Trottola"
 msgstr ""
 
+#: uno_contro_uno.gd:108
+msgid "Trova avversario"
+msgstr ""
+
 #: sottostat.gd:27
 msgid "Tuffo"
 msgstr ""
@@ -6214,7 +6266,7 @@ msgstr ""
 msgid "Versione di prova: nessun pagamento, i crediti arrivano subito. Nel gioco sull'App Store qui si pagherà davvero."
 msgstr ""
 
-#: uno_contro_uno.gd:209
+#: uno_contro_uno.gd:307
 msgid "Versioni diverse del gioco: aggiornate tutti e due"
 msgstr ""
 

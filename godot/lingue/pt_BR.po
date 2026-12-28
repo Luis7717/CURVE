@@ -5207,3 +5207,42 @@ msgstr "Ganhe %d desarmes"
 
 msgid "[color=#ffd93d][b]Obiettivo del campione:[/b][/color] %s"
 msgstr "[color=#ffd93d][b]Objetivo do campeão:[/b][/color] %s"
+
+msgid "Cerco un avversario..."
+msgstr "Procurando adversário..."
+
+msgid "Codice dell'amico"
+msgstr "Código do amigo"
+
+msgid "Codice non valido"
+msgstr "Código inválido"
+
+msgid "Collegamento a internet non riuscito"
+msgstr "Não foi possível conectar à internet"
+
+msgid "Crea un codice"
+msgstr "Criar um código"
+
+msgid "Gioca con un amico"
+msgstr "Jogar com um amigo"
+
+msgid "Gioca su internet, ognuno con la sua squadra."
+msgstr "Jogue pela internet, cada um com seu time."
+
+msgid "L'avversario si è scollegato"
+msgstr "O adversário se desconectou"
+
+msgid "Manda questo codice al tuo amico: lo scrive in \"Gioca con un amico\"."
+msgstr "Envie este código ao seu amigo: ele digita em \"Jogar com um amigo\"."
+
+msgid "Nessuna sfida con questo codice"
+msgstr "Nenhum desafio com este código"
+
+msgid "Partite online non disponibili"
+msgstr "Partidas online indisponíveis"
+
+msgid "Serve la stessa versione del gioco e lo stesso tipo di telefono"
+msgstr "É preciso ter a mesma versão do jogo e o mesmo tipo de celular"
+
+msgid "Trova avversario"
+msgstr "Encontrar adversário"

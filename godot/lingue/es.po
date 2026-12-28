@@ -5207,3 +5207,42 @@ msgstr "Gana %d entradas"
 
 msgid "[color=#ffd93d][b]Obiettivo del campione:[/b][/color] %s"
 msgstr "[color=#ffd93d][b]Objetivo del campeón:[/b][/color] %s"
+
+msgid "Cerco un avversario..."
+msgstr "Buscando rival..."
+
+msgid "Codice dell'amico"
+msgstr "Código del amigo"
+
+msgid "Codice non valido"
+msgstr "Código no válido"
+
+msgid "Collegamento a internet non riuscito"
+msgstr "No se pudo conectar a internet"
+
+msgid "Crea un codice"
+msgstr "Crear un código"
+
+msgid "Gioca con un amico"
+msgstr "Jugar con un amigo"
+
+msgid "Gioca su internet, ognuno con la sua squadra."
+msgstr "Juega por internet, cada uno con su equipo."
+
+msgid "L'avversario si è scollegato"
+msgstr "El rival se ha desconectado"
+
+msgid "Manda questo codice al tuo amico: lo scrive in \"Gioca con un amico\"."
+msgstr "Envía este código a tu amigo: lo escribe en \"Jugar con un amigo\"."
+
+msgid "Nessuna sfida con questo codice"
+msgstr "No hay ningún desafío con este código"
+
+msgid "Partite online non disponibili"
+msgstr "Partidos online no disponibles"
+
+msgid "Serve la stessa versione del gioco e lo stesso tipo di telefono"
+msgstr "Hace falta la misma versión del juego y el mismo tipo de teléfono"
+
+msgid "Trova avversario"
+msgstr "Buscar rival"
