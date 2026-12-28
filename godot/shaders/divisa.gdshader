@@ -177,23 +177,23 @@ const float IRIDE_SU = 0.93;      // occhi: centro dell'iride sopra la palpebra 
 
 // tagli (HAIR di src/hair3d.js): attaccatura, 5 nodi [|az|, el] per taglio (per rasato e cresta: la nuca rasata)
 const vec2 LINEE[85] = vec2[85](
-	vec2(0, 95), vec2(42, 98), vec2(68, 94), vec2(105, 91), vec2(180, 95),
-	vec2(0, 30), vec2(42, 27), vec2(68, 7), vec2(105, 1), vec2(180, -20),
-	vec2(0, 31), vec2(42, 28), vec2(68, 7), vec2(105, 1), vec2(180, -20),
-	vec2(0, 33), vec2(42, 30), vec2(68, 8), vec2(105, 2), vec2(180, -18),
-	vec2(0, 31), vec2(42, 28), vec2(68, 7), vec2(105, 1), vec2(180, -20),
-	vec2(0, 28), vec2(42, 25), vec2(68, 5), vec2(105, -1), vec2(180, -20),
-	vec2(0, 30), vec2(42, 27), vec2(68, 7), vec2(105, 1), vec2(180, -20),
-	vec2(0, 31), vec2(42, 28), vec2(68, 7), vec2(105, 1), vec2(180, -20),
-	vec2(0, 27), vec2(45, 21), vec2(85, 2), vec2(110, -2), vec2(180, -26),
-	vec2(0, 23), vec2(45, 17), vec2(85, -6), vec2(110, -9), vec2(180, -30),
+	vec2(0, 95), vec2(42, 98), vec2(66, 93), vec2(97, 13), vec2(180, 95),
+	vec2(0, 30), vec2(42, 27), vec2(66, 6), vec2(97, 13), vec2(180, -20),
+	vec2(0, 31), vec2(42, 28), vec2(66, 6), vec2(97, 13), vec2(180, -20),
+	vec2(0, 33), vec2(42, 30), vec2(66, 7), vec2(97, 13), vec2(180, -18),
+	vec2(0, 31), vec2(42, 28), vec2(66, 6), vec2(97, 13), vec2(180, -20),
+	vec2(0, 28), vec2(42, 25), vec2(66, 4), vec2(97, 13), vec2(180, -20),
+	vec2(0, 30), vec2(42, 27), vec2(66, 6), vec2(97, 13), vec2(180, -20),
+	vec2(0, 31), vec2(42, 28), vec2(66, 6), vec2(97, 13), vec2(180, -20),
+	vec2(0, 27), vec2(42, 22), vec2(66, 2), vec2(97, 13), vec2(180, -26),
+	vec2(0, 23), vec2(42, 19), vec2(66, -2), vec2(97, 13), vec2(180, -30),
 	vec2(0, 19), vec2(38, 17), vec2(80, -32), vec2(120, -36), vec2(180, -38),
 	vec2(0, 26), vec2(36, 20), vec2(86, -48), vec2(125, -62), vec2(180, -70),
-	vec2(0, 30), vec2(42, 27), vec2(68, 6), vec2(105, 1), vec2(180, -18),
-	vec2(0, 30), vec2(42, 27), vec2(68, 6), vec2(105, 1), vec2(180, -18),
+	vec2(0, 30), vec2(42, 27), vec2(66, 5), vec2(97, 13), vec2(180, -18),
+	vec2(0, 30), vec2(42, 27), vec2(66, 5), vec2(97, 13), vec2(180, -18),
 	vec2(0, 26), vec2(36, 20), vec2(86, -42), vec2(125, -56), vec2(180, -62),
-	vec2(0, 4), vec2(32, 6), vec2(68, -6), vec2(100, -8), vec2(180, -22),
-	vec2(0, 37), vec2(42, 33), vec2(68, 9), vec2(105, 3), vec2(180, -18)
+	vec2(0, 4), vec2(32, 6), vec2(64, -3), vec2(97, 13), vec2(180, -22),
+	vec2(0, 37), vec2(42, 33), vec2(66, 8), vec2(97, 13), vec2(180, -18)
 );
 // 1 = attaccatura morbida, 2 = rasato dipinto (puntini), 6 = rasato + cresta
 const int TIPO_TAGLIO[17] = int[17](0, 2, 1, 1, 1, 1, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);

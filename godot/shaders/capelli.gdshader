@@ -23,9 +23,6 @@ const vec2 ELASTICO_V = vec2(0.06, 0.14); // TEX_TIE del web
 // netta, ci sono ciocche sottili di colore un po' diverso, i ricci sono grumi con ombre in mezzo.
 const float CIOCCHE = 220.0;      // ciocche intorno alla testa (UV2.x da 0 a 1)
 const float CIOCCHE_VAR = 0.22;   // differenza di colore tra le ciocche
-const float BORDO_ROTTO = 0.1;   // attaccatura: fascia (in UV2.y) dove i capelli si diradano peli per peli
-const float CIOCCHE_BORDO = 700.0; // ... e quanto sono fitti lì (2026-12-28: con 220 il bordo era a dentini)
-const float PUNTA_CUNEO = 0.9;    // ciocche a punta: quanto prima finiscono ai lati della ciocca
 const float FADE_DA = 0.42;       // tagli corti: ai lati e dietro i capelli si diradano da qui (UV2.y) al bordo...
 const float FADE_LATI = 40.0;     // ... da questo angolo dal davanti (gradi; davanti l'attaccatura resta) ...
 const float FADE_PIENO = 80.0;    // ... piena da questo
@@ -57,35 +54,12 @@ void fragment() {
 	float dettaglio = 1.0 - smoothstep(0.0015, 0.006, length(fwidth(UV2)));   // da lontano niente peli (sfarfallio)
 	// ciocche: ognuna ha la sua lunghezza (punte a pettine all'attaccatura, non una riga netta)
 	float ciocca = floor(UV2.x * CIOCCHE);
-	float lungo = hash12(vec2(ciocca, 3.0)) * 0.7 + hash12(vec2(ciocca, floor(UV2.y * 14.0))) * 0.3;
-	float pelo = floor(UV2.x * CIOCCHE_BORDO);
-	float lungo_b = hash12(vec2(pelo, 3.0)) * 0.7 + lungo * 0.3;
 	float fade = 0.0;   // quanto la sfumatura ai lati ha già portato i capelli verso la pelle (0..1)
 	if (calotta) {
 		float v = UV2.y;
 		if (con_fade(taglio)) {
 			float az = abs(-180.0 + 360.0 * (UV2.x - 0.01) / 0.76);
 			fade = smoothstep(FADE_LATI, FADE_PIENO, az) * smoothstep(FADE_DA, 0.86, min(v, 0.86));
-		}
-		float dirada = smoothstep(0.86 - BORDO_ROTTO, 0.86, min(v, 0.86));
-		if (taglio == 14.0 && v > 0.74) {   // ogni treccina finisce tonda
-			float x = fract((UV2.x - 0.01) / 0.76 * 12.0) * 2.0 - 1.0;
-			float y = (v - 0.74) / 0.12;
-			if (x * x + y * y > 1.0) {
-				discard;
-			}
-		}
-		if (v > RISVOLTO_V && (taglio == 10.0 || taglio == 11.0 || taglio == 14.0)) {
-			discard;   // capelli che cadono: il risvolto restava come un filo scuro staccato davanti al viso
-		}
-		if (v > RISVOLTO_V) {
-			dirada = con_fade(taglio) ? 1.0 : 0.0;   // nei tagli sfumati il risvolto non chiude la sfumatura
-		}
-		// punta della ciocca a cuneo: ai lati della ciocca finisce prima (niente denti quadrati)
-		float punta = abs(fract(UV2.x * CIOCCHE_BORDO) - 0.5) * PUNTA_CUNEO * dirada;
-		bool spesso = taglio == 8.0 || taglio == 9.0;   // ricci e afro: calotta spessa, dai buchi si vedrebbe lo sfondo
-		if (!spesso && dirada > 0.0 && lungo_b - punta < dirada * mix(0.5, 1.0, dettaglio)) {
-			discard;
 		}
 	}
 	vec3 k = texture(tinta, UV).rgb;
@@ -132,6 +106,8 @@ void fragment() {
 			c *= 1.0 - RICCI_OMBRA * smoothstep(0.15, 0.7, d);
 		}
 	}
+	// da vicino sopra ci sono le ciocche 3D: la calotta è solo l'ombra in mezzo
+	c = mix(c, hs * 0.66, 0.85 * smoothstep(9.0, 7.5, length(VERTEX)));
 	if (fade > 0.0) {
 		// sfumatura (fade): i capelli si accorciano, si vede la pelle con i peli corti
 		// sfumatura liscia come nelle foto, appena rigata dalle ciocche (niente puntini: da vicino sembravano sabbia)

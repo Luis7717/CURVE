@@ -11,6 +11,7 @@ const Giocatore := preload("res://scripts/giocatore.gd")
 const Asp := preload("res://scripts/carriera/aspetto.gd")
 const KIT := {"maglia": Color.RED, "calzoncini": Color.WHITE, "calzettoni": Color.RED, "bordino": Color.WHITE}
 const MAX_TRIANGOLI := 3600   # 1800 fino al 2026-12-28: contorno a segmenti (Luis: "ancora spigolosi")
+const MAX_CIOCCHE := 30000   # solo da vicino (Capelli.CIOCCHE_FINO)
 
 
 func nuova(look: Dictionary = {}) -> Node3D:
@@ -231,16 +232,43 @@ func test_corta_piu_rada_della_piena_nello_shader() -> bool:
 	return done()
 
 
-# ciocche (2026-12-28): ogni taglio coi capelli ha i suoi strati, attaccati alla testa e in un solo materiale
+# ciocche 3D (2026-12-28): ogni taglio coi capelli le ha, solide e appoggiate alla calotta, mai per aria
 func test_ciocche_attaccate_alla_testa() -> bool:
 	var f := nuova()
+	var tot := 0
 	for h in Capelli.N_TAGLI:
+		var t0 := Time.get_ticks_usec()
 		var m := Capelli.ciocche_per(h)
-		check((m != null) == (float(Capelli.CIOCCHE_ALTE[h]) > 0.0), "taglio %d: ciocche presenti solo se previste" % h)
+		var ms := (Time.get_ticks_usec() - t0) / 1000.0
+		check((m != null) == (h >= 2), "taglio %d: ciocche solo a chi ha i capelli" % h)
 		if m == null:
 			continue
-		var a := m.surface_get_arrays(0)
-		check((a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() % Capelli.strati_di(h) == 0, "taglio %d: strati completi" % h)
-		check(float(Capelli.CIOCCHE_ALTE[h]) <= 0.2, "taglio %d: ciocche non staccate dalla testa" % h)
+		tot += triangoli(m)
+		print("  taglio %d: %d triangoli di ciocche, %.0f ms" % [h, triangoli(m), ms])
+		check(triangoli(m) <= MAX_CIOCCHE, "taglio %d: %d triangoli di ciocche" % [h, triangoli(m)])
+		var lontani := 0
+		var v: PackedVector3Array = m.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		for p in v:
+			if not p.is_finite() or Capelli.locale(p).length() > 2.2:
+				lontani += 1
+		eq(lontani, 0, "taglio %d: vertici fuori posto" % h)
+	f.free()
+	return done()
+
+
+# Luis 2026-12-28, foto coi ricci: tra capelli e testa si vedeva lo sfondo. Il bordo della calotta parte da dentro la pelle
+func test_niente_aria_tra_capelli_e_testa() -> bool:
+	var f := nuova()
+	for h in range(2, Capelli.N_TAGLI):
+		var st: Dictionary = Capelli.HAIR[h]
+		if not st.has("line") or st.has("hang") or h in [10, 11, 14]:
+			continue   # cresta a parte; i lunghi cadono fuori apposta
+		var fuori := 0
+		for az in range(-180, 180, 4):
+			var l: float = Capelli.prof(az, st.line)
+			var p: Vector3 = Capelli._shell_point(h, st, l, az, 0.0)
+			if p.length() > Capelli.base(p) + 0.005:
+				fuori += 1
+		eq(fuori, 0, "taglio %d: bordo staccato dalla pelle" % h)
 	f.free()
 	return done()

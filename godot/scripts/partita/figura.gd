@@ -272,7 +272,9 @@ func metti_aspetto(aspetto: Dictionary) -> void:
 	if _capelli.mesh != m:
 		_capelli.mesh = m
 	_capelli.visible = m != null
-	for mi: MeshInstance3D in [_capelli] + Capelli.metti_ciocche(_capelli, int(_stile2.x + 0.5)):
+	var ciocche: MeshInstance3D = _capelli.get_node("ciocche")
+	ciocche.mesh = Capelli.ciocche_per(int(_stile2.x + 0.5))
+	for mi: MeshInstance3D in [_capelli, ciocche]:
 		if aspetto.has("capelli"):
 			mi.set_instance_shader_parameter(&"colore", aspetto.capelli)
 		if aspetto.has("pelle"):
