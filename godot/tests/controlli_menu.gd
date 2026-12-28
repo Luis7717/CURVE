@@ -420,6 +420,30 @@ func test_principale_testi_in_alto_e_targhette_sopra_i_pulsanti() -> bool:
 	return done()
 
 
+# capitano: C gialla fissa accanto al nome, che resta intero (Luis 2026-12-28)
+func test_rosa_segno_del_capitano_solo_sul_campione() -> bool:
+	var c := _carriera()
+	_inizia(c)
+	var n := _apri("rosa")
+	var campione: Variant = null
+	var altro: Variant = null
+	for id: Variant in c.s.lineup:
+		if c.player(id).get("champ", false):
+			campione = id
+		else:
+			altro = id
+	for id: Variant in [campione, altro]:
+		n.sel = id
+		n.ridisegna()
+		var segni := 0
+		for q in n.find_children("SegnoCapitano", "", true, false):
+			if not q.is_queued_for_deletion():
+				segni += 1
+		eq(segni, 1 if id == campione else 0, "segno del capitano su %s" % c.player(id).name)
+	_finisci(n)
+	return done()
+
+
 # istruzioni solo ai titolari (sono del posto, Luis 2026-11-28) e 5 formazioni salvate
 func test_rosa_istruzioni_titolari_e_formazioni_salvate() -> bool:
 	var c := _carriera()

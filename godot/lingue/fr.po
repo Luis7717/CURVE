@@ -12,9 +12,6 @@ msgstr "  ·  Aucun record"
 msgid "  ·  Record %d"
 msgstr "  ·  Record %d"
 
-msgid "  · capitano"
-msgstr "  · capitaine"
-
 msgid " (fuori ruolo)"
 msgstr " (hors poste)"
 

@@ -1445,6 +1445,18 @@ func _mostra_statistiche() -> void:
 	add_child(_stat_velo)
 
 
+# prima il nome: se non ci stanno tutti e due, della nazione resta solo la bandierina (Luis 2026-12-28)
+func _nazione_se_entra(riga: BoxContainer, nome: Label, nazione: Label) -> void:
+	var serve := 0.0
+	for q: Control in riga.get_children():
+		if q != nome and q != nazione:
+			serve += q.get_combined_minimum_size().x
+	for l: Label in [nome, nazione]:
+		serve += l.get_theme_font("font").get_string_size(tr(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+	serve += riga.get_theme_constant("separation") * (riga.get_child_count() - 1)
+	nazione.visible = serve <= riga.size.x
+
+
 func _pannello_giocatore(p: Dictionary, F: Array) -> Control:
 	var c := carriera()
 	var at := _posto(p, F)
@@ -1457,12 +1469,16 @@ func _pannello_giocatore(p: Dictionary, F: Array) -> Control:
 	var nm := U.vbox(2)
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var riga_nome := U.hbox(6) # nome e, a destra, la nazionalità con la bandierina (Luis 2026-12-04)
-	riga_nome.add_child(U.corto(str(p.name) + ("  · capitano" if p.get("champ", false) else ""), 16, T.TXT, T.PESO_NERO))
+	if p.get("champ", false): # C gialla fissa come sulla carta (Luis 2026-12-28: "· capitano" veniva tagliato)
+		riga_nome.add_child(U.segno_capitano(16.0))
+	var tn_nome := U.corto(str(p.name), 16, T.TXT, T.PESO_NERO)
+	riga_nome.add_child(tn_nome)
 	var naz := Nazioni.di(p)
 	riga_nome.add_child(MenuBandiera.nodo(naz, 18, 12))
 	var tn_naz := U.testo(Lingua.t(naz), 11.5, T.DIM, T.PESO_FORTE)
 	tn_naz.name = "TestoNazione"
 	riga_nome.add_child(tn_naz)
+	riga_nome.resized.connect(_nazione_se_entra.bind(riga_nome, tn_nome, tn_naz))
 	nm.add_child(riga_nome)
 	var fis := Fisico.di(p)
 	var info := D.ruolo_testo(p) + " · " + Fisico.testo(fis)

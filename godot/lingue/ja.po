@@ -12,9 +12,6 @@ msgstr "  ·  記録なし"
 msgid "  ·  Record %d"
 msgstr "  ·  記録 %d"
 
-msgid "  · capitano"
-msgstr "  · キャプテン"
-
 msgid " (fuori ruolo)"
 msgstr " (適性外)"
 

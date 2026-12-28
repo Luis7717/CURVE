@@ -48,6 +48,23 @@ static func corto(t: String, dim: float = 16.0, colore: Color = T.TXT, peso: int
 	return l
 
 
+## fascia da capitano: la "C" gialla della carta (carta_giocatore.gd) come nodo da mettere accanto a un nome
+static func segno_capitano(dim: float) -> Control:
+	var c := Control.new()
+	c.name = "SegnoCapitano"
+	c.custom_minimum_size = Vector2(dim, dim)
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func() -> void:
+		var f := T.font(T.PESO_NERO)
+		var corpo := int(dim * 0.75)
+		c.draw_circle(c.size / 2.0, dim / 2.0, T.GOLD, true, -1.0, true)
+		var w := f.get_string_size("C", HORIZONTAL_ALIGNMENT_LEFT, -1, corpo).x
+		var y := (c.size.y + f.get_ascent(corpo) - f.get_descent(corpo)) / 2.0
+		c.draw_string(f, Vector2((c.size.x - w) / 2.0, y), "C", HORIZONTAL_ALIGNMENT_LEFT, -1, corpo, Color("#2a1600")))
+	return c
+
+
 ## testo con parti in grassetto: <b>...</b> del web → grassetto giallo (come .how b), <br> → a capo
 static func ricco(html: String, dim: float = 17.0, colore: Color = T.TXT, oro := true) -> RichTextLabel:
 	var r := RichTextLabel.new()

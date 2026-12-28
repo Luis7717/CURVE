@@ -12,9 +12,6 @@ msgstr "  ·  기록 없음"
 msgid "  ·  Record %d"
 msgstr "  ·  최고 기록 %d"
 
-msgid "  · capitano"
-msgstr "  · 주장"
-
 msgid " (fuori ruolo)"
 msgstr " (포지션 외)"
 

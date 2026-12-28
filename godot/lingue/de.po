@@ -12,9 +12,6 @@ msgstr "  ·  Kein Rekord"
 msgid "  ·  Record %d"
 msgstr "  ·  Rekord %d"
 
-msgid "  · capitano"
-msgstr "  · Kapitän"
-
 msgid " (fuori ruolo)"
 msgstr " (falsche Position)"
 

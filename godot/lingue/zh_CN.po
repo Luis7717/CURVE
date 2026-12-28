@@ -12,9 +12,6 @@ msgstr "  ·  暂无纪录"
 msgid "  ·  Record %d"
 msgstr "  ·  纪录 %d"
 
-msgid "  · capitano"
-msgstr "  · 队长"
-
 msgid " (fuori ruolo)"
 msgstr " (位置不符)"
 
