@@ -10,7 +10,6 @@ extends Node3D
 
 const Coord := preload("res://scripts/coord.gd")
 const Giocatore := preload("res://scripts/giocatore.gd")
-const Vestiti := preload("res://scripts/partita/vestiti.gd")
 const MODELLO_PATH := "res://assets/models/athlete.glb"   # load() quando serve: vedi giocatore.gd
 const Mossa := preload("mosse/mossa.gd")
 const Giochetti := preload("mosse/giochetti.gd")
@@ -174,6 +173,8 @@ var _gcache := {}              # osso → posa globale calcolata in questo fotog
 var _avviso: Sprite3D
 var _mesh: MeshInstance3D
 var _capelli: MeshInstance3D   # capelli (Capelli.mesh_per), sotto l'osso della testa
+var _stile_kit := Vector4.ZERO   # maniche, colletto, motivo, calzettoni (stile di divisa.gdshader)
+var _larga := 0.0
 var _stile2 := Vector4(2, 0, 0, 0)   # taglio, barba, sopracciglia, calzoncini (come stile2 di divisa.gdshader)
 var _corsa := 0.0              # ultimo valore di "corsa" dato allo shader (la maglia ondeggia)
 ## clip mocap di questa figura (figura_mocap.gd); null solo prima di prepara()
@@ -222,9 +223,8 @@ func prepara(kit: Dictionary, aspetto: Dictionary, sfasa: float, tex_avviso: Tex
 		player.get_animation("jump").loop_mode = Animation.LOOP_LINEAR
 	clip_lisce(player)
 	mesh.mesh = Giocatore._mesh_divisa
-	if Vestiti.attivi():   # prova: maglia e calzoncini 3D
-		mesh.mesh = Vestiti.mesh(Giocatore._mesh_divisa)
-		Giocatore._materiale.set_shader_parameter("vestiti", 1.0)
+	_stile_kit = kit.get("stile", Vector4.ZERO)
+	_larga = (kit.get("numero", Vector4.ZERO) as Vector4).w
 	mesh.material_override = Giocatore._materiale
 	for k: String in kit:
 		mesh.set_instance_shader_parameter(k, kit[k])
@@ -268,6 +268,7 @@ func metti_aspetto(aspetto: Dictionary) -> void:
 			_mesh.set_instance_shader_parameter(k, aspetto[k])
 	if aspetto.has("stile2"):
 		_stile2 = aspetto.stile2
+	Giocatore.vesti(_mesh, _stile_kit, _larga, _stile2.w)
 	var m := Capelli.mesh_per(int(_stile2.x + 0.5))
 	if _capelli.mesh != m:
 		_capelli.mesh = m

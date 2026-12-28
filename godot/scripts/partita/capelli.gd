@@ -322,11 +322,20 @@ static func mesh_per(taglio: int) -> ArrayMesh:
 	return m
 
 
+static func costruisci_ciocche(taglio: int) -> ArrayMesh:
+	return Ciocche.new().costruisci(load("res://scripts/partita/capelli.gd"), taglio)
+
+
 ## ciocche del taglio (null se non ne ha), costruite alla prima richiesta e condivise
 static func ciocche_per(taglio: int) -> ArrayMesh:
 	taglio = clampi(taglio, 0, N_TAGLI - 1)
 	if not _ciocche.has(taglio):
-		_ciocche[taglio] = Ciocche.new().costruisci(load("res://scripts/partita/capelli.gd"), taglio) if Ciocche.ha(taglio) else null
+		if not Ciocche.ha(taglio):
+			_ciocche[taglio] = null
+		elif ResourceLoader.exists(Ciocche.percorso(taglio)):   # già pronte (tools/cuoci_figure.gd)
+			_ciocche[taglio] = load(Ciocche.percorso(taglio))
+		else:
+			_ciocche[taglio] = costruisci_ciocche(taglio)
 	return _ciocche[taglio]
 
 

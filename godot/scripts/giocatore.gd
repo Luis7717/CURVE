@@ -12,7 +12,7 @@ const Capelli := preload("res://scripts/partita/capelli.gd")
 const Viso := preload("res://scripts/partita/viso.gd")
 const MASCHERE_VISO_PATH := "res://assets/textures/viso_maschere.png"
 const Vestibilita := preload("res://scripts/partita/vestibilita.gd")
-const Vestiti := preload("res://scripts/partita/vestiti.gd")   # prova: maglia e calzoncini 3D (--vestiti)
+const Vestiti := preload("res://scripts/partita/vestiti.gd")   # maglia e calzoncini 3D
 const Proporzioni := preload("res://scripts/partita/proporzioni.gd")   # ritocchi del modello in posa di riposo
 
 const RUN_REF := 4.2       # m/s: velocità a cui il clip di corsa gira a velocità 1 (come src/athlete3d.js)
@@ -78,6 +78,7 @@ func prepara(kit: Dictionary, aspetto: Dictionary, sfasa: float) -> void:
 	_metti_loop(player)
 	_mesh.mesh = _mesh_divisa
 	_mesh.material_override = _materiale
+	vesti(_mesh, Vector4.ZERO, 1.0, 0.0)
 	for k in ["maglia", "calzoncini", "calzettoni", "bordino"]:
 		_mesh.set_instance_shader_parameter(k, kit[k])
 	for k in ["pelle", "capelli"]:
@@ -122,6 +123,13 @@ func guarda(dx: float, dy: float) -> void:
 func _scala_tempo(v: float) -> float:
 	var ref := RUN_REF if v < RUN_REF else lerpf(RUN_REF, SPRINT_REF, clampf((v - RUN_REF) / (SPRINT_REF - RUN_REF), 0.0, 1.0))
 	return clampf(v / ref, 0.75, 1.3)
+
+
+## mette al corpo la maglia e i calzoncini 3D dello stile dato (vestiti.gd); spenti = divisa dipinta com'era prima
+static func vesti(mi: MeshInstance3D, stile: Vector4, larga: float, lunghi: float) -> void:
+	var si := Vestiti.attivi()
+	mi.mesh = Vestiti.mesh(_mesh_divisa, Vestiti.chiave(stile, larga, lunghi)) if si else _mesh_divisa
+	_materiale.set_shader_parameter("vestiti", 1.0 if si else 0.0)
 
 
 # ---------------------------------------------------------------- risorse condivise

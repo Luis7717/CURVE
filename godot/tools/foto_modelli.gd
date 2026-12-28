@@ -138,8 +138,11 @@ func _giro(opz: Dictionary) -> void:
 		fig.scale = Coord.SCALE * Fisico.scala(fis)
 		vp.add_child(fig)
 		var stile := {"fit": d.fit, "sleeves": d.sleeves, "collar": r % 3, "pattern": 0, "shorts": 0, "socks": 0}
+		if opz.has("divise"):   # --divise=maniche.colletto.larga.lunghi,...  una per riga
+			var dv := String(opz.divise).split(",")[riga].split(".")
+			stile.sleeves = int(dv[0]); stile.collar = int(dv[1]); stile.fit = int(dv[2]); stile.shorts = int(dv[3])
 		var kit := {"maglia": Color(d.maglia), "calzoncini": Color("#20242c"), "calzettoni": Color(d.maglia), "bordino": Color.WHITE,
-			"stile": Asp.stile_figura(stile), "numero": Vector4(0, 0, 2.0 if opz.has("fascia") else 0.0, d.fit)}
+			"stile": Asp.stile_figura(stile), "numero": Vector4(0, 0, 2.0 if opz.has("fascia") else 0.0, stile.fit)}
 		var look := {"skin": d.skin, "hair": int(tagli[r % tagli.size()]), "hairColor": r % 5, "eyes": int(occhi[riga % occhi.size()]) if not occhi.is_empty() else r % 6, "beard": [0, 1, 0, 5, 0][r % 5], "brows": r % 6,
 				"face": int(visi[riga % visi.size()]) if not visi.is_empty() else 0}
 		fig.prepara(kit, Fisico.con_massa(Asp.parametri_figura(look, stile), fis), 0.0, TV.avviso())

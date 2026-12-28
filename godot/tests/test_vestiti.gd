@@ -1,5 +1,5 @@
-# Maglia e calzoncini 3D (scripts/partita/vestiti.gd, prova con --vestiti): spenti di base, mesh valida, testa intera,
-# pesi delle ossa giusti, orli dove devono e simmetrici.
+# Maglia e calzoncini 3D (scripts/partita/vestiti.gd): accesi per tutti, ogni taglio valido, testa intera, pesi delle
+# ossa giusti, orli dove devono e simmetrici, pezzi di stoffa pronti uguali a quelli che il codice farebbe adesso.
 extends "test_base.gd"
 
 const Vestiti := preload("res://scripts/partita/vestiti.gd")
@@ -15,8 +15,37 @@ func _mesh_corpo() -> ArrayMesh:
 	return out
 
 
-func test_spenti_di_base() -> bool:
-	check(not Vestiti.attivi(), "senza --vestiti il gioco resta com'era")
+func test_accesi_e_un_taglio_per_ogni_stile() -> bool:
+	check(Vestiti.attivi(), "divisa 3D accesa")
+	eq(Vestiti.chiave(Vector4.ZERO, 0.0, 0.0), 0, "corte, girocollo, aderente, corti")
+	eq(Vestiti.chiave(Vector4(2, 2, 3, 1), 1.0, 1.0), 35, "senza maniche, polo, larga, lunghi")
+	for k in Vestiti.PEZZI:
+		check(ResourceLoader.exists(Vestiti.percorso(k)), "pezzo %d pronto (tools/cuoci_figure.gd)" % k)
+	return done()
+
+
+# se questo fallisce: vestiti.gd (o proporzioni.gd) è cambiato, rilanciare tools/cuoci_figure.gd
+func test_stoffa_pronta_uguale_al_codice() -> bool:
+	var corpo := _mesh_corpo()
+	for k in [0, 7, 10, 17, 18, 19]:
+		var a: PackedVector3Array = Vestiti.cuci(corpo, k).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var b: PackedVector3Array = (load(Vestiti.percorso(k)) as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		eq(a.size(), b.size(), "pezzo %d: vertici" % k)
+		var d := 0.0
+		for i in mini(a.size(), b.size()):
+			d = maxf(d, a[i].distance_to(b[i]))
+		check(d < 0.0005, "pezzo %d da rifare: scarto %.4f m" % [k, d])
+	return done()
+
+
+func test_ogni_taglio_si_costruisce() -> bool:
+	var corpo := _mesh_corpo()
+	for k in Vestiti.TAGLI:
+		var m := Vestiti.mesh(corpo, k)
+		check(m != null and m.get_surface_count() == 1 and m.surface_get_array_len(0) > 5000, "taglio %d" % k)
+		var box := m.get_aabb()
+		check(box.position.is_finite() and box.size.y < 1.95 and box.size.x < 1.9, "taglio %d: misure %s" % [k, box.size])
+	Vestiti.libera()
 	return done()
 
 
@@ -26,7 +55,7 @@ func test_mesh_dei_vestiti() -> bool:
 	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
 	var c0: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM0]
-	var c2: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM2]
+	var c2: PackedByteArray = a[Mesh.ARRAY_CUSTOM2]
 	var per := w.size() / v.size()
 	var orlo := 9.0
 	var calz := 9.0
@@ -43,7 +72,7 @@ func test_mesh_dei_vestiti() -> bool:
 		if absf(s - 1.0) > 0.02:
 			check(false, "pesi del vertice %d: %f" % [i, s])
 			return done()
-		var tipo := int(c2[i * 4 + 1] + 0.5)
+		var tipo := int(c2.decode_half(i * 8 + 2) + 0.5)
 		conta[tipo] += 1
 		if tipo == 1:
 			orlo = minf(orlo, v[i].y)
@@ -57,7 +86,7 @@ func test_mesh_dei_vestiti() -> bool:
 	near(sin, Vestiti.MANICA_X, 0.01, "manica sinistra")
 	near(des, sin, 0.005, "maniche uguali")
 	# la testa resta tutta (la prima versione perdeva il naso)
-	check(_testa(a, c0) == _testa(corpo.surface_get_arrays(0), corpo.surface_get_arrays(0)[Mesh.ARRAY_CUSTOM0]), "triangoli della testa")
+	eq(_testa(a, c0), _testa(corpo.surface_get_arrays(0), corpo.surface_get_arrays(0)[Mesh.ARRAY_CUSTOM0]), "triangoli della testa")
 	return done()
 
 

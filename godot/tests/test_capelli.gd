@@ -256,6 +256,25 @@ func test_ciocche_attaccate_alla_testa() -> bool:
 	return done()
 
 
+# se fallisce: ciocche.gd o capelli.gd sono cambiati, rilanciare tools/cuoci_figure.gd
+func test_ciocche_pronte_uguali_al_codice() -> bool:
+	var f := nuova()
+	for h in range(2, Capelli.N_TAGLI):
+		var pronte := load(Capelli.Ciocche.percorso(h)) as ArrayMesh
+		if pronte == null:
+			check(false, "taglio %d: file mancante" % h)
+			continue
+		var a: PackedVector3Array = Capelli.costruisci_ciocche(h).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var b: PackedVector3Array = pronte.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		eq(a.size(), b.size(), "taglio %d: vertici" % h)
+		var d := 0.0
+		for i in mini(a.size(), b.size()):
+			d = maxf(d, a[i].distance_to(b[i]))
+		check(d < 0.0005, "taglio %d da rifare: scarto %.4f m" % [h, d])
+	f.free()
+	return done()
+
+
 # Luis 2026-12-28, foto coi ricci: tra capelli e testa si vedeva lo sfondo. Il bordo della calotta parte da dentro la pelle
 func test_niente_aria_tra_capelli_e_testa() -> bool:
 	var f := nuova()

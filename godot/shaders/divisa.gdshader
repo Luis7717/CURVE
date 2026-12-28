@@ -51,7 +51,7 @@ instance uniform vec4 sopracciglia : source_color = vec4(0.0);   // a = 1: color
 // contorno di luce (2026-11-24): i bordi della figura visti di taglio si schiariscono un po' (luce da dietro), così i
 // giocatori si staccano dall'erba anche piccoli. rgb = colore, a = forza (0 = niente); lo cambia l'ora della partita
 // (Giocatore.set_contorno da scripts/partita/meteo.gd). Costo: qualche conto per pixel, niente letture di texture.
-uniform float vestiti = 0.0;   // 1 = maglia e calzoncini sono pezzi 3D (prova, scripts/partita/vestiti.gd)
+uniform float vestiti = 0.0;   // 1 = maglia e calzoncini sono pezzi 3D (scripts/partita/vestiti.gd)
 uniform vec4 contorno = vec4(1.0, 0.97, 0.9, 0.5);
 const float CONTORNO_ESP = 3.0;   // più alto = bordo più sottile
 
@@ -994,10 +994,18 @@ vec3 vestito(vec3 p, float zf, inout float ruvido) {
 	if (stoffa.z > 0.9) {
 		return maglia.rgb * 0.55;   // interno: in ombra
 	}
-	bool braccio = abs(p.x) > spalla_x + 0.015 && p.y > petto_y - 0.08;
+	float ax_stoffa = abs(p.x);
+	bool braccio = ax_stoffa > spalla_x + 0.015 && p.y > petto_y - 0.08;
 	vec3 c = mix(maglia.rgb, bordino.rgb, motivo(int(stile.z + 0.5), p, zf, braccio));
-	if (braccio && stoffa.z < BORDO) {
+	if (p.y > petto_y - 0.08 && ax_stoffa > 0.15 && stoffa.z < BORDO) {
 		c = bordino.rgb;
+	}
+	if (int(stile.y + 0.5) == 2 && zf > 0.0 && ax_stoffa < POLO_LISTA && stoffa.y < POLO_LISTA_GIU) {
+		// polo: abbottonatura con due bottoni
+		c = bordino.rgb * (ax_stoffa > POLO_LISTA - 0.0025 || stoffa.y > POLO_LISTA_GIU - 0.0025 ? 0.7 : 1.0);
+		if (length(vec2(p.x, stoffa.y - 0.03)) < 0.0045 || length(vec2(p.x, stoffa.y - 0.065)) < 0.0045) {
+			c = maglia.rgb * 0.6;
+		}
 	}
 	c *= cucitura;
 	if (mod(numero.z, 2.0) > 0.5 && !braccio && zf < collo_z - 0.03) {

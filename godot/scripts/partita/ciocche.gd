@@ -37,6 +37,11 @@ var col := PackedColorArray()
 var ind := PackedInt32Array()
 
 
+## file della mesh già pronta: costruirla al momento costa fino a 0,1 s sul PC
+static func percorso(t: int) -> String:
+	return "res://assets/models/ciocche/ciocche_%02d.res" % t
+
+
 static func ha(t: int) -> bool:
 	return TAGLI.has(t)
 
@@ -66,7 +71,7 @@ func costruisci(capelli: GDScript, t: int) -> ArrayMesh:
 	a[Mesh.ARRAY_COLOR] = col
 	a[Mesh.ARRAY_INDEX] = ind
 	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
 	return m
 
 
