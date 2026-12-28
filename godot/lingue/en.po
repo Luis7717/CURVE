@@ -1875,8 +1875,8 @@ msgstr "M. Bellucci"
 msgid "M. Okoye"
 msgstr "M. Okoye"
 
-msgid "MERCATO"
-msgstr "MARKET"
+msgid "PACCHETTI"
+msgstr "PACKS"
 
 msgid "MIA"
 msgstr "YOU"

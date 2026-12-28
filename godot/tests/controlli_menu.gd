@@ -403,6 +403,23 @@ func test_rosa_calci_piazzati() -> bool:
 	return done()
 
 
+# menu principale (Luis 2026-12-28): logo e frase in alto, targhette subito sopra i pulsanti, in mezzo il campione
+func test_principale_testi_in_alto_e_targhette_sopra_i_pulsanti() -> bool:
+	_inizia(_carriera())
+	var n := _apri("principale")
+	# (le schermate dei controlli non passano un fotogramma: si guarda l'ordine, non le misure)
+	var figli: Array = n.corpo.get_children()
+	var i_testi := figli.find(n._testi.get_parent())
+	var i_targhette := figli.find(n._targhette)
+	var i_primo := figli.find(_bottoni(n)[0])
+	eq([i_testi, i_targhette, i_primo], [0, 1, 2], "testi, targhette, pulsanti")
+	eq(n._testi.anchor_bottom, 0.0, "testi attaccati in alto")
+	check(n._testi.get_parent().size_flags_vertical & Control.SIZE_EXPAND, "lo spazio in mezzo resta al campione")
+	eq(n._targhette.get_child(1).get_child(0).text, "PACCHETTI", "il mercato è nascosto: si parla dei pacchetti")
+	_finisci(n)
+	return done()
+
+
 # istruzioni solo ai titolari (sono del posto, Luis 2026-11-28) e 5 formazioni salvate
 func test_rosa_istruzioni_titolari_e_formazioni_salvate() -> bool:
 	var c := _carriera()

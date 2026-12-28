@@ -5,6 +5,14 @@
 extends MenuSchermata
 
 const I := preload("res://scripts/menu/icone.gd")
+const OMBRA_A := 0.82            # quanto è scura la sfumatura dietro ai testi
+const OMBRA_SOTTO := 44.0        # px di sfumatura oltre l'ultima riga in alto
+const OMBRA_TARGHETTE := 46.0    # px di sfumatura sopra le targhette
+
+var _ombra_su: TextureRect
+var _ombra_giu: TextureRect
+var _testi: Control
+var _targhette: Control
 
 
 func prepara() -> void:
@@ -20,13 +28,13 @@ func costruisci() -> void:
 		# niente carriera: si crea subito (title('new') del web)
 		vai.call_deferred("nuova_carriera")
 		return
+	# Luis 2026-12-28: logo e frase in alto, targhette sopra i pulsanti, in mezzo si vede il campione
 	var hero := Control.new()
 	hero.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	corpo.add_child(hero)
 	var v := U.vbox(0)
-	v.set_anchors_preset(Control.PRESET_CENTER)
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	hero.add_child(v)
 	if sfondo_3d == null:
 		var campo := MenuDisegno.nuovo(I.campo_titolo(), Vector2(400, 300), Vector2(0, 0))
@@ -40,24 +48,62 @@ func costruisci() -> void:
 		v.add_child(palla)
 		v.add_child(U.spazio(14))
 	v.add_child(logo(52))
-	var sub := U.testo("Disegna la giocata. Vinci il campionato.", 16, Color("#c3d0e8"), T.PESO_MEDIO, HORIZONTAL_ALIGNMENT_CENTER)
-	v.add_child(U.spazio(16))
+	var sub := U.testo("Disegna la giocata. Vinci il campionato.", 16, T.TXT, T.PESO_FORTE, HORIZONTAL_ALIGNMENT_CENTER)
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(U.spazio(10))
 	v.add_child(sub)
-	v.add_child(U.spazio(22))
 	var claim := U.hbox(8)
 	claim.alignment = BoxContainer.ALIGNMENT_CENTER
-	for t in ["CAMPIONATO", "MERCATO", "A UN DITO"]:
+	for t in ["CAMPIONATO", "PACCHETTI", "A UN DITO"]:
 		var p := U.pannello("Claim")
-		p.add_child(U.testo(t, 12, Color("#bcd0f0"), T.PESO_FORTE))
+		p.add_theme_stylebox_override("panel", T.stile(Color(T.BG0, 0.72), 999, T.LINE2, 1, Vector4(12, 6, 12, 6))) # fondo scuro: sotto passano scarpe e pallone
+		p.add_child(U.testo(t, 12, T.TXT, T.PESO_FORTE))
 		claim.add_child(p)
-	v.add_child(claim)
-	hero.resized.connect(func() -> void:
-		v.size = Vector2(hero.size.x, v.get_combined_minimum_size().y)
-		v.position = Vector2(0, (hero.size.y - v.size.y) * 0.62))
+	corpo.add_child(claim)
+	_testi = v
+	_targhette = claim
+	if sfondo_3d != null:
+		_ombra_su = _ombra(true)
+		_ombra_giu = _ombra(false)
+		claim.item_rect_changed.connect(_metti_ombre)
+		v.item_rect_changed.connect(_metti_ombre)
 	var btn := U.bottone("CONTINUA CARRIERA", "BtnGrande", func() -> void: vai("hub"))
 	corpo.add_child(btn)
 	corpo.add_child(U.bottone("Allenamento libero", "", func() -> void: vai("allenamento_libero")))
 	corpo.add_child(U.bottone("Nuova carriera", "BtnFantasma", func() -> void: vai("nuova_carriera")))
+
+
+# sfumatura scura solo dietro ai testi (in alto e intorno alle targhette), tra lo sfondo 3D e i pulsanti
+func _ombra(su: bool) -> TextureRect:
+	var g := Gradient.new()
+	var scuro := Color(T.BG0, OMBRA_A)
+	g.offsets = PackedFloat32Array([0.0, 0.6, 1.0])
+	g.colors = PackedColorArray([scuro, Color(T.BG0, OMBRA_A * 0.8), Color(T.BG0, 0.0)]) if su \
+		else PackedColorArray([Color(T.BG0, 0.0), Color(T.BG0, OMBRA_A * 0.8), scuro])
+	var tx := GradientTexture2D.new()
+	tx.gradient = g
+	tx.width = 4
+	tx.height = 128
+	tx.fill_to = Vector2(0, 1)
+	var o := TextureRect.new()
+	o.name = "OmbraSu" if su else "OmbraGiu"
+	o.texture = tx
+	o.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	o.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sfondo.add_child(o)
+	return o
+
+
+func _metti_ombre() -> void:
+	if not is_inside_tree() or not is_instance_valid(_targhette):
+		return
+	var da := sfondo.get_global_rect().position
+	var testi := _testi.get_global_rect()
+	var t := _targhette.get_global_rect()
+	_ombra_su.position = Vector2.ZERO
+	_ombra_su.size = Vector2(sfondo.size.x, testi.end.y - da.y + OMBRA_SOTTO)
+	_ombra_giu.position = Vector2(0, t.position.y - da.y - OMBRA_TARGHETTE)
+	_ombra_giu.size = Vector2(sfondo.size.x, sfondo.size.y - _ombra_giu.position.y)
 
 
 ## logo CURVE (Luis 2026-12-03, nome del gioco "CURVE: One-Finger Football"; prima TIRO A GIRO): corsivo pesante

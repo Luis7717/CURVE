@@ -370,7 +370,7 @@ msgstr ""
 msgid "<br>"
 msgstr ""
 
-#: principale.gd:49
+#: principale.gd:57
 msgid "A UN DITO"
 msgstr ""
 
@@ -1146,7 +1146,7 @@ msgstr ""
 msgid "CAMBIO"
 msgstr ""
 
-#: principale.gd:49
+#: principale.gd:57
 msgid "CAMPIONATO"
 msgstr ""
 
@@ -1194,11 +1194,11 @@ msgstr ""
 msgid "CONTINUA"
 msgstr ""
 
-#: principale.gd:57
+#: principale.gd:70
 msgid "CONTINUA CARRIERA"
 msgstr ""
 
-#: principale.gd:75
+#: principale.gd:121
 msgid "CUR"
 msgstr ""
 
@@ -1518,7 +1518,7 @@ msgstr ""
 msgid "Ciuffo"
 msgstr ""
 
-#: principale.gd:50, tema_menu.gd:208
+#: principale.gd:58, tema_menu.gd:208
 msgid "Claim"
 msgstr ""
 
@@ -2034,7 +2034,7 @@ msgstr ""
 msgid "Disco"
 msgstr ""
 
-#: principale.gd:43
+#: principale.gd:51
 msgid "Disegna la giocata. Vinci il campionato."
 msgstr ""
 
@@ -3378,10 +3378,6 @@ msgstr ""
 msgid "M. Okoye"
 msgstr ""
 
-#: principale.gd:49
-msgid "MERCATO"
-msgstr ""
-
 #: carriera.gd:326, carriera.gd:456, dopo_partita.gd:134
 msgid "MIA"
 msgstr ""
@@ -3714,7 +3710,7 @@ msgstr ""
 msgid "Nuova %d"
 msgstr ""
 
-#: principale.gd:60, segnaposto.gd:47
+#: principale.gd:73, segnaposto.gd:47
 msgid "Nuova carriera"
 msgstr ""
 
@@ -3734,7 +3730,7 @@ msgstr ""
 msgid "O. Lindqvist"
 msgstr ""
 
-#: principale.gd:86
+#: principale.gd:132
 msgid "ONE-FINGER FOOTBALL"
 msgstr ""
 
@@ -3896,6 +3892,10 @@ msgstr ""
 
 #: squadre_prova.gd:20
 msgid "P. Valsecchi"
+msgstr ""
+
+#: principale.gd:57
+msgid "PACCHETTI"
 msgstr ""
 
 #: carriera.gd:744, carriera.gd:744, cambi_partita.gd:27
@@ -6194,7 +6194,7 @@ msgstr ""
 msgid "V. Benali"
 msgstr ""
 
-#: principale.gd:75
+#: principale.gd:121
 msgid "VE"
 msgstr ""
 

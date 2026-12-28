@@ -1893,8 +1893,8 @@ msgstr "M. Bellucci"
 msgid "M. Okoye"
 msgstr "M. Okoye"
 
-msgid "MERCATO"
-msgstr "이적 시장"
+msgid "PACCHETTI"
+msgstr "팩"
 
 msgid "MIA"
 msgstr "MY"

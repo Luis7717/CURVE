@@ -1998,8 +1998,8 @@ msgstr "M. Bellucci"
 msgid "M. Okoye"
 msgstr "M. Okoye"
 
-msgid "MERCATO"
-msgstr "MERCADO"
+msgid "PACCHETTI"
+msgstr "SOBRES"
 
 msgid "MIA"
 msgstr "MIA"
