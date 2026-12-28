@@ -16,7 +16,7 @@ const CALZONI := 2.0
 const COLLETTO := 3.0
 
 # ---- tagli (m, posa di riposo)
-const MAGLIA_ORLO_Y := 0.885
+const MAGLIA_ORLO_Y := 0.925         # (0,885 nella prima prova: "un po' troppo lunga", Luis 2026-12-28)
 const MANICA_X := 0.375
 const COLLO_C := Vector2(0.0, -0.028)     # centro dello scollo (x, z)
 const COLLO_R := Vector2(0.083, 0.088)    # semiassi
