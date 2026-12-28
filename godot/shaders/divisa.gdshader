@@ -51,6 +51,7 @@ instance uniform vec4 sopracciglia : source_color = vec4(0.0);   // a = 1: color
 // contorno di luce (2026-11-24): i bordi della figura visti di taglio si schiariscono un po' (luce da dietro), così i
 // giocatori si staccano dall'erba anche piccoli. rgb = colore, a = forza (0 = niente); lo cambia l'ora della partita
 // (Giocatore.set_contorno da scripts/partita/meteo.gd). Costo: qualche conto per pixel, niente letture di texture.
+uniform float vestiti = 0.0;   // 1 = maglia e calzoncini sono pezzi 3D (prova, scripts/partita/vestiti.gd)
 uniform vec4 contorno = vec4(1.0, 0.97, 0.9, 0.5);
 const float CONTORNO_ESP = 3.0;   // più alto = bordo più sottile
 
@@ -208,6 +209,7 @@ varying vec3 riposo;
 varying vec3 normale_riposo;
 varying vec2 classe;   // x = testa, y = collo (osso che muove di più il vertice)
 varying float valle;   // profondità della valle del corpo (m, CUSTOM2.x)
+varying vec3 stoffa;   // vestiti 3D (scripts/partita/vestiti.gd): x = 0 corpo, 1 maglia, 2 calzoncini, 3 colletto; y, z = distanza da scollo e orlo
 varying float pelle_k; // quanto il punto è pelle (0..1): luce della pelle in light()
 
 // smoothstep che va bene anche con a > b (come smooth del web)
@@ -371,8 +373,14 @@ void vertex() {
 	normale_riposo = CUSTOM1.xyz;
 	classe = vec2(CUSTOM0.w, CUSTOM1.w);
 	valle = CUSTOM2.x;
+	stoffa = CUSTOM2.yzw;
 	vec3 p = riposo;
-	if (classe.x < 0.5) {   // la testa (e il mento) non si sposta mai
+	if (stoffa.x > 0.5) {
+		// stoffa vera: la forma è già nella mesh, qui solo l'ondeggiare in corsa (di più verso gli orli)
+		float libero = sm(0.3, 0.0, stoffa.z > 0.99 ? stoffa.z - 1.0 : stoffa.z);
+		VERTEX += NORMAL * corsa * 0.004 * libero * (sin(TIME * 13.0 + p.y * 30.0 + p.x * 21.0) + 0.5 * sin(TIME * 21.0 - p.y * 40.0));
+		VERTEX += NORMAL * massa_muscoli(p, abs(p.x), abs(p.x) > spalla_x - 0.02) * (stoffa.z > 0.9 ? -1.0 : 1.0);   // corporatura: come la pelle sotto
+	} else if (classe.x < 0.5) {   // la testa (e il mento) non si sposta mai
 		float larga = clamp(numero.w, 0.0, 1.0);
 		float ax = abs(p.x);
 		float zf = dot(p.xz, davanti);
@@ -403,6 +411,9 @@ void vertex() {
 		}
 		if (int(stile.y + 0.5) == 2) {
 			off += POLO_RIALZO * polo_colletto(p, zf, 0.01);   // polo: il colletto si stacca dal collo
+		}
+		if (vestiti > 0.5) {
+			off = 0.0;   // sotto i vestiti veri la pelle non si gonfia da stoffa
 		}
 		off += massa_muscoli(p, ax, braccio);
 		VERTEX += NORMAL * off;
@@ -849,6 +860,36 @@ void light() {
 	SPECULAR_LIGHT += nl * D * G * F * ATTENUATION * LIGHT_COLOR * SPECULAR_AMOUNT;
 }
 
+// stoffa dei vestiti 3D: colori, motivo, bordini, cuciture, numero (niente scollo né orli da dipingere: sono tagliati)
+vec3 vestito(vec3 p, float zf, inout float ruvido) {
+	int tipo = int(stoffa.x + 0.5);
+	ruvido = 0.85;
+	if (tipo == 3) {
+		return bordino.rgb;
+	}
+	float cucitura = 1.0 - 0.16 * sm(0.0022, 0.001, abs(stoffa.z - 0.016));
+	if (tipo == 2) {
+		return calzoncini.rgb * cucitura * (stoffa.z > 0.9 ? 0.55 : 1.0);
+	}
+	if (stoffa.z > 0.9) {
+		return maglia.rgb * 0.55;   // interno: in ombra
+	}
+	bool braccio = abs(p.x) > spalla_x + 0.015 && p.y > petto_y - 0.08;
+	vec3 c = mix(maglia.rgb, bordino.rgb, motivo(int(stile.z + 0.5), p, zf, braccio));
+	if (braccio && stoffa.z < BORDO) {
+		c = bordino.rgb;
+	}
+	c *= cucitura;
+	if (mod(numero.z, 2.0) > 0.5 && !braccio && zf < collo_z - 0.03) {
+		vec2 uv = vec2(0.5 - p.x / SCHIENA, (collo_y - 0.02 - p.y) / SCHIENA);
+		if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) {
+			vec4 t = texture(schiene, (numero.xy + uv) * CELLA);
+			c = mix(c, t.rgb, t.a);
+		}
+	}
+	return c;
+}
+
 void fragment() {
 	vec3 p = riposo;
 	float ax = abs(p.x);
@@ -866,7 +907,9 @@ void fragment() {
 	vec3 c = pelle.rgb;
 	float ruvido = 0.62;
 	float occhio_a = 0.0;
-	if (UV.x >= OCCHI_UV.x && UV.y >= OCCHI_UV.y) {
+	if (stoffa.x > 0.5) {
+		c = vestito(p, zf, ruvido);
+	} else if (UV.x >= OCCHI_UV.x && UV.y >= OCCHI_UV.y) {
 		vec4 e = occhio(p);
 		c = e.rgb * e.rgb;
 		ruvido = mix(0.62, 0.15, e.a);   // lucido solo l'occhio aperto, la palpebra è pelle
@@ -959,10 +1002,16 @@ void fragment() {
 	// pelle: sul viso e sul collo tutto tranne gli occhi; sul resto dove il colore è quello della pelle
 	pelle_k = UV.x >= OCCHI_UV.x && UV.y >= OCCHI_UV.y ? 1.0 - occhio_a
 		: max(classe.x > 0.5 || classe.y > 0.5 ? 0.85 : 0.0, 1.0 - sm(0.015, 0.08, length(c - pelle.rgb)));
+	if (stoffa.x > 0.5) {
+		pelle_k = 0.0;
+	} else if (vestiti > 0.5 && classe.x < 0.5 && ax < polso_x && p.y > calzettoni_alto) {
+		c = pelle.rgb;   // sotto i vestiti veri c'è pelle, niente divisa dipinta
+		pelle_k = 1.0;
+	}
 	ALBEDO = c;
 	ROUGHNESS = ruvido;
 	SPECULAR = SPECULAR_MAT;
 	float bordo = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), CONTORNO_ESP);
-	float k_bordo = classe.x > 0.5 ? CONTORNO_PELLE : 1.0;
+	float k_bordo = classe.x > 0.5 ? CONTORNO_PELLE : (stoffa.x > 0.5 && stoffa.z > 0.9 ? 0.0 : 1.0);
 	EMISSION = contorno.rgb * (contorno.a * bordo * k_bordo) * (0.3 + 0.7 * c);   // il colore della stoffa tinge il bordo
 }

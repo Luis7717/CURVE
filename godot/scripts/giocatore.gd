@@ -12,6 +12,7 @@ const Capelli := preload("res://scripts/partita/capelli.gd")
 const Viso := preload("res://scripts/partita/viso.gd")
 const MASCHERE_VISO_PATH := "res://assets/textures/viso_maschere.png"
 const Vestibilita := preload("res://scripts/partita/vestibilita.gd")
+const Vestiti := preload("res://scripts/partita/vestiti.gd")   # prova: maglia e calzoncini 3D (--vestiti)
 const Proporzioni := preload("res://scripts/partita/proporzioni.gd")   # ritocchi del modello in posa di riposo
 
 const RUN_REF := 4.2       # m/s: velocità a cui il clip di corsa gira a velocità 1 (come src/athlete3d.js)
@@ -48,6 +49,7 @@ static func set_contorno(c: Color) -> void:
 static func libera_condivisi() -> void:
 	_scena = null
 	_mesh_divisa = null
+	Vestiti.libera()
 	_materiale = null
 	_albero = null
 

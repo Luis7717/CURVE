@@ -10,6 +10,7 @@ extends Node3D
 
 const Coord := preload("res://scripts/coord.gd")
 const Giocatore := preload("res://scripts/giocatore.gd")
+const Vestiti := preload("res://scripts/partita/vestiti.gd")
 const MODELLO_PATH := "res://assets/models/athlete.glb"   # load() quando serve: vedi giocatore.gd
 const Mossa := preload("mosse/mossa.gd")
 const Giochetti := preload("mosse/giochetti.gd")
@@ -221,6 +222,9 @@ func prepara(kit: Dictionary, aspetto: Dictionary, sfasa: float, tex_avviso: Tex
 		player.get_animation("jump").loop_mode = Animation.LOOP_LINEAR
 	clip_lisce(player)
 	mesh.mesh = Giocatore._mesh_divisa
+	if Vestiti.attivi():   # prova: maglia e calzoncini 3D
+		mesh.mesh = Vestiti.mesh(Giocatore._mesh_divisa)
+		Giocatore._materiale.set_shader_parameter("vestiti", 1.0)
 	mesh.material_override = Giocatore._materiale
 	for k: String in kit:
 		mesh.set_instance_shader_parameter(k, kit[k])
