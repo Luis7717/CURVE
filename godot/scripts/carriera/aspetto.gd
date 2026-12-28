@@ -24,6 +24,9 @@ const HAIR_COLORS := [["Nero", "#17110e"], ["Castano scuro", "#3a2417"], ["Casta
 	["Nero con punte blu", "#17110e", "#2f86e8"], ["Castano con punte bionde", "#4a2d1a", "#e3c37c"], ["Biondo con punte rosa", "#d7b26b", "#ee6fb0"]]
 const HAIR_PARTICOLARI := 13     # da qui in poi colori particolari (rari nei giocatori casuali)
 const HAIR_STYLES := ["Calvo", "Rasato", "Corti", "Spazzola", "Ciuffo", "Riga di lato", "Cresta", "A punte", "Ricci", "Afro", "Caschetto", "Lunghi", "Coda", "Chignon", "Treccine", "Frangia", "All'indietro"]
+# forma del viso (campo face, 2026-12-28, solo Godot): 0 = quella di sempre; salvataggi senza campo = 0
+const FACE_SHAPES := ["Ovale", "Rotondo", "Squadrato", "Lungo", "A punta", "Scavato",
+	"A cuore", "A diamante", "Largo", "Robusto", "Paffuto", "Magro", "Mento forte", "Mento piccolo", "Naso grande", "Naso aquilino"]
 const EYE_SHAPES := ["Tondi", "A mandorla", "Sottili", "Grandi", "Allungati", "Assonnati"]
 # colori degli occhi: i primi 7 come il web; dal 2026-11-22 blu, particolari ed eterocromia (terzo campo = colore
 # dell'occhio sinistro del giocatore, il secondo campo vale per il destro)
@@ -38,8 +41,8 @@ const BEARDS := ["Nessuna", "Ombra", "Pizzetto", "Baffi", "Baffi e pizzetto", "B
 const BOOTS := [["Nere", "#17171b"], ["Bianche", "#efefef"], ["Rosse", "#d4202c"], ["Gialle", "#f2d21b"], ["Azzurre", "#2fa6e8"], ["Arancio", "#ff7a1a"]]
 
 # numero di opzioni per ogni campo del look (per normalizzare e per l'editor)
-const LOOK_N := {"skin": 8, "hair": 17, "hairColor": 22, "eyes": 6, "eyeColor": 12, "brows": 6, "beard": 7, "boots": 6, "beardColor": 7}
-const LOOK_KEYS := ["skin", "hair", "hairColor", "eyes", "eyeColor", "brows", "beard", "boots", "beardColor"]
+const LOOK_N := {"skin": 8, "hair": 17, "hairColor": 22, "eyes": 6, "eyeColor": 12, "brows": 6, "beard": 7, "boots": 6, "beardColor": 7, "face": 16}
+const LOOK_KEYS := ["skin", "hair", "hairColor", "eyes", "eyeColor", "brows", "beard", "boots", "beardColor", "face"]
 
 const KIT_OPTS := {
 	"fit": ["Aderente", "Larga"],
@@ -51,7 +54,7 @@ const KIT_OPTS := {
 }
 const KIT_KEYS := ["fit", "sleeves", "collar", "pattern", "shorts", "socks"]
 const DEFAULT_KIT_STYLE := {"fit": 0, "sleeves": 0, "collar": 0, "pattern": 0, "shorts": 0, "socks": 0}
-const DEFAULT_LOOK := {"skin": 1, "hair": 2, "hairColor": 2, "eyes": 0, "eyeColor": 1, "brows": 0, "beard": 0, "boots": 0, "beardColor": 0}
+const DEFAULT_LOOK := {"skin": 1, "hair": 2, "hairColor": 2, "eyes": 0, "eyeColor": 1, "brows": 0, "beard": 0, "boots": 0, "beardColor": 0, "face": 0}
 
 # numeri di maglia preferiti per ruolo
 const PREF := {"P": [1, 12, 22], "D": [2, 3, 4, 5, 6, 13, 14, 15], "C": [8, 10, 7, 16, 17, 18, 20], "A": [9, 11, 19, 21, 23]}
@@ -140,6 +143,7 @@ static func conParticolari(look: Dictionary, seed_value: Variant) -> Dictionary:
 		out["eyeColor"] = OCCHI_ETEROCROMIA[ui]
 	elif ue < P_ETEROCROMIA + P_OCCHI_PARTICOLARI:
 		out["eyeColor"] = OCCHI_PARTICOLARI[ui]
+	out["face"] = hash32("viso", seed_value) % FACE_SHAPES.size()
 	return out
 
 
@@ -161,12 +165,16 @@ static func lookOf(p: Variant) -> Dictionary:
 	var id: Variant = p.get("id") if p.has("id") else "undefined" # String(undefined) del JS
 	var auto := lookCasuale(hash32(id, nome if nome != null and nome != "" else ""))
 	var look: Variant = p.get("look")
-	return normalizeLook(look, auto) if look is Dictionary else auto
+	if look is Dictionary:
+		if not look.has("face"):
+			auto["face"] = 0   # aspetto già scelto (campione di prima): il viso resta quello
+		return normalizeLook(look, auto)
+	return auto
 
 
 ## parametri di shaders/divisa.gdshader per un look (vista della partita e anteprima dell'editor):
 ## pelle, capelli, iride, scarpe (Color), stile2 = (taglio, barba, sopracciglia, calzoncini dello stile della divisa)
-## e occhi_forma (forma degli occhi, EYE_SHAPES)
+## e occhi_forma (forma degli occhi, EYE_SHAPES, + 8 × forma del viso, FACE_SHAPES)
 static func parametri_figura(look: Variant, stile_divisa: Variant = null) -> Dictionary:
 	var l := normalizeLook(look)
 	var st := normalizeKitStyle(stile_divisa)
@@ -177,7 +185,7 @@ static func parametri_figura(look: Variant, stile_divisa: Variant = null) -> Dic
 	return {
 		"pelle": pelle, "capelli": Color(hc[1]),
 		"iride": Color(ec[1]), "scarpe": Color(BOOTS[l.boots][1]),
-		"stile2": Vector4(l.hair, l.beard, l.brows, st.shorts), "occhi_forma": float(l.eyes),
+		"stile2": Vector4(l.hair, l.beard, l.brows, st.shorts), "occhi_forma": float(l.eyes + 8 * l.face),
 		"barba": colore_barba(pelle, Color(hc[1]) if bc[1] == "" else Color(bc[1]), bc[1] != ""),
 		# a = 1: c'è (occhio sinistro diverso, punte colorate); a = 0: niente
 		"iride2": Color(ec[2]) if ec.size() > 2 else Color(0, 0, 0, 0),

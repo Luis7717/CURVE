@@ -1007,7 +1007,8 @@ func _applica_qualita(l: int) -> void:
 		_attr.dof_blur_near_enabled = false
 		_dof_k = 0.0
 	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW if l >= Qualita.ALTO else RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW)
-	_sole.shadow_blur = 1.6 if l >= Qualita.ALTO else 1.0
+	# (2026-12-28: 0,6 e 0,5, prima 1,6 e 1: con pochi campioni la sfocatura larga dava ombre a puntini su collo e maglia)
+	_sole.shadow_blur = 0.6 if l >= Qualita.ALTO else 0.5
 	_env.glow_enabled = l >= Qualita.MEDIO
 	_stadio.set_pubblico(1.0 if l >= Qualita.MEDIO else (0.5 if l == Qualita.BASSO else 0.0))
 	_effetti.set_quantita(1.0 if l >= Qualita.MEDIO else (0.5 if l == Qualita.BASSO else 0.25))

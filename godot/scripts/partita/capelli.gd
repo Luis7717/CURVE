@@ -18,16 +18,22 @@ extends RefCounted
 const SHADER_PATH := "res://shaders/capelli.gdshader"
 const CIOCCHE_PATH := "res://shaders/capelli_ciocche.gdshader"
 # ciocche da vicino (Luis 2026-12-28): copie della calotta una sopra l'altra, spessore in R per taglio (0 = niente);
-# oltre CIOCCHE_FINO m dalla telecamera non si disegnano (in partita i giocatori sono più lontani: non costano)
-const STRATI := 7
-const CIOCCHE_ALTE := [0.0, 0.0, 0.075, 0.1, 0.055, 0.05, 0.0, 0.09, 0.16, 0.2, 0.05, 0.05, 0.04, 0.04, 0.0, 0.05, 0.045]
+# oltre CIOCCHE_FINO m dalla telecamera non si disegnano (in partita i giocatori sono più lontani: non costano).
+# Due mesh: STRATI fino a CIOCCHE_CAMBIO m (menu, primi piani), STRATI_POCHI più in là (dribbling, replay)
+const STRATI := 4
+const STRATI_POCHI := 2
+const SPESSI := [8, 9]            # ricci e afro: ciocche alte, con pochi strati si vedevano anelli staccati
+const STRATI_SPESSI := 8
+const STRATI_SPESSI_POCHI := 4
+const CIOCCHE_CAMBIO := 4.5
+const CIOCCHE_ALTE := [0.0, 0.0, 0.075, 0.1, 0.055, 0.05, 0.07, 0.09, 0.16, 0.2, 0.05, 0.05, 0.04, 0.04, 0.09, 0.05, 0.045]
 const CIOCCHE_FINO := 9.0
 const TINTA_PATH := "res://assets/textures/capelli_tinta.png"
 
 const N_TAGLI := 17
 const HAIR_TILT := 10.0          # gradi: inclinazione all'indietro del riferimento dei capelli
 const HAIR_DROP := -0.35         # centro spostato (in raggi; negativo = più in alto)
-const BASE_K := 1.01              # la calotta sta di tanto fuori dal cranio
+const BASE_K := 1.015              # la calotta sta di tanto fuori dal cranio
 const PUNTI_LATO := 4             # punti per lato di ogni triangolo della testa
 const RB_STEP := 5               # gradi per cella della base radiale
 # cella della tinta (come tools/make-godot-tex.mjs): zona 200 × 92 del web, margine, scala, colonne
@@ -38,29 +44,29 @@ const TINTA_SCALA := 2.0
 const TINTA_COLONNE := 4
 
 # ---------------------------------------------------------------- dati dei tagli (HAIR di src/hair3d.js)
-const SHORT := [Vector2(0, 31), Vector2(45, 25), Vector2(85, 8), Vector2(105, 5), Vector2(180, -20)]
-const BUZZ := [Vector2(0, 30), Vector2(45, 24), Vector2(85, 8), Vector2(105, 5), Vector2(180, -20)]
-const CODA := [Vector2(0, 30), Vector2(45, 24), Vector2(85, 7), Vector2(105, 5), Vector2(180, -18)]
+const SHORT := [Vector2(0, 31), Vector2(42, 28), Vector2(68, 7), Vector2(105, 1), Vector2(180, -20)]
+const BUZZ := [Vector2(0, 30), Vector2(42, 27), Vector2(68, 7), Vector2(105, 1), Vector2(180, -20)]
+const CODA := [Vector2(0, 30), Vector2(42, 27), Vector2(68, 6), Vector2(105, 1), Vector2(180, -18)]
 ## per taglio: line (attaccatura, nodi [|az|, el]), cols, rows, hang/drop/flare (tagli lunghi che cadono),
 ## taper (spessore al bordo, larghezza), part (riga), extra (tail, bun, spikes), strip (cresta), buzz (rasato dipinto)
 const HAIR := [
 	{},                                                                                          # 0 calvo
 	{"buzz": BUZZ},                                                                              # 1 rasato
 	{"line": SHORT, "taper": Vector2(0.5, 0.2)},                                                 # 2 corti
-	{"line": [Vector2(0, 33), Vector2(45, 27), Vector2(85, 9), Vector2(105, 6), Vector2(180, -18)], "taper": Vector2(0.5, 0.2)},  # 3 spazzola
+	{"line": [Vector2(0, 33), Vector2(42, 30), Vector2(68, 8), Vector2(105, 2), Vector2(180, -18)], "taper": Vector2(0.5, 0.2)},  # 3 spazzola
 	{"line": SHORT},                                                                             # 4 ciuffo
-	{"line": [Vector2(0, 28), Vector2(45, 22), Vector2(85, 6), Vector2(105, 3), Vector2(180, -20)], "part": -38.0, "cols": 44},  # 5 riga
+	{"line": [Vector2(0, 28), Vector2(42, 25), Vector2(68, 5), Vector2(105, -1), Vector2(180, -20)], "part": -38.0, "cols": 44},  # 5 riga
 	{"buzz": BUZZ, "strip": true},                                                               # 6 cresta
 	{"line": SHORT, "extra": "spikes"},                                                          # 7 a punte
 	{"line": [Vector2(0, 27), Vector2(45, 21), Vector2(85, 2), Vector2(110, -2), Vector2(180, -26)], "cols": 56, "rows": 14, "taper": Vector2(0.55, 0.3)},  # 8 ricci
 	{"line": [Vector2(0, 23), Vector2(45, 17), Vector2(85, -6), Vector2(110, -9), Vector2(180, -30)], "cols": 56, "rows": 14, "taper": Vector2(0.25, 0.4)},  # 9 afro
-	{"line": [Vector2(0, 19), Vector2(34, 18), Vector2(64, -32), Vector2(120, -36), Vector2(180, -38)], "hang": -4.0, "drop": 1.0, "flare": 0.1, "cols": 44, "taper": Vector2(0.45, 0.25)},  # 10 caschetto
-	{"line": [Vector2(0, 26), Vector2(30, 22), Vector2(66, -44), Vector2(120, -62), Vector2(180, -70)], "hang": -4.0, "drop": 1.15, "flare": 0.14, "cols": 44, "rows": 11, "part": 0.0, "taper": Vector2(0.5, 0.2)},  # 11 lunghi
+	{"line": [Vector2(0, 19), Vector2(38, 17), Vector2(80, -32), Vector2(120, -36), Vector2(180, -38)], "hang": -4.0, "drop": 1.0, "flare": 0.03, "cols": 64, "rows": 22, "taper": Vector2(0.45, 0.25)},  # 10 caschetto
+	{"line": [Vector2(0, 26), Vector2(36, 20), Vector2(86, -48), Vector2(125, -62), Vector2(180, -70)], "hang": -4.0, "drop": 1.15, "flare": 0.05, "cols": 64, "rows": 24, "part": 0.0, "taper": Vector2(0.5, 0.2)},  # 11 lunghi
 	{"line": CODA, "extra": "tail"},                                                             # 12 coda
 	{"line": CODA, "extra": "bun"},                                                              # 13 chignon
-	{"line": [Vector2(0, 26), Vector2(30, 22), Vector2(66, -38), Vector2(120, -56), Vector2(180, -62)], "hang": -4.0, "drop": 1.1, "flare": 0.05, "cols": 60, "rows": 10, "taper": Vector2(0.7, 0.15)},  # 14 treccine
+	{"line": [Vector2(0, 26), Vector2(36, 20), Vector2(86, -42), Vector2(125, -56), Vector2(180, -62)], "hang": -4.0, "drop": 1.1, "flare": 0.03, "cols": 72, "rows": 22, "taper": Vector2(0.7, 0.15)},  # 14 treccine
 	{"line": [Vector2(0, 4), Vector2(32, 6), Vector2(68, -6), Vector2(100, -8), Vector2(180, -22)], "cols": 44, "taper": Vector2(0.6, 0.15)},  # 15 frangia
-	{"line": [Vector2(0, 37), Vector2(45, 30), Vector2(85, 10), Vector2(105, 7), Vector2(180, -18)], "taper": Vector2(0.5, 0.25)},  # 16 indietro
+	{"line": [Vector2(0, 37), Vector2(42, 33), Vector2(68, 9), Vector2(105, 3), Vector2(180, -18)], "taper": Vector2(0.5, 0.25)},  # 16 indietro
 ]
 # tagli corti meno "a casco" (2026-11-26): ai lati e sulla nuca la calotta stringe verso la testa (la base radiale è
 # il raggio massimo allargato: lì restava staccata), in cima resta com'è. Sotto c'è la cute dipinta del colore dei
@@ -70,10 +76,11 @@ const STRINGI := 0.02            # quanto stringe (frazione del raggio della bas
 const STRINGI_EL := Vector2(46.0, 8.0)   # da questa elevazione (niente) a questa (tutto), in gradi
 const STRINGI_AZ := Vector2(30.0, 75.0)   # solo ai lati e dietro: l'attaccatura sulla fronte resta dov'è
 const STRINGI_BORDO := 0.3       # il bordo (attaccatura) resta dov'era: stringe salendo dal bordo (v da 0 a questo)
-const SHELL_COLS := 40
-const SHELL_ROWS := 9
+const SHELL_COLS := 52           # 40 × 9 fino al 2026-12-28 (Luis: "un po' spigolosi")
+const SHELL_ROWS := 16
 const SKIRT_IN := -0.06          # il risvolto del bordo entra sotto la base (in R)
-const ORECCHIE_SU := 0.17        # tagli lunghi: quanto si alzano per coprire le orecchie (in R)
+const ORECCHIE_SU := 0.14        # tagli lunghi: quanto si alzano per coprire le orecchie (in R)
+const PUNTE_DENTRO := 0.16       # tagli lunghi: quanto rientrano le punte (niente ali che sporgono)
 const TUCK := 0.07               # il bordo rientra verso la testa: niente visiera
 const BORDO_FUORI := 0.75        # quanto la normale del bordo si gira verso fuori (niente riga buia all'attaccatura)
 const TEX_SHELL := Vector2(0.01, 0.77)
@@ -92,7 +99,7 @@ const AFRO_MIN := 0.17
 const STRIP_W := 17.0
 const STRIP_FROM := 34.0
 const STRIP_TO := 200.0
-const TAIL_T := [0.0, 0.07, 0.13, 0.22, 0.34, 0.48, 0.62, 0.76, 0.88, 0.96, 1.0]
+const TAIL_T := [0.0, 0.05, 0.08, 0.12, 0.16, 0.2, 0.25, 0.31, 0.38, 0.46, 0.54, 0.62, 0.7, 0.78, 0.85, 0.91, 0.96, 0.985, 1.0]
 const BUN := [Vector3(0.16, -0.08, 0), Vector3(0.165, 0.02, 0.08), Vector3(0.155, 0.07, 0.12), Vector3(0.25, 0.11, 0.22), Vector3(0.32, 0.24, 0.42), Vector3(0.3, 0.38, 0.6), Vector3(0.22, 0.48, 0.78), Vector3(0.1, 0.54, 0.92), Vector3(0, 0.555, 1)]
 const SPIKES := [[84, 0, 0.35], [68, -26, 0.35], [68, 26, 0.35], [66, 90, 0.29], [66, -90, 0.29], [70, 160, 0.26], [62, 135, 0.25], [62, -135, 0.25],
 	[50, 0, 0.32], [48, -45, 0.29], [48, 45, 0.29], [44, 110, 0.22], [44, -110, 0.22], [46, 180, 0.20], [34, -20, 0.23], [34, 20, 0.23], [30, 70, 0.17], [30, -70, 0.17]]
@@ -266,8 +273,8 @@ static func _base_radiale(pts: PackedVector3Array, orecchie: PackedVector3Array)
 		if g[i] < 0.0:
 			g[i] = 1.0
 	_grid = g
-	_passa()
-	_passa()
+	for k in 4:
+		_passa()
 
 
 static func _passa() -> void:
@@ -333,27 +340,42 @@ static func mesh_per(taglio: int) -> ArrayMesh:
 
 
 ## ciocche del taglio (null se non ne ha), costruite alla prima richiesta e condivise
-static func ciocche_per(taglio: int) -> ArrayMesh:
+static func ciocche_per(taglio: int, vicino := true) -> ArrayMesh:
 	taglio = clampi(taglio, 0, N_TAGLI - 1)
-	if not _ciocche.has(taglio):
-		_ciocche[taglio] = _mesh_ciocche(taglio) if CIOCCHE_ALTE[taglio] > 0.0 else null
-	return _ciocche[taglio]
+	var strati := strati_di(taglio, vicino)
+	var k := taglio * 100 + strati
+	if not _ciocche.has(k):
+		_ciocche[k] = _mesh_ciocche(taglio, strati) if CIOCCHE_ALTE[taglio] > 0.0 else null
+	return _ciocche[k]
 
 
-static func _mesh_ciocche(taglio: int) -> ArrayMesh:
-	var pc := Pezzi.new()
-	_shell(pc, taglio, HAIR[taglio])
-	var n := 0   # solo la calotta, non il risvolto (sta in fondo)
-	while n < pc.uv.size() and pc.uv[n].y < TEX_EDGE + 0.01:
-		n += 1
+static func strati_di(taglio: int, vicino := true) -> int:
+	if taglio in SPESSI:
+		return STRATI_SPESSI if vicino else STRATI_SPESSI_POCHI
+	return STRATI if vicino else STRATI_POCHI
+
+
+## mette le ciocche del taglio nei due nodi (vicino e lontano) sotto i capelli e li ritorna
+static func metti_ciocche(capelli: MeshInstance3D, taglio: int) -> Array[MeshInstance3D]:
+	var vicino: MeshInstance3D = capelli.get_node("ciocche_vicine")
+	var lontano: MeshInstance3D = capelli.get_node("ciocche_lontane")
+	vicino.mesh = ciocche_per(taglio)
+	lontano.mesh = ciocche_per(taglio, false)
+	return [vicino, lontano]
+
+
+static func _mesh_ciocche(taglio: int, strati: int) -> ArrayMesh:
+	var pc := pezzi(taglio)   # calotta, cresta, coda, crocchia; non il risvolto
+	var n := pc.pos.size()
+	var risvolto := func(i: int) -> bool: return pc.uv[i].x < TEX_EXTRA.x - 0.03 and pc.uv[i].y > TEX_EDGE + 0.01
 	var v := PackedVector3Array()
 	var nr := PackedVector3Array()
 	var uv2 := PackedVector2Array()
 	var col := PackedColorArray()
 	var rad := PackedFloat32Array()
 	var ind := PackedInt32Array()
-	for k in STRATI:
-		var h := float(k + 1) / STRATI
+	for k in range(strati - 1, -1, -1):   # da fuori a dentro: quello che resta coperto non si ricalcola
+		var h := (float(k) + (0.7 if strati == STRATI_POCHI else 1.0)) / strati
 		var da := v.size()
 		for i in n:
 			var p := pc.pos[i]
@@ -364,7 +386,7 @@ static func _mesh_ciocche(taglio: int) -> ArrayMesh:
 			col.append(Color(float(taglio) / 32.0, h * 0.94, 0.0, 1.0))
 			rad.append_array([p.x, p.y, p.z])
 		for t in range(0, pc.ind.size(), 3):
-			if pc.ind[t] < n and pc.ind[t + 1] < n and pc.ind[t + 2] < n:
+			if not (risvolto.call(pc.ind[t]) or risvolto.call(pc.ind[t + 1]) or risvolto.call(pc.ind[t + 2])):
 				ind.append_array([da + pc.ind[t], da + pc.ind[t + 2], da + pc.ind[t + 1]])
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
@@ -396,12 +418,16 @@ static func attacca(scheletro: Skeleton3D, pelle: Skin) -> MeshInstance3D:
 				mi.transform = pelle.get_bind_pose(i)
 				break
 	att.add_child(mi)
-	var ci := MeshInstance3D.new()
-	ci.name = "Ciocche"
-	ci.material_override = _mat_ciocche
-	ci.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	ci.visibility_range_end = CIOCCHE_FINO
-	mi.add_child(ci)
+	for vicino: bool in [true, false]:
+		var ci := MeshInstance3D.new()
+		ci.name = "ciocche_vicine"
+		if not vicino:
+			ci.name = "ciocche_lontane"
+		ci.material_override = _mat_ciocche
+		ci.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ci.visibility_range_begin = 0.0 if vicino else CIOCCHE_CAMBIO
+		ci.visibility_range_end = CIOCCHE_CAMBIO if vicino else CIOCCHE_FINO
+		mi.add_child(ci)
 	return mi
 
 
@@ -538,7 +564,7 @@ static func _th(taglio: int, el: float, az: float, b: float, L: Vector3) -> floa
 		12, 13:
 			return 0.042 + 0.018 * _sm(10, 70, el)
 		14:
-			return 0.06 + 0.045 * pow(absf(sin(deg_to_rad(6.0 * az))), 0.6) * _sm(30, 10, el) + 0.02 * _sm(30, 80, el)
+			return 0.07 + 0.025 * pow(sin(deg_to_rad(6.0 * az)), 2.0) * _sm(30, 10, el) + 0.02 * _sm(30, 80, el)
 		15:
 			return 0.085 + 0.025 * _sm(30, 80, el)
 		16:
@@ -566,8 +592,8 @@ static func _shell_point(taglio: int, st: Dictionary, el: float, az: float, v: f
 	var t := t_fisso
 	if is_nan(t_fisso):
 		t = _th(taglio, el, az, b, L)
-		if hanging or taglio in [10, 11, 14]:   # i capelli lunghi passano sopra le orecchie
-			t += ORECCHIE_SU * exp(-pow((absf(az) - 95.0) / 28.0, 2.0)) * _sm(35.0, 8.0, el)
+		if hanging or taglio in [8, 10, 11, 14]:   # i capelli lunghi passano sopra le orecchie
+			t += ORECCHIE_SU * exp(-pow((absf(az) - 100.0) / 45.0, 2.0)) * _sm(35.0, 8.0, el)
 		var tp: Vector2 = st.get("taper", Vector2(0.4, 0.25))
 		var e := _sm(0.0, tp.y, v)
 		t = t * (tp.x + (1.0 - tp.x) * e) - TUCK * (1.0 - e)
@@ -583,6 +609,9 @@ static func _shell_point(taglio: int, st: Dictionary, el: float, az: float, v: f
 		p.y -= drop
 		p.x += L.x / hn * fl
 		p.z += L.z / hn * fl
+		var giro := 1.0 - PUNTE_DENTRO * pow(1.0 - v, 3.0) * _sm(0.0, 0.5, drop)   # le punte girano verso il collo
+		p.x *= giro
+		p.z *= giro
 	return _post(taglio, p, el, az)
 
 
@@ -647,12 +676,11 @@ static func _tail(out: Pezzi) -> void:
 	var root := L0 * (base(L0) - 0.05)
 	var ctrl := [root, root + Vector3(0, -0.02, -0.3), root + Vector3(0, -0.32, -0.52), root + Vector3(0, -0.82, -0.48), root + Vector3(0, -1.18, -0.36)]
 	var rad := func(t: float) -> float:
-		if t < 0.07:
-			return 0.18
-		if t < 0.15:
-			return 0.135
-		return lerpf(0.27, 0.05, _sm(0.25, 1.0, t)) * (1.0 - 0.4 * _sm(0.15, 0.05, t))
-	var cols := 10
+		# stretta all'elastico, si gonfia e finisce tonda, senza spigoli
+		if t < 0.12:
+			return lerpf(0.18, 0.13, _sm(0.03, 0.1, t))
+		return lerpf(0.13, 0.25, _sm(0.12, 0.36, t)) * (1.0 - 0.55 * _sm(0.4, 1.0, t)) * sqrt(maxf(0.0, 1.0 - pow(_sm(0.8, 1.0, t), 2.0)))
+	var cols := 16
 	var rows := TAIL_T.size() - 1
 	var pt := func(i: int, j: int) -> Vector3:
 		var t: float = TAIL_T[i]
@@ -674,14 +702,16 @@ static func _bun(out: Pezzi) -> void:
 	var ax := (L + Vector3(0, 0.3, 0)).normalized()
 	var B := ax.cross(Vector3(1, 0, 0)).normalized()
 	var A := B.cross(ax).normalized()
-	var cols := 12
+	var cols := 16
+	var giri := BUN.size() * 2 - 2   # due anelli per ogni nodo, raccordati: tonda
+	var nodo := func(i: int) -> Vector3: return BUN[i / 2] if i % 2 == 0 and i / 2 < 3 else _catmull(BUN, float(i) / giri)
 	var pt := func(i: int, j: int) -> Vector3:
-		var rh: Vector3 = BUN[i]
+		var rh: Vector3 = nodo.call(i)
 		var a := TAU * j / cols
 		var sq := 1.0 + 0.12 * cos(2.0 * a)
 		return o + ax * rh.y + A * (rh.x * sq * cos(a)) + B * (rh.x * sin(a))
-	var tx := func(i: int, j: int) -> Vector2: return Vector2(lerpf(TEX_EXTRA.x, TEX_EXTRA.y, float(j) / cols), (BUN[i] as Vector3).z)
-	_grid_out(out, BUN.size() - 1, cols, pt, tx, true, func(i: int) -> Vector3: return o + ax * (BUN[i] as Vector3).y)
+	var tx := func(i: int, j: int) -> Vector2: return Vector2(lerpf(TEX_EXTRA.x, TEX_EXTRA.y, float(j) / cols), (nodo.call(i) as Vector3).z)
+	_grid_out(out, giri, cols, pt, tx, true, func(i: int) -> Vector3: return o + ax * (nodo.call(i) as Vector3).y)
 
 
 # punte: ciuffetti a cuneo (sezione schiacciata, punta che piega all'indietro), appoggiati sulla base

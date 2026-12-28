@@ -79,6 +79,7 @@ func _giro(opz: Dictionary) -> void:
 	if opz.has("tagli"):
 		tagli = Array(String(opz.tagli).split(",")).map(func(x: String) -> int: return int(x))
 	var occhi: Array = Array(String(opz.occhi).split(",")) if opz.has("occhi") else []
+	var visi: Array = Array(String(opz.visi).split(",")) if opz.has("visi") else []   # --visi=0,1,2: forma del viso
 	var corsa := float(opz.get("corsa", "0"))
 	var vp := SubViewport.new()
 	vp.size = tile
@@ -102,6 +103,11 @@ func _giro(opz: Dictionary) -> void:
 	sole.shadow_enabled = true
 	vp.add_child(sole)
 	sole.look_at_from_position(Vector3(3, 6, 4), Vector3.ZERO)
+	if opz.has("ombre"):   # --ombre=qualità (0 netta .. 5),sfocatura
+		var om := String(opz.ombre).split(",")
+		RenderingServer.directional_soft_shadow_filter_set_quality(int(om[0]))
+		sole.shadow_blur = float(om[1])
+		sole.directional_shadow_max_distance = 40.0
 	var prato := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(30, 30)
@@ -134,7 +140,8 @@ func _giro(opz: Dictionary) -> void:
 		var stile := {"fit": d.fit, "sleeves": d.sleeves, "collar": r % 3, "pattern": 0, "shorts": 0, "socks": 0}
 		var kit := {"maglia": Color(d.maglia), "calzoncini": Color("#20242c"), "calzettoni": Color(d.maglia), "bordino": Color.WHITE,
 			"stile": Asp.stile_figura(stile), "numero": Vector4(0, 0, 2.0 if opz.has("fascia") else 0.0, d.fit)}
-		var look := {"skin": d.skin, "hair": int(tagli[r % tagli.size()]), "hairColor": r % 5, "eyes": int(occhi[riga % occhi.size()]) if not occhi.is_empty() else r % 6, "beard": [0, 1, 0, 5, 0][r % 5], "brows": r % 6}
+		var look := {"skin": d.skin, "hair": int(tagli[r % tagli.size()]), "hairColor": r % 5, "eyes": int(occhi[riga % occhi.size()]) if not occhi.is_empty() else r % 6, "beard": [0, 1, 0, 5, 0][r % 5], "brows": r % 6,
+				"face": int(visi[riga % visi.size()]) if not visi.is_empty() else 0}
 		fig.prepara(kit, Fisico.con_massa(Asp.parametri_figura(look, stile), fis), 0.0, TV.avviso())
 		var p := Fermo.new()
 		p.pos = d.pos

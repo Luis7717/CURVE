@@ -11,7 +11,7 @@
 //            (+2 = fascia da capitano: niente uniform nuova, il limite è 16 e sono tutte usate), w = maglia larga (1)
 //            o aderente (0)
 //   corsa  = 0..1 quanto corre (la maglia ondeggia)
-//   occhi_forma = forma degli occhi (0..5 come EYE_SHAPES di src/looks.js)
+//   occhi_forma = forma degli occhi (0..5 come EYE_SHAPES di src/looks.js) + 8 × forma del viso (Aspetto.FACE_SHAPES)
 // Colletto (2026-11-22; prima i tre erano quasi uguali: la V restava dentro il cilindro del collo e la polo era solo
 // una riga): girocollo = bordino tondo; a V = la pelle scende sul petto (V_FONDO) col bordino lungo i lati; polo =
 // colletto rialzato sul collo (anche spostando i vertici, si vede di profilo), due risvolti sul petto, abbottonatura
@@ -177,23 +177,23 @@ const float IRIDE_SU = 0.93;      // occhi: centro dell'iride sopra la palpebra 
 
 // tagli (HAIR di src/hair3d.js): attaccatura, 5 nodi [|az|, el] per taglio (per rasato e cresta: la nuca rasata)
 const vec2 LINEE[85] = vec2[85](
-	vec2(0, 95), vec2(45, 95), vec2(85, 95), vec2(105, 95), vec2(180, 95),
-	vec2(0, 30), vec2(45, 24), vec2(85, 8), vec2(105, 5), vec2(180, -20),
-	vec2(0, 31), vec2(45, 25), vec2(85, 8), vec2(105, 5), vec2(180, -20),
-	vec2(0, 33), vec2(45, 27), vec2(85, 9), vec2(105, 6), vec2(180, -18),
-	vec2(0, 31), vec2(45, 25), vec2(85, 8), vec2(105, 5), vec2(180, -20),
-	vec2(0, 28), vec2(45, 22), vec2(85, 6), vec2(105, 3), vec2(180, -20),
-	vec2(0, 30), vec2(45, 24), vec2(85, 8), vec2(105, 5), vec2(180, -20),
-	vec2(0, 31), vec2(45, 25), vec2(85, 8), vec2(105, 5), vec2(180, -20),
+	vec2(0, 95), vec2(42, 98), vec2(68, 94), vec2(105, 91), vec2(180, 95),
+	vec2(0, 30), vec2(42, 27), vec2(68, 7), vec2(105, 1), vec2(180, -20),
+	vec2(0, 31), vec2(42, 28), vec2(68, 7), vec2(105, 1), vec2(180, -20),
+	vec2(0, 33), vec2(42, 30), vec2(68, 8), vec2(105, 2), vec2(180, -18),
+	vec2(0, 31), vec2(42, 28), vec2(68, 7), vec2(105, 1), vec2(180, -20),
+	vec2(0, 28), vec2(42, 25), vec2(68, 5), vec2(105, -1), vec2(180, -20),
+	vec2(0, 30), vec2(42, 27), vec2(68, 7), vec2(105, 1), vec2(180, -20),
+	vec2(0, 31), vec2(42, 28), vec2(68, 7), vec2(105, 1), vec2(180, -20),
 	vec2(0, 27), vec2(45, 21), vec2(85, 2), vec2(110, -2), vec2(180, -26),
 	vec2(0, 23), vec2(45, 17), vec2(85, -6), vec2(110, -9), vec2(180, -30),
-	vec2(0, 19), vec2(34, 18), vec2(64, -32), vec2(120, -36), vec2(180, -38),
-	vec2(0, 26), vec2(30, 22), vec2(66, -44), vec2(120, -62), vec2(180, -70),
-	vec2(0, 30), vec2(45, 24), vec2(85, 7), vec2(105, 5), vec2(180, -18),
-	vec2(0, 30), vec2(45, 24), vec2(85, 7), vec2(105, 5), vec2(180, -18),
-	vec2(0, 26), vec2(30, 22), vec2(66, -38), vec2(120, -56), vec2(180, -62),
+	vec2(0, 19), vec2(38, 17), vec2(80, -32), vec2(120, -36), vec2(180, -38),
+	vec2(0, 26), vec2(36, 20), vec2(86, -48), vec2(125, -62), vec2(180, -70),
+	vec2(0, 30), vec2(42, 27), vec2(68, 6), vec2(105, 1), vec2(180, -18),
+	vec2(0, 30), vec2(42, 27), vec2(68, 6), vec2(105, 1), vec2(180, -18),
+	vec2(0, 26), vec2(36, 20), vec2(86, -42), vec2(125, -56), vec2(180, -62),
 	vec2(0, 4), vec2(32, 6), vec2(68, -6), vec2(100, -8), vec2(180, -22),
-	vec2(0, 37), vec2(45, 30), vec2(85, 10), vec2(105, 7), vec2(180, -18)
+	vec2(0, 37), vec2(42, 33), vec2(68, 9), vec2(105, 3), vec2(180, -18)
 );
 // 1 = attaccatura morbida, 2 = rasato dipinto (puntini), 6 = rasato + cresta
 const int TIPO_TAGLIO[17] = int[17](0, 2, 1, 1, 1, 1, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);
@@ -215,6 +215,62 @@ const float OCCHIO_SOTTO = 0.57;  // punto più basso della palpebra di sotto (0
 const vec2 SOPR_X = vec2(0.0145, 0.055);
 const vec4 SOPR[6] = vec4[6](vec4(0.021, 0.0032, 0.0015, 0.0045), vec4(0.022, 0.0035, 0.0015, 0.0032), vec4(0.0205, 0.003, 0.0015, 0.006),
 	vec4(0.021, 0.0065, 0.0, 0.0042), vec4(0.0225, 0.0008, 0.0015, 0.0046), vec4(0.0185, 0.0035, 0.0055, 0.0052));
+
+// forme del viso (2026-12-28, Luis: "cambia le forme dei visi"): di quanto la pelle esce (o rientra) lungo la normale,
+// in m. Solo sotto gli occhi: occhi, sopracciglia e attaccatura dei capelli restano dove sono.
+// VISO_A = angolo della mascella, mento, guance, zigomi; VISO_B = larghezza del naso, labbra;
+// VISO_C = punta del naso, dorso del naso, mento largo, sottomento
+const vec4 VISO_A[16] = vec4[16](
+	vec4(0.0000, 0.0000, 0.0000, 0.0000),
+	vec4(0.0050, -0.0010, 0.0060, 0.0020),
+	vec4(0.0095, 0.0040, 0.0020, 0.0010),
+	vec4(-0.0020, 0.0115, -0.0020, 0.0000),
+	vec4(-0.0070, 0.0040, -0.0030, 0.0040),
+	vec4(0.0050, 0.0050, -0.0065, 0.0055),
+	vec4(-0.0045, 0.0000, 0.0025, 0.0050),
+	vec4(-0.0040, 0.0030, -0.0040, 0.0085),
+	vec4(0.0080, -0.0010, 0.0045, 0.0055),
+	vec4(0.0110, 0.0065, 0.0030, 0.0020),
+	vec4(0.0060, -0.0015, 0.0090, 0.0030),
+	vec4(-0.0045, 0.0035, -0.0075, 0.0020),
+	vec4(-0.0010, 0.0100, 0.0000, 0.0000),
+	vec4(0.0010, -0.0060, 0.0010, 0.0000),
+	vec4(0.0000, 0.0020, -0.0010, 0.0010),
+	vec4(-0.0010, 0.0030, -0.0025, 0.0025));
+const vec2 VISO_B[16] = vec2[16](
+	vec2(0.0000, 0.0000),
+	vec2(0.0025, 0.0015),
+	vec2(0.0015, 0.0000),
+	vec2(-0.0010, 0.0000),
+	vec2(-0.0010, 0.0010),
+	vec2(0.0020, 0.0010),
+	vec2(-0.0005, 0.0020),
+	vec2(-0.0010, 0.0000),
+	vec2(0.0035, 0.0015),
+	vec2(0.0020, -0.0005),
+	vec2(0.0020, 0.0015),
+	vec2(-0.0010, -0.0005),
+	vec2(0.0000, 0.0000),
+	vec2(0.0000, 0.0005),
+	vec2(0.0040, 0.0000),
+	vec2(-0.0005, 0.0000));
+const vec4 VISO_C[16] = vec4[16](
+	vec4(0.0000, 0.0000, 0.0000, 0.0000),
+	vec4(0.0000, 0.0000, 0.0000, 0.0020),
+	vec4(0.0000, 0.0000, 0.0020, 0.0000),
+	vec4(0.0000, 0.0000, 0.0000, 0.0000),
+	vec4(0.0000, 0.0000, -0.0020, 0.0000),
+	vec4(0.0000, 0.0010, 0.0000, 0.0000),
+	vec4(-0.0010, 0.0000, -0.0025, 0.0000),
+	vec4(0.0010, 0.0000, -0.0010, 0.0000),
+	vec4(-0.0010, 0.0000, 0.0020, 0.0000),
+	vec4(0.0010, 0.0015, 0.0050, 0.0040),
+	vec4(-0.0010, 0.0000, 0.0010, 0.0060),
+	vec4(0.0015, 0.0015, -0.0010, -0.0020),
+	vec4(0.0000, 0.0005, 0.0055, 0.0010),
+	vec4(0.0000, 0.0000, -0.0030, 0.0010),
+	vec4(0.0055, 0.0030, 0.0000, 0.0000),
+	vec4(0.0025, 0.0055, 0.0000, 0.0000));
 
 varying vec3 riposo;
 varying vec3 normale_riposo;
@@ -379,6 +435,33 @@ float massa_muscoli(vec3 p, float ax, bool braccio) {
 	return m * k;
 }
 
+// spostamento del viso lungo la normale nel punto p della posa di riposo
+float forma_viso(vec3 p) {
+	int f = clamp(int(occhi_forma + 0.5) >> 3, 0, 15);
+	float ey = p.y - viso_proiezione.y;
+	float ax = abs(p.x - viso_proiezione.x);
+	float zf = dot(p.xz, davanti);
+	if (f == 0 || ey > -0.005 || ey < -0.17) {
+		return 0.0;
+	}
+	vec4 a = VISO_A[f];
+	vec2 b = VISO_B[f];
+	vec4 c = VISO_C[f];
+	float davanti_k = sm(0.0, 0.04, zf);
+	// mascella: ai lati sotto le orecchie, dalla bocca al bordo; svanisce verso il collo
+	float mascella = sm(0.015, 0.055, ax) * sm(-0.02, -0.08, ey) * sm(-0.15, -0.115, ey) * sm(-0.045, 0.0, zf);
+	float mento = sm(0.052, 0.008, ax) * sm(-0.09, -0.116, ey) * sm(-0.15, -0.125, ey) * sm(0.03, 0.06, zf);
+	float guance = sm(0.022, 0.05, ax) * sm(-0.015, -0.05, ey) * sm(-0.115, -0.065, ey) * davanti_k;
+	float zigomi = sm(0.03, 0.048, ax) * sm(-0.006, -0.022, ey) * sm(-0.05, -0.034, ey) * davanti_k;
+	float naso = sm(0.005, 0.012, ax) * sm(0.026, 0.017, ax) * sm(-0.03, -0.045, ey) * sm(-0.066, -0.057, ey) * davanti_k;
+	float labbra = sm(0.028, 0.012, ax) * sm(-0.066, -0.073, ey) * sm(-0.094, -0.087, ey) * davanti_k;
+	float punta = sm(0.016, 0.004, ax) * sm(-0.024, -0.04, ey) * sm(-0.058, -0.048, ey) * davanti_k;
+	float dorso = sm(0.013, 0.003, ax) * sm(-0.005, -0.018, ey) * sm(-0.044, -0.028, ey) * davanti_k;
+	float mento_largo = sm(0.01, 0.022, ax) * sm(0.05, 0.034, ax) * sm(-0.088, -0.108, ey) * sm(-0.15, -0.125, ey) * sm(0.02, 0.05, zf);
+	float sottomento = sm(0.05, 0.02, ax) * sm(-0.112, -0.126, ey) * sm(-0.165, -0.145, ey) * sm(0.0, 0.03, zf);
+	return c.x * punta + c.y * dorso + c.z * mento_largo + c.w * sottomento + a.x * mascella + a.y * mento + a.z * guance + a.w * zigomi + b.x * naso + b.y * labbra;
+}
+
 void vertex() {
 	riposo = CUSTOM0.xyz;
 	normale_riposo = CUSTOM1.xyz;
@@ -428,6 +511,9 @@ void vertex() {
 		}
 		off += massa_muscoli(p, ax, braccio);
 		VERTEX += NORMAL * off;
+	}
+	if (stoffa.x < 0.5) {
+		VERTEX += NORMAL * forma_viso(p);   // anche sul collo appena sotto il mento: niente scalino tra testa e collo
 	}
 }
 
@@ -600,9 +686,11 @@ float cute(int s, vec3 l, float rumore) {
 	float az = degrees(atan(l.x, l.z));
 	float A = abs(az);
 	float a = 0.0;
-	float pr = prof(s, az);
+	// attaccatura a peli: ogni pelo comincia un po' più su o più giù (2026-12-28, prima una riga netta sulla fronte)
+	float pr = prof(s, az) + (pelo_hash(vec3(floor(az * 2.5) * 0.01, 0.07, 0.0), 0.4) - 0.5) * 2.6 + sin(az * 0.21 + 1.0) * 0.7;
+	pr = max(pr, -24.0);   // capelli lunghi: niente cute dipinta sul collo (si vedeva una punta scura sotto l'orecchio)
 	if (tipo == 1) {
-		float soft = mix(3.0, 11.0, sm(100.0, 170.0, A));   // sulla nuca la sfumatura è più lunga
+		float soft = mix(mix(5.0, 12.0, sm(35.0, 65.0, A)), 11.0, sm(100.0, 170.0, A));   // sulla nuca la sfumatura è più lunga
 		a = sm(pr - soft, pr + 0.5, el);
 	} else {
 		a = sm(-4.0, 2.0, el - pr) * (0.5 + 0.35 * rumore);
@@ -790,7 +878,7 @@ vec3 viso(vec3 p, vec3 n, float dettaglio, inout float ruvido) {
 // occhio (paintEyeTile di src/body/occhi.js): bulbo, iride, palpebre della forma con ciglia; in sRGB (circa)
 vec4 occhio(vec3 p) {   // rgb = colore, a = quanto è occhio aperto (0 = palpebra)
 	vec3 sk = sqrt(pelle.rgb);
-	int fi = clamp(int(occhi_forma + 0.5), 0, 5);
+	int fi = clamp(int(occhi_forma + 0.5) & 7, 0, 5);
 	vec4 fa = OCCHI_A[fi];
 	vec4 fb = OCCHI_B[fi];
 	// l'apertura del modello in Godot è più alta della finestra misurata (la testa non ha le correzioni del web):

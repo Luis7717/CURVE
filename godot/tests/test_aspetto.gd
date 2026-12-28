@@ -80,6 +80,7 @@ func test_vista_come_il_web() -> bool:
 	A.particolari_attivi = false   # i colori particolari rari sono solo di Godot
 	for c: Array in fx.lookOf:
 		var l := A.lookOf(c[0])
+		l.erase("face")   # forma del viso, solo di Godot (2026-12-28)
 		l.erase("beardColor")   # campo solo di Godot (2026-11-22), il web non ce l'ha
 		check(l == _interi(c[1]), "lookOf(%s) = %s, atteso %s" % [c[0], l, c[1]])
 	A.particolari_attivi = true
@@ -169,4 +170,22 @@ func test_colori_particolari_rari_nei_giocatori_casuali() -> bool:
 	A.particolari_attivi = false
 	eq(A.lookCasuale(99), A.lookFromSeed(99), "senza particolari: come il web")
 	A.particolari_attivi = true
+	return done()
+
+
+# forma del viso (2026-12-28): il campione di un salvataggio vecchio resta com'era, gli altri ne hanno una fissa e varia
+func test_forma_del_viso() -> bool:
+	eq(A.FACE_SHAPES.size(), A.LOOK_N.face, "elenco e numero di opzioni")
+	eq(A.lookOf({"id": 1, "name": "L. Rossi", "look": {"skin": 2, "eyes": 3}}).face, 0, "look salvato senza viso: quello di sempre")
+	eq(A.lookOf({"id": 1, "name": "L. Rossi", "look": {"face": 4}}).face, 4, "viso scelto: resta")
+	var viste := {}
+	for i in 200:
+		var l := A.lookOf({"id": i, "name": "Giocatore %d" % i})
+		eq(l.face, A.lookOf({"id": i, "name": "Giocatore %d" % i}).face, "stesso giocatore, stesso viso")
+		viste[l.face] = true
+	eq(viste.size(), A.FACE_SHAPES.size(), "in 200 giocatori si vedono tutte le forme")
+	for f in A.FACE_SHAPES.size():
+		for e in A.EYE_SHAPES.size():
+			var o := int(A.parametri_figura({"eyes": e, "face": f}).occhi_forma)
+			check((o & 7) == e and (o >> 3) == f, "occhi %d e viso %d nello stesso numero: %d" % [e, f, o])
 	return done()

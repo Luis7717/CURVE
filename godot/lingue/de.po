@@ -5243,3 +5243,48 @@ msgstr "Ihr braucht dieselbe Spielversion und denselben Telefontyp"
 
 msgid "Trova avversario"
 msgstr "Gegner finden"
+
+msgid "Forma del viso"
+msgstr "Gesichtsform"
+
+msgid "Rotondo"
+msgstr "Rund"
+
+msgid "Squadrato"
+msgstr "Kantig"
+
+msgid "Lungo"
+msgstr "Lang"
+
+msgid "A punta"
+msgstr "Spitz"
+
+msgid "Scavato"
+msgstr "Markant"
+
+msgid "A cuore"
+msgstr "Herzförmig"
+
+msgid "A diamante"
+msgstr "Diamant"
+
+msgid "Largo"
+msgstr "Breit"
+
+msgid "Paffuto"
+msgstr "Pausbäckig"
+
+msgid "Magro"
+msgstr "Schmal"
+
+msgid "Mento forte"
+msgstr "Starkes Kinn"
+
+msgid "Mento piccolo"
+msgstr "Kleines Kinn"
+
+msgid "Naso grande"
+msgstr "Große Nase"
+
+msgid "Naso aquilino"
+msgstr "Adlernase"

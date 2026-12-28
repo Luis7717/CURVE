@@ -23,7 +23,7 @@ const vec2 ELASTICO_V = vec2(0.06, 0.14); // TEX_TIE del web
 // netta, ci sono ciocche sottili di colore un po' diverso, i ricci sono grumi con ombre in mezzo.
 const float CIOCCHE = 220.0;      // ciocche intorno alla testa (UV2.x da 0 a 1)
 const float CIOCCHE_VAR = 0.22;   // differenza di colore tra le ciocche
-const float BORDO_ROTTO = 0.05;   // attaccatura: fascia (in UV2.y) dove i capelli si diradano peli per peli
+const float BORDO_ROTTO = 0.1;   // attaccatura: fascia (in UV2.y) dove i capelli si diradano peli per peli
 const float CIOCCHE_BORDO = 700.0; // ... e quanto sono fitti lì (2026-12-28: con 220 il bordo era a dentini)
 const float PUNTA_CUNEO = 0.9;    // ciocche a punta: quanto prima finiscono ai lati della ciocca
 const float FADE_DA = 0.42;       // tagli corti: ai lati e dietro i capelli si diradano da qui (UV2.y) al bordo...
@@ -68,6 +68,13 @@ void fragment() {
 			fade = smoothstep(FADE_LATI, FADE_PIENO, az) * smoothstep(FADE_DA, 0.86, min(v, 0.86));
 		}
 		float dirada = smoothstep(0.86 - BORDO_ROTTO, 0.86, min(v, 0.86));
+		if (taglio == 14.0 && v > 0.74) {   // ogni treccina finisce tonda
+			float x = fract((UV2.x - 0.01) / 0.76 * 12.0) * 2.0 - 1.0;
+			float y = (v - 0.74) / 0.12;
+			if (x * x + y * y > 1.0) {
+				discard;
+			}
+		}
 		if (v > RISVOLTO_V && (taglio == 10.0 || taglio == 11.0 || taglio == 14.0)) {
 			discard;   // capelli che cadono: il risvolto restava come un filo scuro staccato davanti al viso
 		}

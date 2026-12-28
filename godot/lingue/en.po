@@ -5243,3 +5243,48 @@ msgstr "You both need the same game version and the same type of phone"
 
 msgid "Trova avversario"
 msgstr "Find opponent"
+
+msgid "Forma del viso"
+msgstr "Face shape"
+
+msgid "Rotondo"
+msgstr "Round"
+
+msgid "Squadrato"
+msgstr "Square"
+
+msgid "Lungo"
+msgstr "Long"
+
+msgid "A punta"
+msgstr "Pointed"
+
+msgid "Scavato"
+msgstr "Chiselled"
+
+msgid "A cuore"
+msgstr "Heart"
+
+msgid "A diamante"
+msgstr "Diamond"
+
+msgid "Largo"
+msgstr "Wide"
+
+msgid "Paffuto"
+msgstr "Chubby"
+
+msgid "Magro"
+msgstr "Lean"
+
+msgid "Mento forte"
+msgstr "Strong chin"
+
+msgid "Mento piccolo"
+msgstr "Small chin"
+
+msgid "Naso grande"
+msgstr "Big nose"
+
+msgid "Naso aquilino"
+msgstr "Aquiline nose"

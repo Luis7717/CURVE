@@ -5243,3 +5243,48 @@ msgstr "需要相同的游戏版本和相同类型的手机"
 
 msgid "Trova avversario"
 msgstr "寻找对手"
+
+msgid "Forma del viso"
+msgstr "脸型"
+
+msgid "Rotondo"
+msgstr "圆形"
+
+msgid "Squadrato"
+msgstr "方形"
+
+msgid "Lungo"
+msgstr "长形"
+
+msgid "A punta"
+msgstr "尖形"
+
+msgid "Scavato"
+msgstr "棱角分明"
+
+msgid "A cuore"
+msgstr "心形"
+
+msgid "A diamante"
+msgstr "菱形"
+
+msgid "Largo"
+msgstr "宽脸"
+
+msgid "Paffuto"
+msgstr "圆润"
+
+msgid "Magro"
+msgstr "清瘦"
+
+msgid "Mento forte"
+msgstr "宽下巴"
+
+msgid "Mento piccolo"
+msgstr "小下巴"
+
+msgid "Naso grande"
+msgstr "大鼻子"
+
+msgid "Naso aquilino"
+msgstr "鹰钩鼻"

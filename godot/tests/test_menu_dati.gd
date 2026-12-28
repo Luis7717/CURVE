@@ -50,7 +50,9 @@ func test_aspetto_e_stemma_dal_seme_come_il_web() -> bool:
 		eq(D.look_from_seed(int(s.seed)), interi(s.look), "lookFromSeed(%d)" % int(s.seed))
 	for p: Dictionary in fx().players:
 		var pl := {"id": int(p.p.id), "name": p.p.name}
-		eq(D.look_of(pl), interi(p.look), "lookOf(%s)" % str(pl))
+		var l: Dictionary = D.look_of(pl)
+		l.erase("face")   # forma del viso, solo di Godot (2026-12-28)
+		eq(l, interi(p.look), "lookOf(%s)" % str(pl))
 	return done()
 
 

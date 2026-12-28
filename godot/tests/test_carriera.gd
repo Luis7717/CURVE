@@ -39,7 +39,7 @@ static func senza_campi_godot(v: Variant) -> Variant:
 	if v is Dictionary:
 		var o := {}
 		for k: Variant in v:
-			if k != "beardColor":
+			if k != "beardColor" and k != "face":
 				o[k] = senza_campi_godot(v[k])
 		return o
 	if v is Array:

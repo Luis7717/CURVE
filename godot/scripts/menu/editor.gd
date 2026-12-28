@@ -408,6 +408,8 @@ func _pannello() -> void:
 		"face":
 			_riga("Pelle", D.SKINS[l.skin][0])
 			_tinte("look.skin", D.SKINS, l.skin)
+			_riga("Forma del viso", "")
+			_chips("look.face", D.FACE_SHAPES, l.face)
 			_riga("Occhi", "")
 			_chips("look.eyes", D.EYE_SHAPES, l.eyes)
 			_riga("Colore degli occhi", D.EYE_COLORS[l.eyeColor][0])

@@ -5242,3 +5242,48 @@ msgstr "게임 버전과 휴대폰 종류가 같아야 합니다"
 
 msgid "Trova avversario"
 msgstr "상대 찾기"
+
+msgid "Forma del viso"
+msgstr "얼굴형"
+
+msgid "Rotondo"
+msgstr "둥근형"
+
+msgid "Squadrato"
+msgstr "사각형"
+
+msgid "Lungo"
+msgstr "긴 형"
+
+msgid "A punta"
+msgstr "뾰족형"
+
+msgid "Scavato"
+msgstr "각진 광대형"
+
+msgid "A cuore"
+msgstr "하트형"
+
+msgid "A diamante"
+msgstr "다이아몬드형"
+
+msgid "Largo"
+msgstr "넓은 형"
+
+msgid "Paffuto"
+msgstr "통통한 형"
+
+msgid "Magro"
+msgstr "마른 형"
+
+msgid "Mento forte"
+msgstr "강한 턱"
+
+msgid "Mento piccolo"
+msgstr "작은 턱"
+
+msgid "Naso grande"
+msgstr "큰 코"
+
+msgid "Naso aquilino"
+msgstr "매부리코"

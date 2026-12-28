@@ -5243,3 +5243,48 @@ msgstr "É preciso ter a mesma versão do jogo e o mesmo tipo de celular"
 
 msgid "Trova avversario"
 msgstr "Encontrar adversário"
+
+msgid "Forma del viso"
+msgstr "Formato do rosto"
+
+msgid "Rotondo"
+msgstr "Redondo"
+
+msgid "Squadrato"
+msgstr "Quadrado"
+
+msgid "Lungo"
+msgstr "Comprido"
+
+msgid "A punta"
+msgstr "Pontudo"
+
+msgid "Scavato"
+msgstr "Marcado"
+
+msgid "A cuore"
+msgstr "Coração"
+
+msgid "A diamante"
+msgstr "Diamante"
+
+msgid "Largo"
+msgstr "Largo"
+
+msgid "Paffuto"
+msgstr "Bochechudo"
+
+msgid "Magro"
+msgstr "Magro"
+
+msgid "Mento forte"
+msgstr "Queixo forte"
+
+msgid "Mento piccolo"
+msgstr "Queixo pequeno"
+
+msgid "Naso grande"
+msgstr "Nariz grande"
+
+msgid "Naso aquilino"
+msgstr "Nariz aquilino"

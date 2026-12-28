@@ -36,17 +36,47 @@ void fragment() {
 	float az = abs(-180.0 + 360.0 * (UV2.x - 0.01) / 0.76);
 	bool ricci = taglio == 8.0 || taglio == 9.0;
 	bool corti = taglio == 2.0 || taglio == 3.0 || taglio == 7.0;
+	bool extra = UV2.x > 0.8;   // coda e crocchia (l'elastico è a v 0,06-0,14)
+	bool trecce = taglio == 14.0;
+	// verso l'attaccatura le ciocche si accorciano; nei tagli sfumati anche ai lati e dietro
+	float bordo = smoothstep(BORDO_V, BORDO_V - (ricci ? 0.05 : 0.14), v);
+	if (extra) {
+		bordo = smoothstep(0.13, 0.24, v) * smoothstep(1.0, 0.85, v);
+	} else if (taglio == 6.0) {
+		bordo = smoothstep(BORDO_V, 0.6, v);   // cresta: più alta in cima
+	} else if (!ricci && taglio != 10.0 && taglio != 11.0 && taglio != 15.0 && !trecce) {
+		bordo *= 1.0 - smoothstep(40.0, 80.0, az) * smoothstep(0.4, 0.74, v);
+	} else if (!ricci) {
+		bordo = max(bordo, 0.35);
+	}
+	if (trecce) {
+		float x = fract((UV2.x - 0.01) / 0.76 * 12.0) * 2.0 - 1.0;
+		float y = max(0.0, (v - 0.74) / 0.12);
+		bordo = sqrt(max(0.0, 1.0 - y * y - x * x * step(0.001, y)));
+	}
+	if (bordo < alto) {
+		discard;   // qui nessuna ciocca arriva a questo strato: niente conti
+	}
 	float lungo;      // fin dove arriva la ciocca in questo punto (0..1)
 	float tono;
-	if (ricci) {
+	if (trecce) {
+		// treccine: una ogni 30 gradi, tonde, con le maglie a V
+		float x = fract((UV2.x - 0.01) / 0.76 * 12.0) * 2.0 - 1.0;
+		float y = v * 17.0 + abs(x) * 0.8;
+		tono = hash13(vec3(floor((UV2.x - 0.01) / 0.76 * 12.0), floor(y), floor(x + 1.0)));
+		float maglia = abs(fract(y) - 0.5) * 2.0;
+		lungo = sqrt(max(0.0, 1.0 - x * x * 1.35)) * (1.0 - 0.45 * maglia * maglia) * (0.85 + 0.15 * tono);
+	} else if (ricci) {
 		vec3 g = radice * RICCI_K;
 		vec3 gi = floor(g);
 		float d = 9.0;
 		tono = 0.5;
-		for (int z = -1; z <= 1; z++) {
-			for (int y = -1; y <= 1; y++) {
-				for (int x = -1; x <= 1; x++) {
-					vec3 o = gi + vec3(float(x), float(y), float(z));
+		// solo le 8 celle più vicine (erano 27: da vicino costava il triplo)
+		vec3 lato = sign(fract(g) - 0.5);
+		for (int z = 0; z <= 1; z++) {
+			for (int y = 0; y <= 1; y++) {
+				for (int x = 0; x <= 1; x++) {
+					vec3 o = gi + vec3(float(x), float(y), float(z)) * lato;
 					vec3 c = o + 0.2 + 0.6 * vec3(hash13(o), hash13(o + 19.0), hash13(o + 47.0)) - g;
 					float q = dot(c, c);
 					if (q < d) {
@@ -71,20 +101,13 @@ void fragment() {
 		lungo = (0.45 + 0.55 * tono) * (1.0 - r * r);
 	} else {
 		// pettinati: ciocche lunghe che vanno dalla cima al bordo, un po' ondulate
-		float x = UV2.x * PETTINATE_K.x + 0.9 * sin(v * 9.0 + UV2.x * 40.0);
+		float x = UV2.x * PETTINATE_K.x * (extra ? 1.7 : 1.0) + 0.9 * sin(v * 9.0 + UV2.x * 40.0);
 		float cx = floor(x);
 		float y = v * PETTINATE_K.y + hash13(vec3(cx, 1.0, 1.0)) * 5.0;
 		tono = hash13(vec3(cx, floor(y), 2.0));
 		float dentro = abs(fract(x) - 0.5) * 2.0;
 		float punta = fract(y);
 		lungo = (0.4 + 0.6 * tono) * (1.0 - dentro * dentro) * smoothstep(1.0, 0.7, punta) * smoothstep(-0.1, 0.25, punta);
-	}
-	// verso l'attaccatura le ciocche si accorciano; nei tagli sfumati anche ai lati e dietro
-	float bordo = smoothstep(BORDO_V, BORDO_V - (ricci ? 0.05 : 0.14), v);
-	if (!ricci && taglio != 10.0 && taglio != 11.0 && taglio != 15.0) {
-		bordo *= 1.0 - smoothstep(40.0, 80.0, az) * smoothstep(0.4, 0.74, v);
-	} else if (!ricci) {
-		bordo = max(bordo, 0.35);
 	}
 	if (lungo * bordo < alto) {
 		discard;

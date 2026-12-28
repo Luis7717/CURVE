@@ -14,7 +14,7 @@ msgstr ""
 msgid "  ·  Record %d"
 msgstr ""
 
-#: rosa.gd:1476
+#: rosa.gd:1490
 msgid " (fuori ruolo)"
 msgstr ""
 
@@ -38,7 +38,7 @@ msgstr ""
 msgid " k€"
 msgstr ""
 
-#: rosa.gd:1477
+#: rosa.gd:1491
 msgid " · %d anni"
 msgstr ""
 
@@ -54,7 +54,7 @@ msgstr ""
 msgid " · 2ª scelta %s"
 msgstr ""
 
-#: rosa.gd:1472
+#: rosa.gd:1486
 msgid " · INFORTUNATO (%d)"
 msgstr ""
 
@@ -66,7 +66,7 @@ msgstr ""
 msgid " · abbandonata"
 msgstr ""
 
-#: rosa.gd:1474
+#: rosa.gd:1488
 msgid " · energia %d%%"
 msgstr ""
 
@@ -74,7 +74,7 @@ msgstr ""
 msgid " · forza %d"
 msgstr ""
 
-#: rosa.gd:1476
+#: rosa.gd:1490
 msgid " · in campo %s%s"
 msgstr ""
 
@@ -86,7 +86,7 @@ msgstr ""
 msgid " · media %s"
 msgstr ""
 
-#: mercato.gd:303, rosa.gd:1479
+#: mercato.gd:303, rosa.gd:1493
 msgid " · n. %d"
 msgstr ""
 
@@ -110,7 +110,7 @@ msgstr ""
 msgid "%d anni · valore %s"
 msgstr ""
 
-#: editor.gd:425
+#: editor.gd:427
 msgid "%d di %d"
 msgstr ""
 
@@ -126,7 +126,7 @@ msgstr ""
 msgid "%d° su 10"
 msgstr ""
 
-#: editor.gd:507
+#: editor.gd:509
 msgid "%s  ·  cambia"
 msgstr ""
 
@@ -150,7 +150,7 @@ msgstr ""
 msgid "%s convocato in panchina"
 msgstr ""
 
-#: menu_dati.gd:126
+#: menu_dati.gd:127
 msgid "%s crediti"
 msgstr ""
 
@@ -370,12 +370,24 @@ msgstr ""
 msgid "A UN DITO"
 msgstr ""
 
-#: aspetto.gd:47
+#: aspetto.gd:50
 msgid "A V"
 msgstr ""
 
-#: aspetto.gd:27
+#: aspetto.gd:29
+msgid "A cuore"
+msgstr ""
+
+#: aspetto.gd:29
+msgid "A diamante"
+msgstr ""
+
+#: aspetto.gd:30
 msgid "A mandorla"
+msgstr ""
+
+#: aspetto.gd:28
+msgid "A punta"
 msgstr ""
 
 #: aspetto.gd:26
@@ -482,7 +494,7 @@ msgstr ""
 msgid "Accompagna la manovra"
 msgstr ""
 
-#: aspetto.gd:45
+#: aspetto.gd:48
 msgid "Aderente"
 msgstr ""
 
@@ -494,7 +506,7 @@ msgstr ""
 msgid "Afro"
 msgstr ""
 
-#: rosa.gd:1560
+#: rosa.gd:1574
 msgid "Aggiungi"
 msgstr ""
 
@@ -574,7 +586,7 @@ msgstr ""
 msgid "Allarga il gioco e attacca dal mezzo spazio."
 msgstr ""
 
-#: rosa.gd:1567
+#: rosa.gd:1581
 msgid "Alle riserve"
 msgstr ""
 
@@ -602,7 +614,7 @@ msgstr ""
 msgid "Allenati senza rischi"
 msgstr ""
 
-#: aspetto.gd:27
+#: aspetto.gd:30
 msgid "Allungati"
 msgstr ""
 
@@ -610,11 +622,11 @@ msgstr ""
 msgid "Alone"
 msgstr ""
 
-#: editor.gd:653
+#: editor.gd:655
 msgid "Altezza"
 msgstr ""
 
-#: aspetto.gd:50
+#: aspetto.gd:53
 msgid "Alti"
 msgstr ""
 
@@ -642,7 +654,7 @@ msgstr ""
 msgid "Ambiente"
 msgstr ""
 
-#: aspetto.gd:30
+#: aspetto.gd:33
 msgid "Ambra"
 msgstr ""
 
@@ -706,11 +718,11 @@ msgstr ""
 msgid "Angolo sinistro"
 msgstr ""
 
-#: giocatore.gd:92, figura.gd:236
+#: giocatore.gd:94, figura.gd:240
 msgid "Animazioni"
 msgstr ""
 
-#: nuova_carriera.gd:88, rosa.gd:1009, rosa.gd:1650
+#: nuova_carriera.gd:88, rosa.gd:1009, rosa.gd:1664
 msgid "Annulla"
 msgstr ""
 
@@ -746,11 +758,11 @@ msgstr ""
 msgid "Aquila"
 msgstr ""
 
-#: aspetto.gd:38
+#: aspetto.gd:41
 msgid "Arancio"
 msgstr ""
 
-#: aspetto.gd:36
+#: aspetto.gd:39
 msgid "Arcuate"
 msgstr ""
 
@@ -782,11 +794,11 @@ msgstr ""
 msgid "Arretra e poi si inserisce da dietro."
 msgstr ""
 
-#: editor.gd:29, rosa.gd:1528
+#: editor.gd:29, rosa.gd:1542
 msgid "Aspetto"
 msgstr ""
 
-#: editor.gd:822
+#: editor.gd:824
 msgid "Aspetto salvato"
 msgstr ""
 
@@ -802,7 +814,7 @@ msgstr ""
 msgid "Assist di {a}, gol di {n}!"
 msgstr ""
 
-#: aspetto.gd:27
+#: aspetto.gd:30
 msgid "Assonnati"
 msgstr ""
 
@@ -962,19 +974,19 @@ msgstr ""
 msgid "Avvicinati al difensore e tocca Dribbling."
 msgstr ""
 
-#: aspetto.gd:38
+#: aspetto.gd:41
 msgid "Azzurre"
 msgstr ""
 
-#: aspetto.gd:30
+#: aspetto.gd:33
 msgid "Azzurro"
 msgstr ""
 
-#: aspetto.gd:37
+#: aspetto.gd:40
 msgid "Baffi"
 msgstr ""
 
-#: aspetto.gd:37
+#: aspetto.gd:40
 msgid "Baffi e pizzetto"
 msgstr ""
 
@@ -986,7 +998,7 @@ msgstr ""
 msgid "Banda centrale"
 msgstr ""
 
-#: aspetto.gd:48
+#: aspetto.gd:51
 msgid "Banda diagonale"
 msgstr ""
 
@@ -994,15 +1006,15 @@ msgstr ""
 msgid "Bandierina"
 msgstr ""
 
-#: editor.gd:417
+#: editor.gd:419
 msgid "Barba"
 msgstr ""
 
-#: aspetto.gd:37
+#: aspetto.gd:40
 msgid "Barba corta"
 msgstr ""
 
-#: aspetto.gd:37
+#: aspetto.gd:40
 msgid "Barba piena"
 msgstr ""
 
@@ -1010,7 +1022,7 @@ msgstr ""
 msgid "Barra"
 msgstr ""
 
-#: aspetto.gd:50
+#: aspetto.gd:53
 msgid "Bassi"
 msgstr ""
 
@@ -1038,11 +1050,11 @@ msgstr ""
 msgid "Benvenuto"
 msgstr ""
 
-#: aspetto.gd:35
+#: aspetto.gd:38
 msgid "Bianca"
 msgstr ""
 
-#: aspetto.gd:38
+#: aspetto.gd:41
 msgid "Bianche"
 msgstr ""
 
@@ -1058,7 +1070,7 @@ msgstr ""
 msgid "Bilanciato"
 msgstr ""
 
-#: aspetto.gd:35
+#: aspetto.gd:38
 msgid "Bionda"
 msgstr ""
 
@@ -1086,7 +1098,7 @@ msgstr ""
 msgid "Blocco basso e stretto davanti all'area; si pressa solo vicino."
 msgstr ""
 
-#: aspetto.gd:23, aspetto.gd:31, prova_vista.gd:92
+#: aspetto.gd:23, aspetto.gd:34, prova_vista.gd:92
 msgid "Blu"
 msgstr ""
 
@@ -1246,7 +1258,7 @@ msgstr ""
 msgid "Cambi: %d/%d"
 msgstr ""
 
-#: editor.gd:450
+#: editor.gd:452
 msgid "Cambiando ruolo o tipo le statistiche si spostano dove servono: la valutazione resta la stessa."
 msgstr ""
 
@@ -1286,7 +1298,7 @@ msgstr ""
 msgid "Cancella la carriera salvata"
 msgstr ""
 
-#: editor.gd:25, editor.gd:26, capelli.gd:306
+#: editor.gd:25, editor.gd:26, capelli.gd:401
 msgid "Capelli"
 msgstr ""
 
@@ -1338,7 +1350,7 @@ msgstr ""
 msgid "Cassa"
 msgstr ""
 
-#: aspetto.gd:35
+#: aspetto.gd:38
 msgid "Castana"
 msgstr ""
 
@@ -1358,7 +1370,7 @@ msgstr ""
 msgid "Castano scuro"
 msgstr ""
 
-#: editor.gd:685
+#: editor.gd:687
 msgid "Casuale"
 msgstr ""
 
@@ -1402,7 +1414,7 @@ msgstr ""
 msgid "Centromediano"
 msgstr ""
 
-#: rosa.gd:1543
+#: rosa.gd:1557
 msgid "Cerca acquirenti"
 msgstr ""
 
@@ -1490,7 +1502,7 @@ msgstr ""
 msgid "Chiude le linee di passaggio e resta dietro."
 msgstr ""
 
-#: rosa.gd:1486, rosa_scelte.gd:71, statistiche_giocatore.gd:114
+#: rosa.gd:1500, rosa_scelte.gd:71, statistiche_giocatore.gd:114
 msgid "Chiudi"
 msgstr ""
 
@@ -1598,19 +1610,19 @@ msgstr ""
 msgid "Colombia"
 msgstr ""
 
-#: editor.gd:427
+#: editor.gd:429
 msgid "Colore"
 msgstr ""
 
-#: editor.gd:413
+#: editor.gd:415
 msgid "Colore degli occhi"
 msgstr ""
 
-#: editor.gd:422
+#: editor.gd:424
 msgid "Colore della barba"
 msgstr ""
 
-#: editor.gd:455
+#: editor.gd:457
 msgid "Colori presi dalla maglia (%s)."
 msgstr ""
 
@@ -1634,7 +1646,7 @@ msgstr ""
 msgid "Colpo di testa!"
 msgstr ""
 
-#: aspetto.gd:35
+#: aspetto.gd:38
 msgid "Come i capelli"
 msgstr ""
 
@@ -1718,11 +1730,11 @@ msgstr ""
 msgid "Conferma %s"
 msgstr ""
 
-#: pacchetti.gd:326, rosa.gd:1546
+#: pacchetti.gd:326, rosa.gd:1560
 msgid "Conferma +%d"
 msgstr ""
 
-#: editor.gd:770
+#: editor.gd:772
 msgid "Conferma tutto e prosegui"
 msgstr ""
 
@@ -1786,7 +1798,7 @@ msgstr ""
 msgid "Corea del Sud"
 msgstr ""
 
-#: festa_coppa_3d.gd:253, effetti.gd:206
+#: festa_coppa_3d.gd:254, effetti.gd:206
 msgid "Coriandoli"
 msgstr ""
 
@@ -1794,11 +1806,11 @@ msgstr ""
 msgid "Corona"
 msgstr ""
 
-#: figura.gd:201
+#: figura.gd:202
 msgid "Corpo"
 msgstr ""
 
-#: editor.gd:655
+#: editor.gd:657
 msgid "Corporatura"
 msgstr ""
 
@@ -1826,11 +1838,11 @@ msgstr ""
 msgid "Corri %d km"
 msgstr ""
 
-#: aspetto.gd:46
+#: aspetto.gd:49
 msgid "Corte"
 msgstr ""
 
-#: aspetto.gd:26, aspetto.gd:49
+#: aspetto.gd:26, aspetto.gd:52
 msgid "Corti"
 msgstr ""
 
@@ -1954,7 +1966,7 @@ msgstr ""
 msgid "Danimarca"
 msgstr ""
 
-#: aspetto.gd:36
+#: aspetto.gd:39
 msgid "Decise"
 msgstr ""
 
@@ -2050,11 +2062,11 @@ msgstr ""
 msgid "Divisa"
 msgstr ""
 
-#: editor.gd:814
+#: editor.gd:816
 msgid "Divisa salvata"
 msgstr ""
 
-#: editor.gd:661
+#: editor.gd:663
 msgid "Dopo ogni suo gol il campione esulta così, con la telecamera su di lui. Tocca una scelta per vederla; in partita un tocco la salta."
 msgstr ""
 
@@ -2090,7 +2102,7 @@ msgstr ""
 msgid "Dribbling fallito"
 msgstr ""
 
-#: aspetto.gd:36
+#: aspetto.gd:39
 msgid "Dritte"
 msgstr ""
 
@@ -2286,7 +2298,7 @@ msgstr ""
 msgid "Espulso!"
 msgstr ""
 
-#: rosa.gd:1511
+#: rosa.gd:1525
 msgid "Espulso: non si può cambiare"
 msgstr ""
 
@@ -2310,15 +2322,15 @@ msgstr ""
 msgid "Esterno sinistro"
 msgstr ""
 
-#: editor.gd:19, editor.gd:663
+#: editor.gd:19, editor.gd:665
 msgid "Esultanza"
 msgstr ""
 
-#: aspetto.gd:32
+#: aspetto.gd:35
 msgid "Eterocromia azzurro e marrone"
 msgstr ""
 
-#: aspetto.gd:32
+#: aspetto.gd:35
 msgid "Eterocromia verde e nocciola"
 msgstr ""
 
@@ -2550,7 +2562,7 @@ msgstr ""
 msgid "Fisico: tiene palla e aspetta i cross."
 msgstr ""
 
-#: figura.gd:204
+#: figura.gd:205
 msgid "Fix"
 msgstr ""
 
@@ -2558,7 +2570,7 @@ msgstr ""
 msgid "Flash"
 msgstr ""
 
-#: aspetto.gd:36
+#: aspetto.gd:39
 msgid "Folte"
 msgstr ""
 
@@ -2568,6 +2580,10 @@ msgstr ""
 
 #: editor.gd:24
 msgid "Forma"
+msgstr ""
+
+#: editor.gd:411
+msgid "Forma del viso"
 msgstr ""
 
 #: rosa.gd:1076, rosa.gd:1235
@@ -2594,7 +2610,7 @@ msgstr ""
 msgid "Formazioni salvate  ▾"
 msgstr ""
 
-#: editor.gd:590
+#: editor.gd:592
 msgid "Forte: %s · Debole: %s"
 msgstr ""
 
@@ -2606,7 +2622,7 @@ msgstr ""
 msgid "Forza"
 msgstr ""
 
-#: rosa.gd:1645
+#: rosa.gd:1659
 msgid "Forza %d → [font_size=20][color=%s][b]%d[/b][/color][/font_size]"
 msgstr ""
 
@@ -2674,7 +2690,7 @@ msgstr ""
 msgid "Ghana"
 msgstr ""
 
-#: aspetto.gd:38
+#: aspetto.gd:41
 msgid "Gialle"
 msgstr ""
 
@@ -2774,7 +2790,7 @@ msgstr ""
 msgid "Giro e tocco"
 msgstr ""
 
-#: aspetto.gd:47
+#: aspetto.gd:50
 msgid "Girocollo"
 msgstr ""
 
@@ -2786,7 +2802,7 @@ msgstr ""
 msgid "Già al massimo: si può solo scartare"
 msgstr ""
 
-#: rosa.gd:1511
+#: rosa.gd:1525
 msgid "Già uscito: non rientra"
 msgstr ""
 
@@ -2814,7 +2830,7 @@ msgstr ""
 msgid "Grande intervento di {o}!"
 msgstr ""
 
-#: aspetto.gd:27
+#: aspetto.gd:30
 msgid "Grandi"
 msgstr ""
 
@@ -2826,11 +2842,11 @@ msgstr ""
 msgid "Gratis, uno solo: 5 giocatori per partire"
 msgstr ""
 
-#: aspetto.gd:35
+#: aspetto.gd:38
 msgid "Grigia"
 msgstr ""
 
-#: aspetto.gd:21, aspetto.gd:30
+#: aspetto.gd:21, aspetto.gd:33
 msgid "Grigio"
 msgstr ""
 
@@ -2862,7 +2878,7 @@ msgstr ""
 msgid "Hai un avversario alle spalle: tocca Scatto."
 msgstr ""
 
-#: giocatore.gd:227, giocatore.gd:233, festa_coppa_3d.gd:182
+#: giocatore.gd:237, giocatore.gd:243, festa_coppa_3d.gd:182
 msgid "Head"
 msgstr ""
 
@@ -2914,7 +2930,7 @@ msgstr ""
 msgid "IN TRASFERTA"
 msgstr ""
 
-#: editor.gd:558
+#: editor.gd:560
 msgid "Il campione entra in rosa come un giovane forte della Terza Divisione (%s), con l'aspetto che hai scelto."
 msgstr ""
 
@@ -3030,7 +3046,7 @@ msgstr ""
 msgid "In panchina"
 msgstr ""
 
-#: editor.gd:657
+#: editor.gd:659
 msgid "In partita: %s. Alto = più forte di testa (e il portiere copre di più), meno agile; basso = più agile nel dribbling, meno forte di testa e nei contrasti; robusto = più forte nei contrasti, meno veloce; snello = più veloce e resistente, meno forte."
 msgstr ""
 
@@ -3042,7 +3058,7 @@ msgstr ""
 msgid "In un pacchetto: %s"
 msgstr ""
 
-#: rosa.gd:1543
+#: rosa.gd:1557
 msgid "In vendita · togli"
 msgstr ""
 
@@ -3234,8 +3250,12 @@ msgstr ""
 msgid "Lanci lunghi"
 msgstr ""
 
-#: aspetto.gd:45
+#: aspetto.gd:48
 msgid "Larga"
+msgstr ""
+
+#: aspetto.gd:29
+msgid "Largo"
 msgstr ""
 
 #: compiti.gd:106
@@ -3330,7 +3350,7 @@ msgstr ""
 msgid "Lo stemma"
 msgstr ""
 
-#: editor.gd:433
+#: editor.gd:435
 msgid "Lo stile vale per tutta la squadra; i colori sono quelli scelti per la maglia."
 msgstr ""
 
@@ -3350,12 +3370,16 @@ msgstr ""
 msgid "Log salvato"
 msgstr ""
 
-#: aspetto.gd:46
+#: aspetto.gd:49
 msgid "Lunghe"
 msgstr ""
 
-#: aspetto.gd:26, aspetto.gd:49
+#: aspetto.gd:26, aspetto.gd:52
 msgid "Lunghi"
+msgstr ""
+
+#: aspetto.gd:28
+msgid "Lungo"
 msgstr ""
 
 #: stemma_dati.gd:53
@@ -3380,6 +3404,10 @@ msgstr ""
 
 #: editor.gd:22
 msgid "Maglia"
+msgstr ""
+
+#: aspetto.gd:29
+msgid "Magro"
 msgstr ""
 
 #: nazioni.gd:23
@@ -3430,11 +3458,11 @@ msgstr ""
 msgid "Marocco"
 msgstr ""
 
-#: aspetto.gd:30
+#: aspetto.gd:33
 msgid "Marrone"
 msgstr ""
 
-#: aspetto.gd:30
+#: aspetto.gd:33
 msgid "Marrone scuro"
 msgstr ""
 
@@ -3462,6 +3490,14 @@ msgstr ""
 msgid "Menlo"
 msgstr ""
 
+#: aspetto.gd:29
+msgid "Mento forte"
+msgstr ""
+
+#: aspetto.gd:29
+msgid "Mento piccolo"
+msgstr ""
+
 #: hub.gd:89, mercato.gd:29
 msgid "Mercato"
 msgstr ""
@@ -3482,7 +3518,7 @@ msgstr ""
 msgid "Metà classifica (primi 5)"
 msgstr ""
 
-#: aspetto.gd:48, stemma_dati.gd:35
+#: aspetto.gd:51, stemma_dati.gd:35
 msgid "Metà e metà"
 msgstr ""
 
@@ -3514,7 +3550,7 @@ msgstr ""
 msgid "Mirino"
 msgstr ""
 
-#: giocatore.gd:66, figura.gd:209
+#: giocatore.gd:68, figura.gd:210
 msgid "Modello"
 msgstr ""
 
@@ -3542,11 +3578,19 @@ msgstr ""
 msgid "NOME DELLA TUA SQUADRA"
 msgstr ""
 
-#: aspetto.gd:36
+#: aspetto.gd:29
+msgid "Naso aquilino"
+msgstr ""
+
+#: aspetto.gd:29
+msgid "Naso grande"
+msgstr ""
+
+#: aspetto.gd:39
 msgid "Naturali"
 msgstr ""
 
-#: editor.gd:496, editor.gd:632
+#: editor.gd:498, editor.gd:634
 msgid "Nazionalità"
 msgstr ""
 
@@ -3558,15 +3602,15 @@ msgstr ""
 msgid "Nella tua squadra cresce solo il tuo [b]campione[/b], giocando. Gli altri si migliorano coi [b]doppioni[/b] dei pacchetti."
 msgstr ""
 
-#: rosa.gd:1554
+#: rosa.gd:1568
 msgid "Nelle riserve"
 msgstr ""
 
-#: aspetto.gd:35
+#: aspetto.gd:38
 msgid "Nera"
 msgstr ""
 
-#: aspetto.gd:38
+#: aspetto.gd:41
 msgid "Nere"
 msgstr ""
 
@@ -3598,7 +3642,7 @@ msgstr ""
 msgid "Nessun report. In partita: pausa → Report."
 msgstr ""
 
-#: aspetto.gd:37
+#: aspetto.gd:40
 msgid "Nessuna"
 msgstr ""
 
@@ -3646,11 +3690,11 @@ msgstr ""
 msgid "Nigeria"
 msgstr ""
 
-#: aspetto.gd:30
+#: aspetto.gd:33
 msgid "Nocciola"
 msgstr ""
 
-#: editor.gd:25, editor.gd:482
+#: editor.gd:25, editor.gd:484
 msgid "Nome"
 msgstr ""
 
@@ -3698,7 +3742,7 @@ msgstr ""
 msgid "Numeri della partita"
 msgstr ""
 
-#: editor.gd:535
+#: editor.gd:537
 msgid "Numero di maglia"
 msgstr ""
 
@@ -3754,7 +3798,7 @@ msgstr ""
 msgid "Occasione per {n}, respinta da {o}!"
 msgstr ""
 
-#: editor.gd:411
+#: editor.gd:413
 msgid "Occhi"
 msgstr ""
 
@@ -3846,7 +3890,7 @@ msgstr ""
 msgid "Olivastra"
 msgstr ""
 
-#: aspetto.gd:37
+#: aspetto.gd:40
 msgid "Ombra"
 msgstr ""
 
@@ -3854,7 +3898,7 @@ msgstr ""
 msgid "Onda"
 msgstr ""
 
-#: editor.gd:462, tema_menu.gd:177
+#: editor.gd:464, tema_menu.gd:177
 msgid "Opzione"
 msgstr ""
 
@@ -3878,7 +3922,7 @@ msgstr ""
 msgid "Ottieni la promozione"
 msgstr ""
 
-#: stemma_dati.gd:16
+#: aspetto.gd:28, stemma_dati.gd:16
 msgid "Ovale"
 msgstr ""
 
@@ -3956,6 +4000,10 @@ msgstr ""
 
 #: pacchetti.gd:225
 msgid "Pacchetto sconosciuto"
+msgstr ""
+
+#: aspetto.gd:29
+msgid "Paffuto"
 msgstr ""
 
 #: statistiche.gd:52
@@ -4122,7 +4170,7 @@ msgstr ""
 msgid "Pioggia"
 msgstr ""
 
-#: aspetto.gd:37
+#: aspetto.gd:40
 msgid "Pizzetto"
 msgstr ""
 
@@ -4134,7 +4182,7 @@ msgstr ""
 msgid "Polisportiva"
 msgstr ""
 
-#: aspetto.gd:47
+#: aspetto.gd:50
 msgid "Polo"
 msgstr ""
 
@@ -4342,7 +4390,7 @@ msgstr ""
 msgid "Promozione (primi 2 posti)"
 msgstr ""
 
-#: editor.gd:771
+#: editor.gd:773
 msgid "Prosegui"
 msgstr ""
 
@@ -4794,7 +4842,7 @@ msgstr ""
 msgid "Riflessi"
 msgstr ""
 
-#: editor.gd:497, mercato.gd:129, tema_menu.gd:187
+#: editor.gd:499, mercato.gd:129, tema_menu.gd:187
 msgid "Riga"
 msgstr ""
 
@@ -4806,11 +4854,11 @@ msgstr ""
 msgid "Righe"
 msgstr ""
 
-#: aspetto.gd:48, stemma_dati.gd:29
+#: aspetto.gd:51, stemma_dati.gd:29
 msgid "Righe orizzontali"
 msgstr ""
 
-#: aspetto.gd:48, stemma_dati.gd:28
+#: aspetto.gd:51, stemma_dati.gd:28
 msgid "Righe verticali"
 msgstr ""
 
@@ -4842,7 +4890,7 @@ msgstr ""
 msgid "Ripiegamento difensivo"
 msgstr ""
 
-#: aspetto.gd:50
+#: aspetto.gd:53
 msgid "Ripiegati"
 msgstr ""
 
@@ -4922,7 +4970,7 @@ msgstr ""
 msgid "Riprova: qui tocca <b>Scatto</b>."
 msgstr ""
 
-#: rosa.gd:1624, tema_menu.gd:213
+#: rosa.gd:1638, tema_menu.gd:213
 msgid "Riquadro"
 msgstr ""
 
@@ -4950,7 +4998,7 @@ msgstr ""
 msgid "Robur"
 msgstr ""
 
-#: fisico.gd:21
+#: aspetto.gd:29, fisico.gd:21
 msgid "Robusto"
 msgstr ""
 
@@ -5002,11 +5050,11 @@ msgstr ""
 msgid "Rosata"
 msgstr ""
 
-#: aspetto.gd:35
+#: aspetto.gd:38
 msgid "Rossa"
 msgstr ""
 
-#: aspetto.gd:38
+#: aspetto.gd:41
 msgid "Rosse"
 msgstr ""
 
@@ -5014,7 +5062,7 @@ msgstr ""
 msgid "Rossi"
 msgstr ""
 
-#: aspetto.gd:21, aspetto.gd:31
+#: aspetto.gd:21, aspetto.gd:34
 msgid "Rosso"
 msgstr ""
 
@@ -5030,11 +5078,15 @@ msgstr ""
 msgid "Rosso ramato"
 msgstr ""
 
+#: aspetto.gd:28
+msgid "Rotondo"
+msgstr ""
+
 #: gioco.gd:118
 msgid "Rovesciata!"
 msgstr ""
 
-#: editor.gd:21, editor.gd:529
+#: editor.gd:21, editor.gd:531
 msgid "Ruolo"
 msgstr ""
 
@@ -5126,7 +5178,7 @@ msgstr ""
 msgid "Saluto militare"
 msgstr ""
 
-#: editor.gd:768
+#: editor.gd:770
 msgid "Salva"
 msgstr ""
 
@@ -5158,7 +5210,7 @@ msgstr ""
 msgid "Scacchi"
 msgstr ""
 
-#: rosa.gd:1653
+#: rosa.gd:1667
 msgid "Scambia"
 msgstr ""
 
@@ -5166,15 +5218,15 @@ msgstr ""
 msgid "Scarica il log"
 msgstr ""
 
-#: editor.gd:26, editor.gd:430
+#: editor.gd:26, editor.gd:432
 msgid "Scarpe"
 msgstr ""
 
-#: editor.gd:438
+#: editor.gd:440
 msgid "Scarpe del campione"
 msgstr ""
 
-#: pacchetti.gd:326, rosa.gd:1546
+#: pacchetti.gd:326, rosa.gd:1560
 msgid "Scarta +%d"
 msgstr ""
 
@@ -5196,6 +5248,10 @@ msgstr ""
 
 #: gioco.gd:780
 msgid "Scatto!"
+msgstr ""
+
+#: aspetto.gd:28
+msgid "Scavato"
 msgstr ""
 
 #: guida.gd:68
@@ -5366,7 +5422,7 @@ msgstr ""
 msgid "Senegal"
 msgstr ""
 
-#: aspetto.gd:46
+#: aspetto.gd:49
 msgid "Senza maniche"
 msgstr ""
 
@@ -5538,7 +5594,7 @@ msgstr ""
 msgid "Sombrero"
 msgstr ""
 
-#: editor.gd:415
+#: editor.gd:417
 msgid "Sopracciglia"
 msgstr ""
 
@@ -5546,11 +5602,11 @@ msgstr ""
 msgid "Sostiene la manovra più che attaccare o difendere."
 msgstr ""
 
-#: rosa.gd:1653
+#: rosa.gd:1667
 msgid "Sostituisci"
 msgstr ""
 
-#: aspetto.gd:27, aspetto.gd:36
+#: aspetto.gd:30, aspetto.gd:39
 msgid "Sottili"
 msgstr ""
 
@@ -5614,6 +5670,10 @@ msgstr ""
 msgid "Squadra non valida"
 msgstr ""
 
+#: aspetto.gd:28
+msgid "Squadrato"
+msgstr ""
+
 #: compiti.gd:48
 msgid "Sta ancora più avanti e difende meno."
 msgstr ""
@@ -5646,7 +5706,7 @@ msgstr ""
 msgid "Stati Uniti"
 msgstr ""
 
-#: mercato.gd:100, pacchetti.gd:330, rosa.gd:1526
+#: mercato.gd:100, pacchetti.gd:330, rosa.gd:1540
 msgid "Statistiche"
 msgstr ""
 
@@ -5658,7 +5718,7 @@ msgstr ""
 msgid "Stemma"
 msgstr ""
 
-#: editor.gd:811
+#: editor.gd:813
 msgid "Stemma salvato"
 msgstr ""
 
@@ -5778,7 +5838,7 @@ msgstr ""
 msgid "Taglia al centro e si inserisce in area."
 msgstr ""
 
-#: editor.gd:425
+#: editor.gd:427
 msgid "Taglio"
 msgstr ""
 
@@ -5834,7 +5894,7 @@ msgstr ""
 msgid "Terzino sinistro"
 msgstr ""
 
-#: capelli.gd:302
+#: capelli.gd:397
 msgid "Testa"
 msgstr ""
 
@@ -5866,11 +5926,11 @@ msgstr ""
 msgid "Tile"
 msgstr ""
 
-#: aspetto.gd:48, stemma_dati.gd:27
+#: aspetto.gd:51, stemma_dati.gd:27
 msgid "Tinta unita"
 msgstr ""
 
-#: editor.gd:568
+#: editor.gd:570
 msgid "Tipo di giocatore"
 msgstr ""
 
@@ -5962,7 +6022,7 @@ msgstr ""
 msgid "Tolto dalla vendita"
 msgstr ""
 
-#: aspetto.gd:27
+#: aspetto.gd:30
 msgid "Tondi"
 msgstr ""
 
@@ -6026,7 +6086,7 @@ msgstr ""
 msgid "Trascina uno della panchina su un titolare per il cambio: restano %d cambi su %d."
 msgstr ""
 
-#: rosa.gd:1511
+#: rosa.gd:1525
 msgid "Trascinalo su un altro per scambiarli"
 msgstr ""
 
@@ -6238,7 +6298,7 @@ msgstr ""
 msgid "Velocità massima"
 msgstr ""
 
-#: aspetto.gd:23, aspetto.gd:30
+#: aspetto.gd:23, aspetto.gd:33
 msgid "Verde"
 msgstr ""
 
@@ -6346,7 +6406,7 @@ msgstr ""
 msgid "Vinci una partita"
 msgstr ""
 
-#: aspetto.gd:23, aspetto.gd:31
+#: aspetto.gd:23, aspetto.gd:34
 msgid "Viola"
 msgstr ""
 
@@ -6502,7 +6562,7 @@ msgstr ""
 msgid "[font_size=13]Forza squadra [/font_size][font_size=20][color=#ffd93d][b]%d[/b][/color][/font_size]"
 msgstr ""
 
-#: aspetto.gd:256
+#: aspetto.gd:264
 msgid "^.*\\.\\s*"
 msgstr ""
 
@@ -6534,7 +6594,7 @@ msgstr ""
 msgid "color:a"
 msgstr ""
 
-#: editor.gd:462
+#: editor.gd:464
 msgid "crest."
 msgstr ""
 
@@ -6682,7 +6742,7 @@ msgstr ""
 msgid "squadra %d"
 msgstr ""
 
-#: editor.gd:436
+#: editor.gd:438
 msgid "style."
 msgstr ""
 

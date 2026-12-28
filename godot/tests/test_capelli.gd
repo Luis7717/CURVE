@@ -10,7 +10,7 @@ const Viso := preload("res://scripts/partita/viso.gd")
 const Giocatore := preload("res://scripts/giocatore.gd")
 const Asp := preload("res://scripts/carriera/aspetto.gd")
 const KIT := {"maglia": Color.RED, "calzoncini": Color.WHITE, "calzettoni": Color.RED, "bordino": Color.WHITE}
-const MAX_TRIANGOLI := 1800     # capelli di un giocatore
+const MAX_TRIANGOLI := 3600   # 1800 fino al 2026-12-28: contorno a segmenti (Luis: "ancora spigolosi")
 
 
 func nuova(look: Dictionary = {}) -> Node3D:
@@ -240,7 +240,7 @@ func test_ciocche_attaccate_alla_testa() -> bool:
 		if m == null:
 			continue
 		var a := m.surface_get_arrays(0)
-		check((a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() % Capelli.STRATI == 0, "taglio %d: strati completi" % h)
+		check((a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() % Capelli.strati_di(h) == 0, "taglio %d: strati completi" % h)
 		check(float(Capelli.CIOCCHE_ALTE[h]) <= 0.2, "taglio %d: ciocche non staccate dalla testa" % h)
 	f.free()
 	return done()

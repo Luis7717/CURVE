@@ -222,6 +222,7 @@ func _ambiente() -> void:
 	faro.light_energy = 1.5
 	faro.shadow_enabled = true
 	faro.directional_shadow_max_distance = 30.0
+	faro.shadow_blur = 0.5   # niente ombre a puntini
 	add_child(faro)
 	faro.look_at_from_position(Coord.a_godot(POSTO.x + 6.0, POSTO.y - 14.0) + Vector3(0, 18, 0), Coord.a_godot(POSTO.x, POSTO.y), Vector3.UP)
 	# luci di festa ai lati (calda e fredda), fanno brillare la coppa

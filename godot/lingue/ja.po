@@ -5243,3 +5243,48 @@ msgstr "同じバージョンのゲームと同じ種類の端末が必要です
 
 msgid "Trova avversario"
 msgstr "対戦相手を探す"
+
+msgid "Forma del viso"
+msgstr "顔の形"
+
+msgid "Rotondo"
+msgstr "丸型"
+
+msgid "Squadrato"
+msgstr "四角型"
+
+msgid "Lungo"
+msgstr "面長"
+
+msgid "A punta"
+msgstr "逆三角"
+
+msgid "Scavato"
+msgstr "彫り深め"
+
+msgid "A cuore"
+msgstr "ハート型"
+
+msgid "A diamante"
+msgstr "ひし形"
+
+msgid "Largo"
+msgstr "幅広"
+
+msgid "Paffuto"
+msgstr "ふっくら"
+
+msgid "Magro"
+msgstr "ほっそり"
+
+msgid "Mento forte"
+msgstr "大きいあご"
+
+msgid "Mento piccolo"
+msgstr "小さいあご"
+
+msgid "Naso grande"
+msgstr "大きい鼻"
+
+msgid "Naso aquilino"
+msgstr "わし鼻"
