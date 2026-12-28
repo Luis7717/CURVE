@@ -115,7 +115,7 @@ const vec2 BEARD_UNDER = vec2(0.012, 0.034);   // m: sotto il mento la barba sfu
 const vec2 BEARD_UNDER_PIENA = vec2(0.03, 0.065); // barba piena: scende sul collo
 // barbe 1..6 (2026-11-22): x = quanti peli (1 = fitta, meno = si vede la pelle in mezzo), y = copertura massima
 const vec2 BARBA_PELO[6] = vec2[6](vec2(0.5, 0.6), vec2(1.0, 0.95), vec2(1.0, 0.95), vec2(1.0, 0.95), vec2(0.62, 0.8), vec2(1.0, 1.0));
-const vec2 LASH = vec2(0.0024, 0.75);          // linea delle ciglia: larghezza (m), intensità
+const vec2 LASH = vec2(0.0024, 0.3);          // linea delle ciglia: larghezza (m), intensità
 // maschere del viso (tools/make-godot-tex.mjs): zona FACE_CROP del web, celle 4 × 2
 const vec4 FACE_CROP = vec4(200.0, 150.0, 240.0, 260.0);
 const vec2 MASCHERE = vec2(960.0, 520.0);
@@ -167,13 +167,13 @@ const float IRIDE_BORDO = 0.7;
 const vec3 PALPEBRA_COLORE = vec3(0.95, 0.9, 0.88);   // palpebre: pelle appena più scura e rosata (prima 0,74: macchia grigia sotto l'occhio)     // occhi: anello scuro sul bordo dell'iride
 const float OMBRA_PALPEBRA = 0.45; // occhi: ombra della palpebra di sopra sul bulbo (prima 0,3)
 const float CIGLIA_ESTERNO = 0.7;  // occhi: ciglia più spesse verso l'angolo esterno (mm in più)
-const float CONTORNO_PELLE = 0.45;
+const float CONTORNO_PELLE = 0.22;
 const float SPECULAR_MAT = 0.35;  // riflesso del materiale (fragment e light)
 const vec3 PELLE_WRAP = vec3(0.45, 0.22, 0.16);   // pelle: di quanto la luce gira oltre il confine d'ombra (r, g, b)
 const vec3 PELLE_ROSSO = vec3(0.1, 0.025, 0.01);  // pelle: rosso sul confine d'ombra // il bordo chiaro (contorno) sul viso è più tenue: la pelle sembrava di plastica
 const float ADERENTE_MUSCOLI = 9.0; // maglia aderente: scurimento per metro di valle (al massimo 0,2)
 const float IRIDE_K = 1.32;       // occhi: iride più grande del web (la finestra misurata qui è più piccola)
-const float IRIDE_SU = 0.1;       // occhi: iride al centro dell'apertura, un filo in alto (sguardo dritto, non in basso)
+const float IRIDE_SU = 0.93;      // occhi: centro dell'iride sopra la palpebra di sotto (in raggi dell'iride)
 
 // tagli (HAIR di src/hair3d.js): attaccatura, 5 nodi [|az|, el] per taglio (per rasato e cresta: la nuca rasata)
 const vec2 LINEE[85] = vec2[85](
@@ -199,11 +199,22 @@ const vec2 LINEE[85] = vec2[85](
 const int TIPO_TAGLIO[17] = int[17](0, 2, 1, 1, 1, 1, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);
 const vec3 STRIP = vec3(17.0, 34.0, 200.0);   // cresta: semilarghezza (gradi), da, a (ph)
 // forme degli occhi (EYE_FORMS di src/body/occhi.js): (ci, co, yi, yo), (hu, hl, a, pu), (iride, piega)
-const vec4 OCCHI_A[6] = vec4[6](vec4(0.8, 0.82, -0.12, 0.02), vec4(0.95, 1.0, -0.42, 0.5), vec4(0.78, 0.8, -0.05, 0.05),
-	vec4(1.08, 1.08, -0.12, 0.0), vec4(1.12, 1.15, -0.05, 0.08), vec4(0.95, 0.95, -0.3, -0.36));
-const vec4 OCCHI_B[6] = vec4[6](vec4(1.35, 1.3, 0.42, 0.5), vec4(0.78, 0.62, 1.05, 0.4), vec4(0.4, 0.34, 0.8, 0.5),
-	vec4(1.45, 1.45, 0.5, 0.5), vec4(0.56, 0.5, 0.5, 0.5), vec4(0.28, 0.95, 0.55, 0.55));
-const vec2 OCCHI_C[6] = vec2[6](vec2(0.92, 0.0), vec2(0.86, 0.0), vec2(0.86, 0.25), vec2(1.2, 0.0), vec2(0.86, 0.0), vec2(0.92, 0.4));
+// rifatte il 2026-12-28 (Luis, "le forme degli occhi sono irrealistiche"): prima l'apertura era alta quasi il doppio di
+// un occhio vero e l'iride si vedeva tutta (sguardo sgranato). Misure vere: apertura ~30 × 10 mm, iride 12 mm coperta
+// di 1-2 mm dalla palpebra di sopra e appoggiata a quella di sotto, punto più alto un po' verso il naso, più basso un po'
+// in fuori, angolo esterno appena più alto. pu = dove sta il punto più alto (0 = naso)
+const vec4 OCCHI_A[6] = vec4[6](vec4(0.9, 0.92, -0.12, 0.06), vec4(0.96, 1.0, -0.24, 0.26), vec4(0.92, 0.96, -0.1, 0.1),
+	vec4(0.98, 1.0, -0.12, 0.08), vec4(1.0, 1.06, -0.1, 0.16), vec4(0.95, 0.97, -0.06, -0.12));
+const vec4 OCCHI_B[6] = vec4[6](vec4(0.98, 0.7, 0.6, 0.45), vec4(0.84, 0.52, 0.78, 0.42), vec4(0.62, 0.44, 0.7, 0.45),
+	vec4(1.12, 0.76, 0.6, 0.46), vec4(0.78, 0.5, 0.7, 0.45), vec4(0.6, 0.64, 0.6, 0.52));
+const vec2 OCCHI_C[6] = vec2[6](vec2(0.74, 0.4), vec2(0.73, 0.3), vec2(0.72, 0.25), vec2(0.76, 0.45), vec2(0.73, 0.35), vec2(0.74, 0.6));
+const float OCCHIO_SOTTO = 0.57;  // punto più basso della palpebra di sotto (0 = naso, 1 = angolo esterno)
+
+// sopracciglia (BROWS), rifatte il 2026-12-28: prima erano una macchia troppo in alto e più spessa in fuori. Dal naso
+// (ex SOPR_X.x) alla tempia (SOPR_X.y): (altezza dall'occhio dalla parte del naso, arco, quanto sale in fuori, spessore), m
+const vec2 SOPR_X = vec2(0.0145, 0.055);
+const vec4 SOPR[6] = vec4[6](vec4(0.021, 0.0032, 0.0015, 0.0045), vec4(0.022, 0.0035, 0.0015, 0.0032), vec4(0.0205, 0.003, 0.0015, 0.006),
+	vec4(0.021, 0.0065, 0.0, 0.0042), vec4(0.0225, 0.0008, 0.0015, 0.0046), vec4(0.0185, 0.0035, 0.0055, 0.0052));
 
 varying vec3 riposo;
 varying vec3 normale_riposo;
@@ -591,7 +602,7 @@ float cute(int s, vec3 l, float rumore) {
 	float a = 0.0;
 	float pr = prof(s, az);
 	if (tipo == 1) {
-		float soft = mix(5.0, 11.0, sm(100.0, 170.0, A));   // sulla nuca la sfumatura è più lunga
+		float soft = mix(3.0, 11.0, sm(100.0, 170.0, A));   // sulla nuca la sfumatura è più lunga
 		a = sm(pr - soft, pr + 0.5, el);
 	} else {
 		a = sm(-4.0, 2.0, el - pr) * (0.5 + 0.35 * rumore);
@@ -605,7 +616,7 @@ float cute(int s, vec3 l, float rumore) {
 		}
 		a = max(a, sm(STRIP.x + 3.0, STRIP.x - 3.0, abs(w)) * sm(STRIP.y - 4.0, STRIP.y + 2.0, ph) * sm(STRIP.z + 4.0, STRIP.z - 2.0, ph));
 	}
-	return a;
+	return a * (0.75 + 0.25 * rumore);
 }
 
 // sfumatura ai lati dei tagli corti (Luis 2026-12-03, come nelle foto vere): stessa di shaders/capelli.gdshader, così
@@ -633,6 +644,24 @@ vec4 maschera(int k, vec2 uv) {
 
 float gauss(float d2, float r) {
 	return exp(-d2 / (r * r));
+}
+
+// quanto è sopracciglio il punto (ex, ey dal centro degli occhi): spesso verso il naso, a punta verso la tempia, peli
+// inclinati (dritti in su dalla parte del naso, sdraiati in fuori)
+float sopracciglio(int tipo, float ex, float ey, float dettaglio) {
+	vec4 s = SOPR[tipo];
+	float t = (ex - SOPR_X.x) / (SOPR_X.y - SOPR_X.x);
+	if (t < -0.12 || t > 1.05) {
+		return 0.0;
+	}
+	float mezzo = s.x + s.z * t + s.y * sin(3.14159 * pow(clamp(t, 0.0, 1.0), 1.35)) - 0.003 * t * t;
+	float largo = s.w * mix(1.0, 0.42, sm(0.5, 1.0, t)) * sm(-0.12, 0.12, t);
+	float d = (ey - mezzo) / max(largo, 1e-4);
+	float x = ex * 1500.0 - (ey - mezzo) * 1500.0 * mix(0.25, 1.6, clamp(t, 0.0, 1.0));
+	float pelo = pelo_hash(vec3(floor(x) * 0.01, 0.03, float(tipo) * 0.01), 0.5);
+	float riga = 1.0 - abs(fract(x) - 0.5) * 2.0;
+	float peli = mix(0.8, sm(0.0, 0.55, riga + 0.35 * pelo), dettaglio);
+	return sm(1.0 + 0.35 * (pelo - 0.5) * dettaglio, 0.35, abs(d)) * peli * sm(-0.12, 0.16, t) * sm(1.05, 0.88, t) * 0.92;
 }
 
 // testa: pelle con i toni, ciglia, barba, sopracciglia, labbra, cute dei capelli (repaintHead di src/body/testa.js).
@@ -727,14 +756,12 @@ vec3 viso(vec3 p, vec3 n, float dettaglio, inout float ruvido) {
 	// sopracciglia e labbra: solo davanti
 	if (nf > -0.15 && l.z > -0.02) {
 		float k = sm(-0.15, 0.25, nf);
-		vec4 s = maschera(clamp(int(stile2.z + 0.5), 0, 5), uv);
+		float sop = sopracciglio(clamp(int(stile2.z + 0.5), 0, 5), ex, ey, dettaglio);
 		vec3 bc = hc * (dot(hc, vec3(0.299, 0.587, 0.114)) > 0.6 ? 0.58 : 0.8);
 		if (sopracciglia.a > 0.5) {
 			bc = sqrt(sopracciglia.rgb);
 		}
-		// peli delle sopracciglia (2026-12-03): da vicino la macchia si rompe in peli, più radi verso il bordo
-		float pel = mix(1.0, sm(0.15, 0.75, pelo_hash(p * vec3(1.0, 0.45, 1.0), 0.61) * 0.6 + s.g * 0.7), dettaglio);
-		col = mix(col, mix(bc, hc * 0.55, s.b) * (0.9 + 0.2 * pelo_hash(p, 0.23) * dettaglio), s.g * k * pel);
+		col = mix(col, bc * (0.9 + 0.2 * pelo_hash(p, 0.23) * dettaglio), sop * k);
 		vec4 lb = maschera(6, uv);
 		// labbra: colore meno acceso, il labbro di sotto prende luce in alto, angoli più scuri
 		vec3 labbro = sk * vec3(0.88, 0.64, 0.62);
@@ -749,7 +776,11 @@ vec3 viso(vec3 p, vec3 n, float dettaglio, inout float ruvido) {
 	int taglio = clamp(int(stile2.x + 0.5), 0, 16);
 	if (taglio > 0) {
 		float a = cute(taglio, l, mix(0.5, grana(p), dettaglio));
-		vec3 tinta_cute = mix(hc * 0.85, mix(sk * 0.93, hc, 0.28), fade_cute(taglio, l));
+		// le orecchie restano pelle
+		a *= 1.0 - sm(viso_naso_orecchie.y + 0.001, viso_naso_orecchie.y + 0.006, abs(p.x)) * sm(0.04, 0.03, ey) * sm(-0.055, -0.045, p.z - viso_naso_orecchie.z);
+		// capelli più chiari della pelle: alla radice sono scuri (prima una fascia chiara sulla fronte)
+		float piu_chiari = sm(0.0, 0.25, dot(hc - sk, vec3(0.299, 0.587, 0.114)));
+		vec3 tinta_cute = mix(hc * mix(0.85, 0.6, piu_chiari), mix(sk * 0.93, hc, 0.28), fade_cute(taglio, l));
 		col = mix(col, tinta_cute, a);
 		ruvido = mix(ruvido, 0.85, a);
 	}
@@ -770,7 +801,9 @@ vec4 occhio(vec3 p) {   // rgb = colore, a = quanto è occhio aperto (0 = palpeb
 	float H = occhio_finestra.w;
 	float x = (abs(p.x) - occhio_f.x) * 1000.0 - occhio_finestra.x;
 	float y = (p.y - occhio_f.y) * 1000.0 - occhio_finestra.y;
-	vec3 lid = sk * PALPEBRA_COLORE;
+	// la palpebra è pelle del viso come quella intorno (prima un colore a parte: macchie sotto l'occhio)
+	float rv = 0.6;
+	vec3 lid = viso(p, normalize(normale_riposo), 0.0, rv);
 	vec3 c = lid;
 	// palpebre alla colonna x
 	float xi = -fa.x * W;
@@ -782,20 +815,19 @@ vec4 occhio(vec3 p) {   // rgb = colore, a = quanto è occhio aperto (0 = palpeb
 	float base = (fa.z + (fa.w - fa.z) * t) * H;
 	float tu = t < fb.w ? 0.5 * t / fb.w : 0.5 + 0.5 * (t - fb.w) / (1.0 - fb.w);
 	float su = base + fb.x * H * pow(4.0 * tu * (1.0 - tu), fb.z);
-	float giu = base - fb.y * H * pow(4.0 * t * (1.0 - t), fb.z);
+	float tg = t < OCCHIO_SOTTO ? 0.5 * t / OCCHIO_SOTTO : 0.5 + 0.5 * (t - OCCHIO_SOTTO) / (1.0 - OCCHIO_SOTTO);
+	float giu = base - fb.y * H * pow(4.0 * tg * (1.0 - tg), fb.z + 0.12);
 	float dU = su - y;
 	float dL = y - giu;
 	float aperto = clamp(min(dU, dL) / AA_MM + 0.5, 0.0, 1.0);
 	if (aperto > 0.0) {
 		float rI = fc.x * H * IRIDE_K;
-		// centro dell'iride: a metà dell'apertura nella colonna di mezzo (prima a y = 0: con le palpebre più alte sopra
-		// che sotto l'iride finiva in basso e lo sguardo sembrava assonnato)
+		// l'iride si appoggia alla palpebra di sotto, quella di sopra ne copre un po'
 		float t0 = -xi / (xo - xi);
 		float b0 = (fa.z + (fa.w - fa.z) * t0) * H;
-		float tu0 = t0 < fb.w ? 0.5 * t0 / fb.w : 0.5 + 0.5 * (t0 - fb.w) / (1.0 - fb.w);
-		float su0 = b0 + fb.x * H * pow(4.0 * tu0 * (1.0 - tu0), fb.z);
-		float giu0 = b0 - fb.y * H * pow(4.0 * t0 * (1.0 - t0), fb.z);
-		y -= (su0 + giu0) * 0.5 + IRIDE_SU * H;
+		float tg0 = t0 < OCCHIO_SOTTO ? 0.5 * t0 / OCCHIO_SOTTO : 0.5 + 0.5 * (t0 - OCCHIO_SOTTO) / (1.0 - OCCHIO_SOTTO);
+		float giu0 = b0 - fb.y * H * pow(4.0 * tg0 * (1.0 - tg0), fb.z + 0.12);
+		y -= giu0 + rI * IRIDE_SU;
 		// bianco dell'occhio (2026-12-03): mai bianco puro, più scuro e caldo verso gli angoli, rosa verso il naso
 		vec3 e = mix(OCCHIO_BIANCO, vec3(0.76, 0.69, 0.66), clamp(pow(x / (W * 1.0), 2.0) + pow(y / (H * 1.4), 2.0), 0.0, 1.0));
 		e = mix(e, sk * vec3(1.0, 0.72, 0.7), 0.6 * sm(0.14, 0.0, t));
@@ -820,7 +852,7 @@ vec4 occhio(vec3 p) {   // rgb = colore, a = quanto è occhio aperto (0 = palpeb
 	// ciglia sul bordo sopra, riga sottile sotto, piega della palpebra
 	vec3 scuro = sk * vec3(0.66, 0.6, 0.6);
 	// ciglia più spesse verso l'angolo esterno (2026-12-03)
-	float spessore = 0.95 + CIGLIA_ESTERNO * sm(0.4, 1.0, t);
+	float spessore = 0.6 + CIGLIA_ESTERNO * sm(0.4, 1.0, t);
 	if (dU < 0.25 && dU > -spessore) {
 		c = mix(c, vec3(0.086, 0.059, 0.043), 0.92 * clamp((dU + spessore) / 0.3, 0.0, 1.0) * clamp((0.25 - dU) / 0.3, 0.0, 1.0));
 	}

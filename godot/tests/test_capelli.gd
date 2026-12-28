@@ -67,7 +67,7 @@ func test_i_capelli_stanno_fuori_dalla_pelle() -> bool:
 				continue
 			n += 1
 			var p: Vector3 = pc.pos[i]
-			if p.length() < Capelli.base(p) / 1.015 - 0.01:
+			if p.length() < Capelli.base(p) / Capelli.BASE_K - 0.01:
 				dentro += 1
 		check(n > 0 and dentro <= n / 50, "taglio %d: %d vertici su %d sotto la testa" % [h, dentro, n])
 	f.free()
@@ -228,4 +228,19 @@ func test_corta_piu_rada_della_piena_nello_shader() -> bool:
 	if nums.size() == 6:
 		check(nums[4].x < nums[5].x and nums[4].y < nums[5].y, "corta: meno peli e meno coperta della piena")
 		check(nums[0].x < nums[4].x, "ombra ancora più rada della corta")
+	return done()
+
+
+# ciocche (2026-12-28): ogni taglio coi capelli ha i suoi strati, attaccati alla testa e in un solo materiale
+func test_ciocche_attaccate_alla_testa() -> bool:
+	var f := nuova()
+	for h in Capelli.N_TAGLI:
+		var m := Capelli.ciocche_per(h)
+		check((m != null) == (float(Capelli.CIOCCHE_ALTE[h]) > 0.0), "taglio %d: ciocche presenti solo se previste" % h)
+		if m == null:
+			continue
+		var a := m.surface_get_arrays(0)
+		check((a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() % Capelli.STRATI == 0, "taglio %d: strati completi" % h)
+		check(float(Capelli.CIOCCHE_ALTE[h]) <= 0.2, "taglio %d: ciocche non staccate dalla testa" % h)
+	f.free()
 	return done()

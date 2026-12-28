@@ -21,7 +21,7 @@ const ANGOLO := 45.0              # gradi di rotazione del giocatore verso la te
 const CAM := {"y": 2.0, "z": 1.75, "look": 1.95}    # metri: testa e spalle
 const FOV := 30.0
 const DIR := "user://ritratti/"
-const VERSIONE := 6               # cambia se cambia l'inquadratura, il viso o i capelli (5: capelli sfumati 2026-12-03): le foto vecchie su disco non valgono più
+const VERSIONE := 7               # cambia se cambia l'inquadratura, il viso o i capelli (5: capelli sfumati 2026-12-03): le foto vecchie su disco non valgono più
 const MAX_MEMORIA := 300
 
 var _vp: SubViewport

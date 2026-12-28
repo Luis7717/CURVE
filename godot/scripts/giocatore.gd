@@ -206,6 +206,14 @@ static func _mesh_con_riposo(src: ArrayMesh, ossa: PackedStringArray) -> ArrayMe
 			vertici[i] = Proporzioni.deforma(vertici[i])
 		arrays[Mesh.ARRAY_VERTEX] = vertici
 		var normali: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		# occhi: il tassello del bulbo porta anche le palpebre dipinte: con la luce della sfera si staccavano dalla pelle
+		# intorno (macchie sotto l'occhio), con una normale quasi da viso no
+		var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		for i in normali.size():
+			if uv[i].x >= 0.875 and uv[i].y >= 0.875:
+				var viso := Vector3(0.28 * signf(vertici[i].x), 0.0, 1.0).normalized()
+				normali[i] = normali[i].lerp(viso, 0.8).normalized()
+		arrays[Mesh.ARRAY_NORMAL] = normali
 		var bi: PackedInt32Array = arrays[Mesh.ARRAY_BONES] if arrays[Mesh.ARRAY_BONES] != null else PackedInt32Array()
 		var bw: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS] if arrays[Mesh.ARRAY_WEIGHTS] != null else PackedFloat32Array()
 		var per := bi.size() / maxi(1, vertici.size())

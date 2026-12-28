@@ -272,12 +272,15 @@ func metti_aspetto(aspetto: Dictionary) -> void:
 	if _capelli.mesh != m:
 		_capelli.mesh = m
 	_capelli.visible = m != null
-	if aspetto.has("capelli"):
-		_capelli.set_instance_shader_parameter(&"colore", aspetto.capelli)
-	if aspetto.has("pelle"):
-		_capelli.set_instance_shader_parameter(&"pelle", aspetto.pelle)
-	if aspetto.has("punte"):
-		_capelli.set_instance_shader_parameter(&"punte", aspetto.punte)
+	var ciocche: MeshInstance3D = _capelli.get_node("Ciocche")
+	ciocche.mesh = Capelli.ciocche_per(int(_stile2.x + 0.5))
+	for mi: MeshInstance3D in [_capelli, ciocche]:
+		if aspetto.has("capelli"):
+			mi.set_instance_shader_parameter(&"colore", aspetto.capelli)
+		if aspetto.has("pelle"):
+			mi.set_instance_shader_parameter(&"pelle", aspetto.pelle)
+		if aspetto.has("punte"):
+			mi.set_instance_shader_parameter(&"punte", aspetto.punte)
 
 
 ## clip fermo/corsa/scatto/salto con l'interpolazione cubica (Luis 2026-12-03, "movimento più fluido"): nel modello

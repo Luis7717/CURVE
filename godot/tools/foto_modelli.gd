@@ -1,7 +1,7 @@
 # Foto dei modelli dei giocatori per controllarli a occhio (proporzioni, divisa, viso, capelli): un foglio con una
 # riga per giocatore (maniche corte aderente, corte larga, lunghe aderente, lunghe larga, portiere) e per colonna
 # corpo intero di fronte, di fianco, da dietro, di tre quarti, la testa di fronte, di tre quarti e di fianco, il busto
-# (7-9), lo scollo da vicino (10-13) e i piedi con le scarpe (14-16).
+# (7-9), lo scollo da vicino (10-13) e i piedi con le scarpe (14-16), gli occhi (17-18; --occhi=0,1,2 = forma per riga).
 # Uso (finestra vera, non --headless):
 #   $G --path godot -s res://tools/foto_modelli.gd -- --file=CARTELLA/nome.png [--corsa=5] [--tagli=2,4,8,15,9]
 #   [--solo=N | --righe=1,1,1] [--viste=0,1,2] [--tile=300x460] [--fascia]   (--corsa: velocità in m/s, 0 = fermo; --tagli: taglio dei
@@ -28,6 +28,8 @@ const VISTE := [
 	[Vector3(0, 0.3, 2.4), 1.44, 10.0], [Vector3(1.6, 0.3, 1.6), 1.44, 10.0],
 	# 14-16 piedi e scarpe da vicino: di fianco, di tre quarti davanti, di fronte
 	[Vector3(2.0, 0.25, 0.3), 0.08, 9.0], [Vector3(1.4, 0.5, 1.4), 0.08, 9.0], [Vector3(0, 0.3, 2.0), 0.08, 9.0],
+	# 17-18 occhi da vicino: di fronte, di tre quarti
+	[Vector3(0, 0.0, 2.6), 1.672, 4.6], [Vector3(1.3, 0.05, 2.2), 1.672, 4.6],
 ]
 const RIGHE := [
 	{"sleeves": 0, "fit": 0, "skin": 1, "maglia": "#c8102e", "pos": "A"},
@@ -76,6 +78,7 @@ func _giro(opz: Dictionary) -> void:
 	var tagli: Array = [2, 4, 8, 15, 9]
 	if opz.has("tagli"):
 		tagli = Array(String(opz.tagli).split(",")).map(func(x: String) -> int: return int(x))
+	var occhi: Array = Array(String(opz.occhi).split(",")) if opz.has("occhi") else []
 	var corsa := float(opz.get("corsa", "0"))
 	var vp := SubViewport.new()
 	vp.size = tile
@@ -131,7 +134,7 @@ func _giro(opz: Dictionary) -> void:
 		var stile := {"fit": d.fit, "sleeves": d.sleeves, "collar": r % 3, "pattern": 0, "shorts": 0, "socks": 0}
 		var kit := {"maglia": Color(d.maglia), "calzoncini": Color("#20242c"), "calzettoni": Color(d.maglia), "bordino": Color.WHITE,
 			"stile": Asp.stile_figura(stile), "numero": Vector4(0, 0, 2.0 if opz.has("fascia") else 0.0, d.fit)}
-		var look := {"skin": d.skin, "hair": int(tagli[r % tagli.size()]), "hairColor": r % 5, "eyes": r % 6, "beard": [0, 1, 0, 5, 0][r % 5], "brows": r % 6}
+		var look := {"skin": d.skin, "hair": int(tagli[r % tagli.size()]), "hairColor": r % 5, "eyes": int(occhi[riga % occhi.size()]) if not occhi.is_empty() else r % 6, "beard": [0, 1, 0, 5, 0][r % 5], "brows": r % 6}
 		fig.prepara(kit, Fisico.con_massa(Asp.parametri_figura(look, stile), fis), 0.0, TV.avviso())
 		var p := Fermo.new()
 		p.pos = d.pos
@@ -157,4 +160,5 @@ func _giro(opz: Dictionary) -> void:
 	DirAccess.make_dir_recursive_absolute(nome.get_base_dir())
 	foglio.save_png(nome)
 	print("modelli → ", nome)
+	print("finestra dell'occhio (mm) ", load("res://scripts/giocatore.gd")._materiale.get_shader_parameter("occhio_finestra"))
 	quit(0)

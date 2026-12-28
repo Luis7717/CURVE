@@ -16,11 +16,19 @@ extends RefCounted
 # shader e texture caricati con load() quando servono, non con preload in una costante: una costante li tiene vivi
 # finché vive lo script, cioè fino a dopo lo spegnimento della grafica ("DummyShader leaked" sul Mac della build)
 const SHADER_PATH := "res://shaders/capelli.gdshader"
+const CIOCCHE_PATH := "res://shaders/capelli_ciocche.gdshader"
+# ciocche da vicino (Luis 2026-12-28): copie della calotta una sopra l'altra, spessore in R per taglio (0 = niente);
+# oltre CIOCCHE_FINO m dalla telecamera non si disegnano (in partita i giocatori sono più lontani: non costano)
+const STRATI := 7
+const CIOCCHE_ALTE := [0.0, 0.0, 0.075, 0.1, 0.055, 0.05, 0.0, 0.09, 0.16, 0.2, 0.05, 0.05, 0.04, 0.04, 0.0, 0.05, 0.045]
+const CIOCCHE_FINO := 9.0
 const TINTA_PATH := "res://assets/textures/capelli_tinta.png"
 
 const N_TAGLI := 17
 const HAIR_TILT := 10.0          # gradi: inclinazione all'indietro del riferimento dei capelli
 const HAIR_DROP := -0.35         # centro spostato (in raggi; negativo = più in alto)
+const BASE_K := 1.01              # la calotta sta di tanto fuori dal cranio
+const PUNTI_LATO := 4             # punti per lato di ogni triangolo della testa
 const RB_STEP := 5               # gradi per cella della base radiale
 # cella della tinta (come tools/make-godot-tex.mjs): zona 200 × 92 del web, margine, scala, colonne
 const TINTA_W := 200.0
@@ -58,13 +66,14 @@ const HAIR := [
 # il raggio massimo allargato: lì restava staccata), in cima resta com'è. Sotto c'è la cute dipinta del colore dei
 # capelli (divisa.gdshader), quindi non si vede pelle. Frangia (15), caschetto, lunghi, ricci, afro: come prima.
 const STRETTI := [2, 3, 4, 5, 7, 12, 13, 16]
-const STRINGI := 0.06            # quanto stringe (frazione del raggio della base)
+const STRINGI := 0.02            # quanto stringe (frazione del raggio della base)
 const STRINGI_EL := Vector2(46.0, 8.0)   # da questa elevazione (niente) a questa (tutto), in gradi
 const STRINGI_AZ := Vector2(30.0, 75.0)   # solo ai lati e dietro: l'attaccatura sulla fronte resta dov'è
 const STRINGI_BORDO := 0.3       # il bordo (attaccatura) resta dov'era: stringe salendo dal bordo (v da 0 a questo)
 const SHELL_COLS := 40
 const SHELL_ROWS := 9
 const SKIRT_IN := -0.06          # il risvolto del bordo entra sotto la base (in R)
+const ORECCHIE_SU := 0.17        # tagli lunghi: quanto si alzano per coprire le orecchie (in R)
 const TUCK := 0.07               # il bordo rientra verso la testa: niente visiera
 const BORDO_FUORI := 0.75        # quanto la normale del bordo si gira verso fuori (niente riga buia all'attaccatura)
 const TEX_SHELL := Vector2(0.01, 0.77)
@@ -93,12 +102,16 @@ static var testa := {}
 static var _grid := PackedFloat32Array()   # base radiale (NE × NA)
 static var _cache := {}                    # taglio → ArrayMesh (null per calvo e rasato)
 static var _materiale: ShaderMaterial
+static var _ciocche := {}                  # taglio → ArrayMesh delle ciocche (null se non ne ha)
+static var _mat_ciocche: ShaderMaterial
 
 
 ## a fine programma (App._exit_tree): lascia le risorse condivise prima che si spenga il server grafico
 static func libera_condivisi() -> void:
 	_cache = {}
+	_ciocche = {}
 	_materiale = null
+	_mat_ciocche = null
 
 
 # ---------------------------------------------------------------- riferimento della testa e base radiale
@@ -139,18 +152,36 @@ static func prepara(a: Array, testa_w: PackedFloat32Array) -> Dictionary:
 	var hc := c + up * (-HAIR_DROP * r0m) + fwd * (-0.006)
 	var R := _mediana_dist(pts, hc)
 	testa = {"c": hc, "up": up, "fwd": fwd, "right": right, "R": R}
-	# base dei capelli: testa tonda, senza orecchie (sporgono di lato e gonfierebbero tutti i tagli) e senza viso
-	var libera := PackedVector3Array()
-	for p in pts:
-		var d := p - hc
-		var lx := absf(d.dot(right)) / R
-		var ly := d.dot(up) / R
-		var lz := d.dot(fwd) / R
-		if (lx > 0.72 and ly < 0.3 and ly > -0.75 and lz < 0.35 and lz > -0.45) or (ly < -0.1 and lz > 0.2) or (ly < -0.3 and lz > -0.25):
+	# base dei capelli: la superficie vera del cranio (2026-12-28, Luis: "sono distanti dalla testa"; prima il vertice
+	# più lontano di ogni cella, allargato di una cella: ai lati e sulla nuca la calotta restava staccata). Punti fitti
+	# su ogni triangolo della testa, senza viso; dove ci sono le orecchie vale il punto più vicino (il cranio sotto)
+	var cranio := PackedVector3Array()
+	var orecchie := PackedVector3Array()
+	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	for t in range(0, idx.size(), 3):
+		var i0 := idx[t]
+		var i1 := idx[t + 1]
+		var i2 := idx[t + 2]
+		if minf(testa_w[i0], minf(testa_w[i1], testa_w[i2])) < 0.5 or (uv[i0].x >= 0.875 and uv[i0].y >= 0.875):
 			continue
-		libera.append(p)
-	_base_radiale(libera)
+		for u in PUNTI_LATO + 1:
+			for w in PUNTI_LATO + 1 - u:
+				var p := v[i0] + (v[i1] - v[i0]) * (float(u) / PUNTI_LATO) + (v[i2] - v[i0]) * (float(w) / PUNTI_LATO)
+				var d := p - hc
+				var lx := absf(d.dot(right)) / R
+				var ly := d.dot(up) / R
+				var lz := d.dot(fwd) / R
+				if (ly < -0.1 and lz > 0.2) or (ly < -0.3 and lz > -0.25):
+					continue
+				if lx > 0.6 and ly < 0.35 and ly > -0.75 and lz < 0.4 and lz > -0.5:
+					orecchie.append(p)
+				else:
+					cranio.append(p)
+	_base_radiale(cranio, orecchie)
 	_cache.clear()
+	_ciocche.clear()
+	_mat_ciocche = ShaderMaterial.new()
+	_mat_ciocche.shader = load(CIOCCHE_PATH)
 	_materiale = ShaderMaterial.new()
 	_materiale.shader = load(SHADER_PATH)
 	_materiale.set_shader_parameter("tinta", load(TINTA_PATH))
@@ -177,9 +208,8 @@ static func _cella(e: int, a: int) -> int:
 	return e * (360 / RB_STEP) + posmod(a, 360 / RB_STEP)
 
 
-# makeRadialBase di src/hair3d.js: raggio massimo per cella elevazione × giro, celle vuote dai vicini, allargata di
-# una cella e ammorbidita due volte
-static func _base_radiale(pts: PackedVector3Array) -> void:
+# raggio della testa per cella elevazione × giro (celle vuote dai vicini), ammorbidito una volta
+static func _base_radiale(pts: PackedVector3Array, orecchie: PackedVector3Array) -> void:
 	var NE := 180 / RB_STEP + 1
 	var NA := 360 / RB_STEP
 	var g := PackedFloat32Array()
@@ -197,6 +227,15 @@ static func _base_radiale(pts: PackedVector3Array) -> void:
 		var i := _cella(roundi((e + 90.0) / RB_STEP), roundi((az + 180.0) / RB_STEP))
 		if r > g[i]:
 			g[i] = r
+	var sotto := {}
+	for p in orecchie:
+		var l := locale(p)
+		var r := maxf(l.length(), 1e-6)
+		var i := _cella(roundi((rad_to_deg(asin(clampf(l.y / r, -1.0, 1.0))) + 90.0) / RB_STEP), roundi((rad_to_deg(atan2(l.x, l.z)) + 180.0) / RB_STEP))
+		sotto[i] = minf(r, sotto.get(i, INF))
+	for i: int in sotto:
+		if g[i] < 0.0:
+			g[i] = sotto[i]
 	for it in 200:
 		var add: Array = []
 		var vuote := 0
@@ -227,27 +266,24 @@ static func _base_radiale(pts: PackedVector3Array) -> void:
 		if g[i] < 0.0:
 			g[i] = 1.0
 	_grid = g
-	_passa(true)
-	_passa(false)
-	_passa(false)
+	_passa()
+	_passa()
 
 
-static func _passa(massimo: bool) -> void:
+static func _passa() -> void:
 	var NE := 180 / RB_STEP + 1
 	var NA := 360 / RB_STEP
 	var out := PackedFloat32Array()
 	out.resize(_grid.size())
 	for e in NE:
 		for a in NA:
-			var m := -INF
 			var s := 0.0
 			for de in range(-1, 2):
 				var ee := clampi(e + de, 0, NE - 1)
 				for da in range(-1, 2):
 					var q := _grid[_cella(ee, a + da)]
-					m = maxf(m, q)
 					s += q
-			out[_cella(e, a)] = m if massimo else s / 9.0
+			out[_cella(e, a)] = s / 9.0
 	_grid = out
 
 
@@ -268,7 +304,7 @@ static func base(L: Vector3) -> float:
 	var e1 := mini(NE - 1, e0 + 1)
 	var lo := lerpf(_grid[_cella(e0, a0)], _grid[_cella(e0, a0 + 1)], ta)
 	var hi := lerpf(_grid[_cella(e1, a0)], _grid[_cella(e1, a0 + 1)], ta)
-	return 1.015 * lerpf(lo, hi, te)
+	return BASE_K * lerpf(lo, hi, te)
 
 
 ## punto della posa di riposo → coordinate locali della testa (in R)
@@ -296,6 +332,53 @@ static func mesh_per(taglio: int) -> ArrayMesh:
 	return m
 
 
+## ciocche del taglio (null se non ne ha), costruite alla prima richiesta e condivise
+static func ciocche_per(taglio: int) -> ArrayMesh:
+	taglio = clampi(taglio, 0, N_TAGLI - 1)
+	if not _ciocche.has(taglio):
+		_ciocche[taglio] = _mesh_ciocche(taglio) if CIOCCHE_ALTE[taglio] > 0.0 else null
+	return _ciocche[taglio]
+
+
+static func _mesh_ciocche(taglio: int) -> ArrayMesh:
+	var pc := Pezzi.new()
+	_shell(pc, taglio, HAIR[taglio])
+	var n := 0   # solo la calotta, non il risvolto (sta in fondo)
+	while n < pc.uv.size() and pc.uv[n].y < TEX_EDGE + 0.01:
+		n += 1
+	var v := PackedVector3Array()
+	var nr := PackedVector3Array()
+	var uv2 := PackedVector2Array()
+	var col := PackedColorArray()
+	var rad := PackedFloat32Array()
+	var ind := PackedInt32Array()
+	for k in STRATI:
+		var h := float(k + 1) / STRATI
+		var da := v.size()
+		for i in n:
+			var p := pc.pos[i]
+			var q := pc.nrm[i]
+			v.append(mondo(p + q * (h * float(CIOCCHE_ALTE[taglio]))))
+			nr.append((testa.right * q.x + testa.up * q.y + testa.fwd * q.z).normalized())
+			uv2.append(pc.uv[i])
+			col.append(Color(float(taglio) / 32.0, h * 0.94, 0.0, 1.0))
+			rad.append_array([p.x, p.y, p.z])
+		for t in range(0, pc.ind.size(), 3):
+			if pc.ind[t] < n and pc.ind[t + 1] < n and pc.ind[t + 2] < n:
+				ind.append_array([da + pc.ind[t], da + pc.ind[t + 2], da + pc.ind[t + 1]])
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_NORMAL] = nr
+	a[Mesh.ARRAY_TEX_UV2] = uv2
+	a[Mesh.ARRAY_COLOR] = col
+	a[Mesh.ARRAY_CUSTOM0] = rad
+	a[Mesh.ARRAY_INDEX] = ind
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	return m
+
+
 ## nodo da mettere sotto lo scheletro: BoneAttachment3D sull'osso della testa con dentro la mesh dei capelli
 static func attacca(scheletro: Skeleton3D, pelle: Skin) -> MeshInstance3D:
 	var att := BoneAttachment3D.new()
@@ -313,6 +396,12 @@ static func attacca(scheletro: Skeleton3D, pelle: Skin) -> MeshInstance3D:
 				mi.transform = pelle.get_bind_pose(i)
 				break
 	att.add_child(mi)
+	var ci := MeshInstance3D.new()
+	ci.name = "Ciocche"
+	ci.material_override = _mat_ciocche
+	ci.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ci.visibility_range_end = CIOCCHE_FINO
+	mi.add_child(ci)
 	return mi
 
 
@@ -417,7 +506,7 @@ static func _soft_min(a: float, b: float, k: float) -> float:
 
 
 static func _quiff(el: float, az: float) -> float:
-	return _sm(70.0, 5.0, absf(az - 6.0)) * _sm(30.0, 60.0, el) * (1.0 - 0.75 * _sm(72.0, 92.0, el))
+	return _sm(88.0, 22.0, absf(az - 6.0)) * _sm(30.0, 60.0, el) * (1.0 - 0.75 * _sm(72.0, 92.0, el))
 
 
 static func _afro_t(L: Vector3) -> float:
@@ -433,7 +522,7 @@ static func _th(taglio: int, el: float, az: float, b: float, L: Vector3) -> floa
 		3:
 			return 0.05 + 0.2 * _sm(22, 66, el)
 		4:
-			return 0.05 + 0.025 * _sm(20, 70, el) + 0.3 * _quiff(el, az)
+			return 0.05 + 0.025 * _sm(20, 70, el) + 0.2 * _quiff(el, az)
 		5:
 			return 0.07 + 0.07 * _sm(-40, 70, az) * _sm(10, 60, el) - 0.05 * exp(-pow((az + 38.0) / 9.0, 2.0)) * _sm(32, 52, el) * (1.0 - _sm(80, 90, el))
 		7:
@@ -477,6 +566,8 @@ static func _shell_point(taglio: int, st: Dictionary, el: float, az: float, v: f
 	var t := t_fisso
 	if is_nan(t_fisso):
 		t = _th(taglio, el, az, b, L)
+		if hanging or taglio in [10, 11, 14]:   # i capelli lunghi passano sopra le orecchie
+			t += ORECCHIE_SU * exp(-pow((absf(az) - 95.0) / 28.0, 2.0)) * _sm(35.0, 8.0, el)
 		var tp: Vector2 = st.get("taper", Vector2(0.4, 0.25))
 		var e := _sm(0.0, tp.y, v)
 		t = t * (tp.x + (1.0 - tp.x) * e) - TUCK * (1.0 - e)
