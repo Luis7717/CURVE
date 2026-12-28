@@ -38,6 +38,20 @@ const TORSIONE_MAX := 1.2     # rad: un piede a terra girato più di così rispe
 const GINOCCHIO_YAW := 1.0    # rad: il ginocchio punta dove punta il piede, ma mai più di così di lato rispetto al corpo
 const GINOCCHIO_PITCH := 1.2  # rad: ... e con la punta molto in giù (tacco, collo) resta in avanti
 const VOLO_MAX := 0.3         # s: un piede in volo senza un punto dove andare entro tanto appoggia da solo
+# movimenti legati (Luis 2026-12-28, "i dribbling sono poco naturali ancora, renderli più fluidi"; misura
+# tools/misura_scatti_skill.gd): il piede in volo non si ferma a ogni punto di passaggio o tocco ma ci passa con la
+# velocità media tra il punto prima e quello dopo (al massimo PASSA_MAX volte la più lenta delle due); il corpo comincia
+# e finisce di girare con dolcezza (YAW_MOLLA); allo scatto le curve del corpo ripartono con la velocità che avevano
+const PASSA_MAX := 1.0
+# spinta con la punta: oltre TESA_DA della gamba il ginocchio non si stende di colpo (la gamba arriva piano a
+# TESA_DA + TESA_K) e, se il piede è dietro al corpo, il tallone si alza e resta a terra la punta
+const TESA_DA := 0.86
+const TESA_K := 0.12
+const PUNTA_L := 0.13         # m del modello: dalla caviglia alla punta su cui gira il piede
+const TALLONE_MAX := 0.9      # rad
+const PIEGA_VOLO := 0.32      # frazione della gamba: un piede in volo non va più vicino all'anca (ginocchio schiacciato)
+const GINOCCHIO_TAU := 0.03   # s: il ginocchio cambia direzione con questo ritardo (il piede può girarsi più in fretta)
+const YAW_MOLLA := 1.9        # pulsazione della molla del giro, in volte yaw_k (smorzamento critico)
 const ALLUNGO_VOLO := 0.985   # frazione della gamba: un piede in volo non va più lontano dall'anca (gamba stirata)
 
 var t := 0.0
@@ -49,6 +63,7 @@ var yaw_fisso := NAN          # verso voluto fino a yaw_fisso_fino; NAN (o dopo)
 var yaw_fisso_fino := INF
 var yaw_k := YAW_K            # rapidità e velocità massima del verso mostrato (la veronica gira più in fretta)
 var yaw_v := YAW_V
+var _yaw_w := 0.0             # velocità del giro mostrato (rad/s)
 # l'altro giocatore del dribbling: Callable() -> Vector3 (dove sta, mondo); i piedi di questo restano fuori dal
 # cilindro di raggio ost_r intorno a lui (niente gambe dentro il corpo dell'altro)
 var ostacolo := Callable()
@@ -120,7 +135,8 @@ func _init(p: Object, flip: float, scala: Vector3, caviglie: Dictionary, palla0:
 		# a terra se basso e non chiaramente più alto dell'altro (correndo un piede è sempre più su)
 		var terra := h < giu + 0.06 * _scala.y and h <= altra + 0.02 * _scala.y
 		_piedi[s] = {"terra": terra, "pos": Vector3(c.x, giu if terra else c.y, c.z), "yaw": yaw, "pitch": 0.0, "roll": 0.0,
-			"ev": [], "su": null, "da": Vector3(c.x, c.y, c.z), "da_t": 0.0, "da_yaw": yaw, "da_pitch": 0.0, "da_roll": 0.0}
+			"ev": [], "su": null, "da": Vector3(c.x, c.y, c.z), "da_t": 0.0, "da_yaw": yaw, "da_pitch": 0.0, "da_roll": 0.0,
+			"da_v": Vector3.ZERO, "da_w": Vector3.ZERO, "v": Vector3.ZERO}
 	if not _piedi.l.terra and not _piedi.r.terra:   # in volo tutti e due: il più basso è quello che appoggia prima
 		_piedi["l" if hl <= hr else "r"].terra = false
 	chiave_bacino(0.0, PELVIS)
@@ -239,11 +255,14 @@ func palla_a(tt: float, spec: Dictionary) -> void:
 func taglia(tt: float, anche_palla: bool = true) -> void:
 	for nome: String in _k:
 		var v: Vector3 = _curva(nome).at(tt) if not (_k[nome] as Array).is_empty() else Vector3.ZERO
+		var va := Vector3.ZERO   # velocità di adesso: la curva nuova riparte con questa, non da ferma
+		if not (_k[nome] as Array).is_empty():
+			va = (v - (_curva(nome).at(tt - 0.01) as Vector3)) / 0.01
 		var tenute: Array = []
 		for k: Dictionary in _k[nome]:
 			if float(k.t) < tt - 1e-6:
 				tenute.append(k)
-		tenute.append({"t": tt, "p": v})
+		tenute.append({"t": tt, "p": v, "v": va})
 		_k[nome] = tenute
 	_sporco = true
 	for s: String in _piedi:
@@ -261,6 +280,8 @@ func taglia(tt: float, anche_palla: bool = true) -> void:
 			f.da_yaw = f.yaw
 			f.da_pitch = f.pitch
 			f.da_roll = f.roll
+			f.da_v = f.v
+			f.da_w = Vector3.ZERO
 			f.su = null
 	if not anche_palla:   # il pallone continua come programmato (è in volo: sombrero, arcobaleno)
 		return
@@ -405,8 +426,11 @@ func passo(dt: float, p: Object, b: Object) -> void:
 	# verso mostrato: dolce verso quello voluto, mai più veloce di YAW_V
 	var mira := yaw_a(t)
 	var d := wrapf(mira - yaw, -PI, PI)
-	var passo_y := clampf(d * minf(1.0, dt * yaw_k), -yaw_v * dt, yaw_v * dt)
-	yaw = wrapf(yaw + passo_y, -PI, PI)
+	if dt > 0.0:
+		# molla a smorzamento critico (passo implicito: stabile con qualunque dt)
+		var om := yaw_k * YAW_MOLLA
+		_yaw_w = clampf((_yaw_w + om * om * dt * d) / (1.0 + 2.0 * om * dt + om * om * dt * dt), -yaw_v, yaw_v)
+		yaw = wrapf(yaw + _yaw_w * dt, -PI, PI)
 	# peso
 	if t >= fine:
 		peso = maxf(0.0, peso - dt / ESCE)
@@ -422,9 +446,19 @@ func passo(dt: float, p: Object, b: Object) -> void:
 		for s: String in ["l", "r"]:
 			_aggiorna_piede(s)
 		_passi_automatici()
+	_aggiorna_ginocchia(dt)
 	# finita la coreografia del corpo, resta finché comanda ancora il pallone (staccato: il portatore lo sta inseguendo)
 	if t >= fine and peso <= 0.0 and not _palla_staccata():
 		finito = true
+
+
+# dove punta il ginocchio (giro, in giù; rispetto al corpo): dove punta il piede, ma sempre davanti al corpo (mai al
+# contrario), col seno: continuo anche col piede girato all'indietro. Ci arriva con GINOCCHIO_TAU di ritardo
+func _aggiorna_ginocchia(dt: float) -> void:
+	for s: String in ["l", "r"]:
+		var f: Dictionary = _piedi[s]
+		var v := Vector2(GINOCCHIO_YAW * sin(wrapf(float(f.yaw) - yaw, -PI, PI)), clampf(float(f.pitch), -0.6, GINOCCHIO_PITCH))
+		f.gin = (f.gin as Vector2).lerp(v, 1.0 - exp(-dt / GINOCCHIO_TAU)) if f.has("gin") else v
 
 
 func _piedi_sotto_il_corpo() -> void:
@@ -570,6 +604,11 @@ func _aggiorna_piede(s: String) -> void:
 				f.da_yaw = q.yaw
 				f.da_pitch = q.pitch
 				f.da_roll = q.roll
+				# riparte con la velocità con cui è passato di lì
+				var dopo := _movimento_dopo(ev, 0)
+				var vv := _passa_con(s, {"t": e.t, "q": q}, dopo, f.get("arr", {}))
+				f.da_v = vv[0]
+				f.da_w = vv[1]
 				f.pos = q.pos
 				f.su = {"part": e.part, "ang": e.ang} if e.tipo == "tocco" else null
 	if f.terra:
@@ -600,18 +639,62 @@ func _aggiorna_piede(s: String) -> void:
 	var a: Vector3 = f.da
 	var b: Vector3 = q.pos
 	var alto := float(nx.get("alto", PASSO_ALTO)) * _scala.y
-	f.pos = a.lerp(b, e2) + Vector3.UP * (alto * sin(PI * u))
+	var da_ang := Vector3(f.da_yaw, f.da_pitch, f.da_roll)
+	f.arr = {"t": t0, "pos": a, "ang": da_ang}
+	# velocità con cui passa dal prossimo punto (zero se lì appoggia)
+	var vb := [Vector3.ZERO, Vector3.ZERO]
+	if nx.tipo != "appoggia":
+		vb = _passa_con(s, {"t": t1, "q": q}, _movimento_dopo(ev, ev.find(nx) + 1), f.arr)
+	var dtv := maxf(1e-4, t1 - t0)
+	var pos_prima: Vector3 = f.pos
+	f.pos = Mossa.Curva.hermite(a, f.da_v, b, vb[0], dtv, u) + Vector3.UP * (alto * 16.0 * u * u * (1.0 - u) * (1.0 - u))
+	f.pos.y = maxf(f.pos.y, Corpo.ANKLE_H * _scala.y * 0.9)
 	# tra due tocchi "legati" il piede resta sul pallone (suola che lo trascina, esterno che lo accompagna)
 	if nx.tipo == "tocco" and f.get("su") != null and ((nx.tocco as Dictionary).spec as Dictionary).has("lega"):
 		var a0: Vector3 = f.su.ang
 		var qs := _piede_su(s, String(nx.part), a0.lerp(nx.ang, e2), _palla_pos, _palla_h, yaw_a(t))
 		f.pos = qs.pos
 	f.pos = _entro_gamba(s, _fuori_ostacolo(f.pos))
-	f.yaw = lerp_angle(float(f.da_yaw), float(q.yaw), e2)
+	f.v = (f.pos - pos_prima) / _dt
+	var ang := Mossa.Curva.hermite(da_ang, f.da_w, da_ang + _giro_ang(da_ang, q), vb[1], dtv, u)
+	f.yaw = wrapf(ang.x, -PI, PI)
 	# punta in giù a metà passo verso un appoggio; verso un tocco la posa del tocco
 	var giu := 0.35 * sin(PI * u) if nx.tipo == "appoggia" else 0.0
-	f.pitch = lerpf(float(f.da_pitch), float(q.pitch), e2) + giu
-	f.roll = lerpf(float(f.da_roll), float(q.roll), e2)
+	f.pitch = ang.y + giu
+	f.roll = ang.z
+
+
+# il primo movimento (non uno stacco) tra gli eventi da `da` in poi; {} se non c'è o se è un punto calcolato al momento
+func _movimento_dopo(ev: Array, da: int) -> Dictionary:
+	for i in range(da, ev.size()):
+		if ev[i].tipo != "stacca":
+			return {} if ev[i].has("fn") else ev[i]
+	return {}
+
+
+# differenza degli angoli del piede (giro, punta, inclinato) da `a` al bersaglio q, col giro dalla parte più corta
+func _giro_ang(a: Vector3, q: Dictionary) -> Vector3:
+	return Vector3(wrapf(float(q.yaw) - a.x, -PI, PI), float(q.pitch) - a.y, float(q.roll) - a.z)
+
+
+# [velocità, velocità degli angoli] con cui il piede s passa dal punto qui = {t, q} venendo da prima = {t, pos, ang} e
+# andando al movimento dopo: la media delle due tratte, senza superare PASSA_MAX volte la più lenta (niente ricci)
+func _passa_con(s: String, qui: Dictionary, dopo: Dictionary, prima: Dictionary) -> Array:
+	if dopo.is_empty() or prima.is_empty():
+		return [Vector3.ZERO, Vector3.ZERO]
+	var d0 := float(qui.t) - float(prima.t)
+	var d1 := float(dopo.t) - float(qui.t)
+	if d0 < 0.02 or d1 < 0.02 or d1 > VOLO_MAX:
+		return [Vector3.ZERO, Vector3.ZERO]
+	var q: Dictionary = qui.q
+	var q1 := _bersaglio(s, dopo)
+	var ang := (prima.ang as Vector3) + _giro_ang(prima.ang, q)
+	return [_media(((q.pos as Vector3) - prima.pos) / d0, ((q1.pos as Vector3) - q.pos) / d1, d0, d1),
+		_media((ang - prima.ang) / d0, _giro_ang(ang, q1) / d1, d0, d1)]
+
+
+static func _media(v0: Vector3, v1: Vector3, d0: float, d1: float) -> Vector3:
+	return ((v0 * d1 + v1 * d0) / (d0 + d1)).limit_length(PASSA_MAX * minf(v0.length(), v1.length()))
 
 
 func _stacca_ora(f: Dictionary, tt: float) -> void:
@@ -621,6 +704,9 @@ func _stacca_ora(f: Dictionary, tt: float) -> void:
 	f.da_yaw = f.yaw
 	f.da_pitch = 0.0
 	f.da_roll = 0.0
+	f.da_v = Vector3.ZERO
+	f.da_w = Vector3.ZERO
+	f.v = Vector3.ZERO
 
 
 # dove va il piede per l'evento e: {pos (caviglia, mondo), yaw (mondo), pitch, roll}
@@ -685,6 +771,9 @@ func _entro_gamba(s: String, q: Vector3) -> Vector3:
 	var anca := _anca_mondo(s)
 	var d := q - anca
 	var lim := ALLUNGO_VOLO * GAMBA * _scala.y
+	var min_l := PIEGA_VOLO * GAMBA * _scala.y
+	if d.length() < min_l:   # troppo vicina all'anca (ginocchio schiacciato): più giù
+		return Vector3(q.x, minf(q.y, anca.y - sqrt(maxf(0.0, min_l * min_l - d.x * d.x - d.z * d.z))), q.z)
 	if d.length() <= lim:
 		return q
 	var r := anca + d.normalized() * lim
@@ -785,13 +874,24 @@ func frame(N: Transform3D, palla_mondo: Vector3, palla_h: float = 0.0) -> Dictio
 		arms[s] = {"hand": Corpo.shoulder(tr, s) + q3 * Vector3(off.x * x, off.y, off.z), "pole": q3 * Vector3(0.35 * x, -0.25, -1)}
 		var f: Dictionary = _piedi[s]
 		var fy := wrapf(float(f.yaw) - yaw, -PI, PI)
-		var fq := Corpo.q_body(fy, float(f.pitch), float(f.roll))
-		# il ginocchio punta dove punta il piede, ma sempre davanti al corpo (mai al contrario)
-		# (col seno: continuo anche quando il piede è girato all'indietro, dove un limite secco salterebbe da un lato all'altro)
-		var gq := Corpo.q_body(GINOCCHIO_YAW * sin(clampf(fy, -PI, PI)) if absf(fy) > GINOCCHIO_YAW else fy,
-			clampf(float(f.pitch), -0.6, GINOCCHIO_PITCH), 0.0)
-		legs[s] = {"ankle": inv * (f.pos as Vector3), "fq": fq, "pole": Mossa._knee_dir(gq)}
+		if not f.has("gin"):
+			_aggiorna_ginocchia(0.0)
+		var gin: Vector2 = f.gin
+		var gq := Corpo.q_body(gin.x, gin.y, 0.0)
+		var tesa := _gamba_morbida(Corpo.hip(tr, s), inv * (f.pos as Vector3))
+		legs[s] = {"ankle": tesa[0], "fq": Corpo.q_body(fy, float(f.pitch) + float(tesa[1]), float(f.roll)), "pole": Mossa._knee_dir(gq)}
 	return {"t": t, "pelvis": {"p": bp, "q": pq}, "yaw": an.x, "rot": tr.q, "legs": legs, "arms": arms}
+
+
+# [caviglia, quanto si alza il tallone (rad)]: la gamba quasi tesa rallenta prima di stendersi (vedi TESA_DA)
+static func _gamba_morbida(anca: Vector3, cav: Vector3) -> Array:
+	var d := cav - anca
+	var l := d.length() / GAMBA
+	if l <= TESA_DA:
+		return [cav, 0.0]
+	var q := anca + d / l * (TESA_DA + TESA_K * (1.0 - exp(-(l - TESA_DA) / TESA_K)))
+	var dietro := smoothstep(0.0, 0.2, anca.z - cav.z)
+	return [q, dietro * minf(TALLONE_MAX, asin(clampf((q.y - cav.y) / PUNTA_L, 0.0, 1.0)))]
 
 
 ## per i test e per il controllo dei corpi: segmenti del corpo nel mondo [[a, b, raggio, nome], ...] dalla posa fr di

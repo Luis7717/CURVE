@@ -11,7 +11,10 @@ const Skill := preload("res://sim/skill.gd")
 const Duel := preload("res://sim/duel.gd")
 
 const FINE_GO := 0.4           # la coreografia finisce tanto dopo lo scatto (poi il clip di corsa)
-const PASSO_CORSA := 0.085     # s tra due appoggi nei primi passi dello scatto
+# falcate dopo lo scatto (Luis 2026-12-28, "poco naturali": prima un appoggio ogni 0,085 s, 12 passi al secondo; un
+# calciatore che scatta ne fa 5-6): piede a terra CONTATTO, poi in volo col tallone verso il sedere
+const PASSO_CORSA := 0.17      # s tra due appoggi
+const CONTATTO := 0.1          # s: quanto resta a terra il piede
 const PASSO_A := 0.15          # s tra due appoggi nei passi di corsa durante il giochetto
 const PASSO := 0.11            # s tra due appoggi dei passi di corsa che portano al giochetto (rincorsa)
 const H := Corpo.ANKLE_H
@@ -60,6 +63,32 @@ static func libera(c: Coreo, s: String) -> float:
 	if c.a_terra(s):
 		c.stacca(s, 0.06)
 	return 0.07
+
+
+## la gamba `piede`, staccata a ts, torna avanti da corsa: tallone verso il sedere, poi ginocchio avanti
+static func richiamo(c: Coreo, piede: String, ts: float) -> void:
+	var x := segno(piede) * 0.1
+	c.passa(piede, ts + 0.09, Vector3(x, 0.36, -0.2), Vector3(0, 0.8, 0), 0.0)
+	c.passa(piede, ts + 0.17, Vector3(x, 0.27, 0.18), Vector3(0, 0.2, 0), 0.0)
+
+
+## corsa dopo lo scatto: `primo` atterra a t1, l'altro si stacca a `via` (s) e poi falcate alternate fino a `fino`;
+## braccia opposte alle gambe
+static func corsa(c: Coreo, primo: String, t1: float, via_altro: float, fino: float, alto: float = 0.08) -> void:
+	var a := altro(primo)
+	c.stacca(a, via_altro)
+	if t1 + PASSO_CORSA - via_altro > 0.19:
+		richiamo(c, a, t1 + PASSO_CORSA - (2.0 * PASSO_CORSA - CONTATTO))
+	a = primo
+	var tp := t1
+	while tp < fino + 0.12:
+		c.appoggia_corsa(a, tp, CONTATTO, Vector2(0.0, 0.02), alto if tp == t1 else 0.05)
+		c.stacca(a, tp + CONTATTO)
+		richiamo(c, a, tp + CONTATTO)
+		c.chiave_braccio(altro(a), tp, BR_AVANTI)
+		c.chiave_braccio(a, tp, BR_DIETRO)
+		a = altro(a)
+		tp += PASSO_CORSA
 
 
 static func braccia(c: Coreo, tt: float, pS: String, bS: Vector3, bF: Vector3) -> void:
@@ -128,7 +157,7 @@ static func dritto(c: Coreo, id: String, S: float, g: float, z: float = 0.46) ->
 ## tocco del pallone col piede `piede` (punto `part`, girato di ang) `rit` s dopo lo scatto, poi primi passi di corsa
 ## nel verso nuovo. opt: rel (pallone del tocco davanti al corpo nuovo invece che dov'era diretto), palla (altri punti
 ## del pallone [[t, spec], ...] prima di tornare quello del motore), fine (durata), volo (il pallone è in volo: niente
-## tocco, continua da solo), spinta (quanto è profonda la partenza), salto (saltello sul tocco)
+## tocco, continua da solo), posa (s dal tocco all'appoggio di quel piede), spinta (quanto è profonda la partenza), salto (saltello sul tocco)
 static func via(c: Coreo, S: float, tg: float, piede: String, part: String, ang: Vector3, rit: float, opt: Dictionary = {}) -> void:
 	var volo: bool = opt.get("volo", false)
 	var fine: float = opt.get("fine", FINE_GO)
@@ -146,16 +175,7 @@ static func via(c: Coreo, S: float, tg: float, piede: String, part: String, ang:
 		c.palla_a(tg + fine, {"moto": true})
 	# primi passi di corsa: il piede del tocco appoggia avanti, l'altro (quello della spinta) si stacca
 	var o := altro(piede)
-	var t1 := tt + 0.07
-	c.appoggia_corsa(piede, t1, PASSO_CORSA, Vector2.ZERO, 0.08)
-	c.stacca(o, maxf(tg + 0.05, t1 - 0.04))
-	var a := o
-	var tp := t1 + PASSO_CORSA
-	while tp < tg + fine + 0.1:
-		c.appoggia_corsa(a, tp, PASSO_CORSA, Vector2.ZERO, 0.11)
-		c.stacca(altro(a), tp - 0.01)
-		a = altro(a)
-		tp += PASSO_CORSA
+	var t1: float = tt + float(opt.get("posa", 0.07))
 	# spinta: bacino giù e in avanti, busto dentro la curva; poi su, di corsa (non piegato in due)
 	var k: float = opt.get("spinta", 1.0)
 	var su: float = opt.get("salto", 0.0)
@@ -170,19 +190,13 @@ static func via(c: Coreo, S: float, tg: float, piede: String, part: String, ang:
 	c.chiave_busto(tg + fine, Vector3(0.16, 0, 0))
 	# braccia di corsa: avanti quello opposto alla gamba che appoggia; sul tocco larghe (equilibrio)
 	braccia(c, tg + 0.05, ls(S), BR_DIETRO, BR_LARGO)
-	var tb := t1
-	a = piede
-	while tb < tg + fine + 0.05:
-		c.chiave_braccio(altro(a), tb, BR_AVANTI)
-		c.chiave_braccio(a, tb, BR_DIETRO)
-		a = altro(a)
-		tb += PASSO_CORSA
+	corsa(c, piede, t1, maxf(tg + 0.05, t1 - 0.04), tg + fine)
 	c.fine = tg + fine
 
 
 # giro del piede `s` intorno al davanti del pallone, da dentro a fuori (verso il lato dir), dal tempo ta per dur s;
 # largo = quanto fuori appoggia (m del modello dal pallone), alto = quanto alto passa, dietro = quanto dietro appoggia
 static func passo_sopra(c: Coreo, s: String, dir: float, ta: float, dur: float, largo: float, alto: float, dietro: float = -0.16) -> void:
-	c.passa_palla(s, ta + 0.38 * dur, Vector3(-dir * 0.1, alto, -0.06), Vector3(dir * 0.35, 0.25, 0), 0.03)
+	c.passa_palla(s, ta + 0.38 * dur, Vector3(-dir * 0.03, alto + 0.02, -0.06), Vector3(dir * 0.35, 0.25, 0), 0.03)
 	c.passa_palla(s, ta + 0.7 * dur, Vector3(dir * 0.05, alto + 0.03, 0.22), Vector3(-dir * 0.25, 0.3, 0), 0.0)
 	c.appoggia_palla(s, ta + dur, Vector3(dir * largo, H, dietro), dir * 0.4, 0.02)

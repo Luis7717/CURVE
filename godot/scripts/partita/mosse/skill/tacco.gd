@@ -15,7 +15,7 @@ const K := preload("comune.gd")
 const T_TACCO := 0.6       # il colpo di tacco a questa frazione del giochetto (poi il pallone si vede andare dietro)
 const X_TACCO := 0.15      # m del modello: pallone al colpo di tacco, tanto dal lato della finta ...
 const Z_TACCO := 0.24      # ... e tanto avanti
-const DIETRO := Vector3(0.26, 0, -0.3)   # dove arriva dietro il corpo (x × lato scelto)
+const DIETRO := Vector3(0.26, 0, -0.14)   # dove arriva dietro il corpo (x × lato scelto)
 
 
 static func a(c: Coreo, S: float, g: float) -> void:
@@ -50,4 +50,4 @@ static func b(c: Coreo, S: float, tg: float) -> void:
 	var pS := K.ls(S)
 	# (il pallone, colpito da dietro, salta in avanti con un arco: si vede uscire da dietro il corpo)
 	K.via(c, S, tg, pS, "instep", Vector3(-S * 0.25, 0.6, 0), 0.05,
-		{"palla": [[tg + 0.3, {"rel": Vector3(S * 0.22, 0, 0.8), "arco": 0.4}]]})
+		{"posa": 0.09, "palla": [[tg + 0.3, {"rel": Vector3(S * 0.22, 0, 0.8), "arco": 0.4}]]})

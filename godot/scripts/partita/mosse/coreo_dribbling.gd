@@ -216,10 +216,13 @@ static func _affondo_go(c: Coreo, t1: float) -> void:
 		c.appoggia(pL, t1 + 0.1, Vector2(L * 0.16, 0.1), 0.0, 0.02)
 	c.stacca(pO, t1 + (0.1 if blocco else 0.0))
 	c.passa_fn(pO, t1 + 0.2, allunga, Vector3(L * 1.2, -0.1, 0), 0.06)
-	c.passa_fn(pO, t1 + 0.34, allunga, Vector3(L * 1.2, -0.1, 0), 0.0)
-	c.appoggia(pO, t1 + 0.52, Vector2(-L * 0.16, 0.02), 0.0, 0.06)
-	c.stacca(pL, t1 + 0.54)
-	c.appoggia(pL, t1 + 0.68, Vector2(L * 0.13, 0.04), 0.0, 0.08)
+	c.passa_fn(pO, t1 + 0.29, allunga, Vector3(L * 1.2, -0.1, 0), 0.0)
+	# (la gamba ritirata e quella che fa il passo dopo restano ognuna dalla sua parte mentre il corpo si gira)
+	c.passa(pO, t1 + 0.45, Vector3(-L * 0.24, 0.22, 0.12), Vector3(0, 0.2, 0), 0.0)
+	c.appoggia(pO, t1 + 0.57, Vector2(-L * 0.18, 0.02), 0.0, 0.02)
+	c.stacca(pL, t1 + 0.58)
+	c.passa(pL, t1 + 0.66, Vector3(L * 0.2, 0.2, 0.0), Vector3(0, 0.3, 0), 0.0)
+	c.appoggia(pL, t1 + 0.75, Vector2(L * 0.17, 0.04), 0.0, 0.02)
 	c.chiave_bacino(t1 + 0.2, Vector3(-L * 0.04, 0.82, 0.0))
 	c.chiave_angoli(t1 + 0.2, Vector3(-L * 0.3, 0.12, -L * 0.16))
 	c.chiave_busto(t1 + 0.2, Vector3(0.14, -L * 0.2, -L * 0.25))
@@ -232,8 +235,8 @@ static func _affondo_go(c: Coreo, t1: float) -> void:
 	Sk.braccia(c, t1 + 0.2, pL, Vector3(0.38, -0.04, -0.06), Vector3(0.34, -0.3, 0.22))
 	Sk.braccia(c, t1 + 0.7, pL, BR_RIPOSO, BR_RIPOSO)
 	c.chiave_sguardo(t1, 1.0)
-	c.yaw_fisso_fino = t1 + 0.42
-	c.fine = t1 + 0.76
+	c.yaw_fisso_fino = t1 + 0.26
+	c.fine = t1 + 0.82
 
 
 # ================================================================ dribbling fallito

@@ -95,15 +95,7 @@ static func b(c: Coreo, S: float, tg: float) -> void:
 	c.palla_a(tg + FINE, {"moto": true})
 	# passi: il piede del taglio appoggia nel verso nuovo, quello piantato si stacca e segue; poi corsa
 	var t1 := tt + 0.08
-	c.appoggia_corsa(pF, t1, K.PASSO_CORSA, Vector2.ZERO, 0.05)
-	c.stacca(pS, tg + 0.08)
-	var s := pS
-	var tp := t1 + K.PASSO_CORSA
-	while tp < tg + FINE + 0.1:
-		c.appoggia_corsa(s, tp, K.PASSO_CORSA, Vector2.ZERO, 0.11)
-		c.stacca(K.altro(s), tp - 0.01)
-		s = K.altro(s)
-		tp += K.PASSO_CORSA
+	K.corsa(c, pF, t1, tg + 0.08, tg + FINE, 0.05)
 	# corpo: giù e buttato dentro la curva sul taglio, poi su di corsa
 	c.chiave_bacino(tg + 0.06, Vector3(S * 0.07, 0.81, 0.05))
 	c.chiave_angoli(tg + 0.06, Vector3(S * 0.25, 0.28, S * 0.26))
@@ -116,11 +108,4 @@ static func b(c: Coreo, S: float, tg: float) -> void:
 	c.chiave_busto(tg + FINE, Vector3(0.16, 0, 0))
 	# braccia: larghe sul taglio (equilibrio), poi di corsa (avanti quello opposto alla gamba che appoggia)
 	K.braccia(c, tg + 0.05, pS, Vector3(0.36, -0.2, -0.2), Vector3(0.44, -0.08, 0.1))
-	var tb := t1
-	s = pF
-	while tb < tg + FINE + 0.05:
-		c.chiave_braccio(K.altro(s), tb + 0.1, K.BR_AVANTI)
-		c.chiave_braccio(s, tb + 0.1, K.BR_DIETRO)
-		s = K.altro(s)
-		tb += K.PASSO_CORSA
 	c.fine = tg + FINE

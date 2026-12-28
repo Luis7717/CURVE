@@ -67,6 +67,6 @@ static func a(c: Coreo, S: float, g: float) -> void:
 static func b(c: Coreo, S: float, tg: float) -> void:
 	var pF := K.ls(-S)
 	var manca := wrapf(c.yaw - c.yaw_motore(), -PI, PI)
-	K.via(c, S, tg, pF, "inside", K.interno(S, 0.4), 0.06, {"giro": true, "spinta": 1.2})
+	K.via(c, S, tg, pF, "inside", K.interno(S, 0.4), 0.1, {"giro": true, "spinta": 1.2})
 	c.chiave_giro(tg, manca)
 	c.chiave_giro(tg + 0.2, 0.0)

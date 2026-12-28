@@ -11,8 +11,8 @@ const K := preload("comune.gd")
 const GIRO_FINTA := 1.5        # rad: il corpo si gira verso la finta (corre di lato, come per un cross)
 # Tempi della parte A (frazioni di `g`)
 const T_ESTERNO := 0.30        # tocco d'esterno: il pallone va di lato, piano, davanti alla corsa
-const T_APPOGGIO := 0.69       # il piede d'appoggio si pianta oltre il pallone (gamba che calcia al punto più alto)
-const T_AGGANCIO := 0.82       # il piede è sceso davanti al pallone e l'interno lo aggancia
+const T_APPOGGIO := 0.6        # il piede d'appoggio si pianta oltre il pallone (gamba che calcia al punto più alto)
+const T_AGGANCIO := 0.84       # il piede è sceso davanti al pallone e l'interno lo aggancia
 const T_DIETRO := 0.93         # il pallone è dietro il tallone d'appoggio
 const T_TIENE := 0.03          # s: la gamba resta caricata tanto dopo che il piede d'appoggio è atterrato
 # Parte B (s dopo lo scatto)
@@ -54,10 +54,9 @@ static func a(c: Coreo, S: float, g: float) -> void:
 	c.appoggia_palla(pS, tp, Vector3(S * 0.25, K.H, 0.13), S * 0.15, 0.12)
 	# gamba che calcia: spinge, poi tallone alto dietro quando l'altro piede atterra ...
 	c.stacca(pF, tp - 0.1)
-	c.passa(pF, tp - 0.02, Vector3(F * 0.2, 0.6, -0.5), Vector3(0, 1.2, 0), 0.0)
-	c.passa(pF, tp + T_TIENE, Vector3(F * 0.22, 0.66, -0.46), Vector3(0, 1.25, 0), 0.0)
+	c.passa(pF, tp + 0.01, Vector3(F * 0.21, 0.54, -0.42), Vector3(0, 1.15, 0), 0.0)
 	# ... scende sopra il pallone e gli passa davanti, punta girata in dentro ...
-	c.passa_palla(pF, th - 0.015, Vector3(F * 0.04, 0.34, 0.16), Vector3(S * 0.7, 0.4, 0), 0.0)
+	c.passa_palla(pF, th - 0.045, Vector3(F * 0.1, 0.32, 0.12), Vector3(S * 0.7, 0.5, 0), 0.0)
 	# ... l'interno lo aggancia dal davanti e lo trascina dietro il tallone d'appoggio (il corpo intanto gli passa sopra)
 	c.tocca(pF, th, "inside", Vector3(S * 1.45, 0.1, 0), {"rel": Vector3(F * 0.05, 0, 0.1)})
 	c.tocca(pF, td, "inside", Vector3(S * 1.75, 0.05, 0), {"rel": Vector3(S * 0.22, 0, -0.26), "lega": true})
@@ -112,16 +111,8 @@ static func b(c: Coreo, S: float, tg: float) -> void:
 	c.palla_a(tg + B_PALLA, {"moto": true})
 	# di corsa nel verso nuovo: prima l'appoggio (che ha fatto perno), poi il piede del trascinamento, poi alternati
 	c.stacca(pS, tg + 0.01)
-	c.appoggia_corsa(pS, tg + B_PERNO_GIU, K.PASSO_CORSA, Vector2.ZERO, 0.05)
-	c.appoggia_corsa(pF, tg + B_PASSO, K.PASSO_CORSA, Vector2.ZERO, 0.08)
-	c.stacca(pS, tg + B_PASSO - 0.01)
-	var s := pS
-	var tp := tg + B_PASSO + K.PASSO_CORSA
-	while tp < tg + B_FINE + 0.1:
-		c.appoggia_corsa(s, tp, K.PASSO_CORSA, Vector2.ZERO, 0.11)
-		c.stacca(K.altro(s), tp - 0.01)
-		s = K.altro(s)
-		tp += K.PASSO_CORSA
+	c.appoggia_corsa(pS, tg + B_PERNO_GIU, K.CONTATTO, Vector2.ZERO, 0.05)
+	K.corsa(c, pF, tg + B_PASSO, tg + B_PASSO, tg + B_FINE)
 	# spinta nel verso nuovo: basso, spalla del lato scelto dentro la curva; poi su, di corsa
 	c.chiave_bacino(tg + B_PERNO_GIU, Vector3(S * 0.04, 0.86, 0.02))
 	c.chiave_angoli(tg + B_PERNO_GIU, Vector3(S * 0.25, 0.24, S * 0.12))
@@ -134,11 +125,4 @@ static func b(c: Coreo, S: float, tg: float) -> void:
 	c.chiave_busto(tg + B_FINE, Vector3(0.16, 0, 0))
 	# braccia: larghe nel giro (quella del lato scelto tira indietro, l'altra viene avanti), poi di corsa
 	K.braccia(c, tg + B_PERNO_GIU, pS, Vector3(0.38, -0.18, -0.22), Vector3(0.4, -0.12, 0.22))
-	var tb := tg + B_PASSO
-	s = pF
-	while tb < tg + B_FINE + 0.05:
-		c.chiave_braccio(K.altro(s), tb, K.BR_AVANTI)
-		c.chiave_braccio(s, tb, K.BR_DIETRO)
-		s = K.altro(s)
-		tb += K.PASSO_CORSA
 	c.fine = tg + B_FINE
