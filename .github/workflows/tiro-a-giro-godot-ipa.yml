@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # due macchine con Xcode diversi: se una non riesce a collegare i template di Godot, resta l'altra (job pubblica)
+        # una sola macchina; se GitHub non ha un Mac libero entro 15 minuti annulla la build (0.1.38, 2026-12-29): va rilanciata
         runner: [macos-26] # macos-15 (Xcode più vecchio) non compila i template di Godot 4.7.2: tolto il 2026-11-20
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
