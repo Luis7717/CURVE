@@ -3,6 +3,7 @@
 extends "test_base.gd"
 
 const Regia := preload("res://scripts/partita/dribbling_regia.gd")
+const CS := preload("res://scripts/partita/mosse/coreo_skill.gd")
 const CF := preload("res://scripts/partita/camfit.gd")
 const D := preload("../sim/duel.gd")
 const TD := preload("test_dribbling.gd")
@@ -57,7 +58,7 @@ func test_rallenty_dal_tasto_alla_fine_del_giochetto() -> bool:
 	# Assert
 	check(esito, "esito arrivato")
 	eq(rg.fase, "giochetto", "giochetto")
-	near(rg.velocita(), Regia.TS_GIOCHETTO, 1e-6, "rallenty del giochetto")
+	near(rg.velocita(), Regia.ts_skill("finta"), 1e-6, "rallenty del giochetto")
 	# Act: giochetto fino allo scatto
 	check(avanza_fino(m, rg, "dribble_go", D.DRIB_SHOW_T + 0.1), "scatto")
 	avanza(m, rg, Regia.DOPO_OK - 0.1)
@@ -209,4 +210,14 @@ func test_esito_grafico_riuscito_e_fallito() -> bool:
 	eq(ko.reazioni[1][0], p, "il portatore")
 	eq(ko.reazioni[1][1], "inciampo", "inciampa")
 	m.dispose()
+	return done()
+
+
+# Luis 2026-12-29: "alcune sono un po' troppo veloci nell'animazione e sembrano accelerate"
+func test_giochetti_rapidi_piu_lenti() -> bool:
+	for id: String in Regia.TS_SKILL:
+		check(CS.IDS.has(id), "%s esiste" % id)
+		check(Regia.ts_skill(id) >= 0.5 and Regia.ts_skill(id) < Regia.TS_GIOCHETTO, "%s più lento degli altri" % id)
+	check(Regia.ts_skill("pedalata") < Regia.ts_skill("finta"), "la pedalata più della finta")
+	eq(Regia.ts_skill("tacco"), Regia.TS_GIOCHETTO, "gli altri come prima")
 	return done()

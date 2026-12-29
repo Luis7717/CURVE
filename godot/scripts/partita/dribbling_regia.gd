@@ -13,6 +13,12 @@ extends RefCounted
 # dal 10% al 50% più lento: "20% è perfetto"): il giochetto va all'80% e la telecamera gira come prima
 const TS_CORSA := 0.8        # velocità del tempo mentre il portatore va verso il difensore
 const TS_GIOCHETTO := 0.8    # ... durante il giochetto, lo scatto oltre il difensore o il contrasto
+# ... quelli coi piedi o il giro del corpo più rapidi vanno più piano (Luis 2026-12-29, "alcune sono un po' troppo veloci
+# nell'animazione e sembrano accelerate"): a schermo piedi a ~5 m/s in media e giro sotto ~330 gradi/s, come gli altri
+# (misura: tools/misura_velocita_skill.gd)
+const TS_SKILL := {"pedalata": 0.55, "veronica_classe": 0.55, "veronica": 0.64, "cruyff": 0.66, "colpetto_giro": 0.66,
+	"waka": 0.68, "suola_180": 0.69, "elastico_inv": 0.7, "fintatiro": 0.72, "doppiopasso": 0.72, "doppiopasso_inv": 0.72,
+	"finta": 0.75, "finta_rientro": 0.75, "elastico": 0.75}
 # riuscito: dopo lo scatto il rallenty resta ancora tanto (s di partita). Era 0,4 (1,3 s veri al 30%) e poi il tempo
 # tornava normale piano: a schermo il portatore sembrava fermarsi dopo il dribbling (Luis 2026-11-25, "è migliorato
 # ma sembra ancora che si fermi"); ora il sorpasso si vede appena e si riparte di corsa (USCITA_K_OK)
@@ -49,6 +55,7 @@ var side := 0.0              # lato del dribbling (+1 = sinistra del portatore g
 var ok := true               # esito (vale dalla fase "giochetto")
 var resta := 0.0             # s di partita che restano nella fase "giochetto"
 var dopo := DOPO_OK          # riuscito: rallenty dopo lo scatto (s di partita; secondo il giochetto)
+var ts_id := TS_GIOCHETTO       # velocità del tempo di questo giochetto
 var yaw := 0.0               # angolo voluto della telecamera (spazio orientato di camfit.gd: 0 = verso la porta avversaria)
 var ts_prova := -1.0         # solo prove (--ts-skill=X di gioco.gd): velocità del tempo nella corsa e nel giochetto
 
@@ -90,6 +97,7 @@ func evento(e: Dictionary, me: int) -> void:
 			if pe == p and (fase == "corsa" or fase == "uscita"):
 				fase = "giochetto"
 				ok = bool(e.ok)
+				ts_id = ts_skill(String(e.get("skill", ""))) if ok else TS_GIOCHETTO
 				dopo = float(DOPO_SKILL.get(String(e.get("skill", "")), DOPO_OK))
 				if ok and GIRO_SKILL.has(String(e.get("skill", ""))):
 					yaw = giro_camera(Vector2(p.x, p.y), Vector2(o.x, o.y), side, -1.0 if me == 1 else 1.0,
@@ -102,13 +110,17 @@ func evento(e: Dictionary, me: int) -> void:
 				resta = dopo
 
 
+static func ts_skill(id: String) -> float:
+	return float(TS_SKILL.get(id, TS_GIOCHETTO))
+
+
 ## velocità del tempo voluta dalla regia, −1 = nessuna (decide il resto del gioco)
 func velocita() -> float:
 	match fase:
 		"corsa":
 			return ts_prova if ts_prova >= 0.0 else TS_CORSA
 		"giochetto":
-			return ts_prova if ts_prova >= 0.0 else TS_GIOCHETTO
+			return ts_prova if ts_prova >= 0.0 else ts_id
 	return -1.0
 
 
