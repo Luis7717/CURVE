@@ -1095,7 +1095,7 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   0,64...; gli altri `TS_GIOCHETTO` 0,8), scelta con `tools/misura_velocita_skill.gd`. I video per Luis si fanno con
   `partita.tscn` (velocità vera), non con `prova_vista.tscn` (va al 100%). **Tunnel** (Luis 2026-12-29, "Correggi il
   tunnel"): i due si spostavano di lato, il pallone partiva in diagonale di 42° e il portatore lo superava e tornava
-  indietro; ora `lat` 0, `lean` 0 (difensore fermo), `giro` 1,6 m, `oltre` 8,5 (`sim/skill.gd`): 12°. Misura
+  indietro; ora `lat` 0, `lean` 0 (difensore fermo), `giro` 1,9 m, `oltre` 8,5 (`sim/skill.gd`): 12°. Misura
   `tools/misura_tunnel.gd`. Ancora copie di altri: finta_rientro, doppiopasso_inv, colpetto_giro, tornado.
 - **Menu, tribune e Rosa** (Luis 2026-12-28): nel menu principale logo e frase in alto, targhette sopra i pulsanti,
   sfumatura solo dietro ai testi, "PACCHETTI" al posto di "MERCATO"; tribune chiuse in testa da una parete di cemento;
