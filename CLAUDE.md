@@ -1075,6 +1075,31 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   taglio, occhi, barba, corporatura) e lo stile della divisa: `giocatore_sfondo()` in `schermata.gd` passa `look`,
   `fisico` e `style`, `sfondo_menu.gd` `_aspetto_figura`/`_kit_figura` (prima solo pelle e capelli). Test in
   `tests/test_proporzioni.gd` e `tests/test_sfondo_menu.gd`.
+- **Divisa 3D** (Luis 2026-12-28, "migliorare l'aspetto vero e proprio dei giocatori", `scripts/partita/vestiti.gd`): maglia
+  e calzoncini sono pezzi 3D staccati da un corpo più asciutto (`asciuga`), non più dipinti sulla pelle; accesa per tutti
+  (`--senza-vestiti` = com'era). Un taglio per ogni stile (`chiave`: maniche, colletto, larga/aderente, calzoncini
+  lunghi). I 20 pezzi di stoffa e le ciocche dei capelli sono **file già pronti** (`assets/models/divise`, `ciocche`):
+  cambiando `vestiti.gd`, `ciocche.gd`, `capelli.gd` o `proporzioni.gd` va rilanciato
+  `$G --headless --path godot -s res://tools/cuoci_figure.gd [-- --solo=divise|ciocche]` (sennò `tests/test_vestiti.gd`
+  e `test_capelli.gd` falliscono). Orlo della maglia `MAGLIA_ORLO_Y` ("un po' troppo lunga"); **cavallo basso**
+  `CAVALLO_Y` (Luis 2026-12-29, dalle foto vere: a metà tra maglia e orlo, `_abbassa_cavallo`, la stoffa abbassata prende
+  i pesi della coscia sennò la pelle buca). Costo sul PC con 22 figure: +13% di GPU in partita, +31% nel dribbling; mai
+  provato sui telefoni. Foto: `tools/foto_modelli.gd -- --divise=maniche.collo.larga.lunghi,...`.
+- **Capelli, occhi e visi** (Luis 2026-12-28): calotta calcata sul cranio e chiusa sulla pelle, ciocche 3D solide per ogni
+  taglio (`scripts/partita/ciocche.gd`, `shaders/capelli_ciocche.gdshader`; "proprio belli"), non disegnate da lontano;
+  sei forme degli occhi con misure vere e sopracciglia a peli (`divisa.gdshader`); **16 forme del viso** scelte nella
+  creazione del campione (scheda Viso), gli altri giocatori ne hanno una fissa.
+- **Giochetti più fluidi e alla velocità giusta** (Luis 2026-12-28/29, "poco naturali", poi "alcune sono un po' troppo veloci
+  e sembrano accelerate"): piede in volo senza fermate, falcate vere dopo lo scatto (`coreo.gd`, `skill/comune.gd`, test
+  `test_fluidita_skill.gd`); velocità del tempo per giochetto `TS_SKILL` in `dribbling_regia.gd` (pedalata 0,55, veronica
+  0,64...; gli altri `TS_GIOCHETTO` 0,8), scelta con `tools/misura_velocita_skill.gd`. I video per Luis si fanno con
+  `partita.tscn` (velocità vera), non con `prova_vista.tscn` (va al 100%). **Tunnel** (Luis 2026-12-29, "Correggi il
+  tunnel"): i due si spostavano di lato, il pallone partiva in diagonale di 42° e il portatore lo superava e tornava
+  indietro; ora `lat` 0, `lean` 0 (difensore fermo), `giro` 1,6 m, `oltre` 8,5 (`sim/skill.gd`): 12°. Misura
+  `tools/misura_tunnel.gd`. Ancora copie di altri: finta_rientro, doppiopasso_inv, colpetto_giro, tornado.
+- **Menu, tribune e Rosa** (Luis 2026-12-28): nel menu principale logo e frase in alto, targhette sopra i pulsanti,
+  sfumatura solo dietro ai testi, "PACCHETTI" al posto di "MERCATO"; tribune chiuse in testa da una parete di cemento;
+  nella Rosa "C" gialla fissa accanto al nome del capitano.
 - **Creazione del campione scheda per scheda** (Luis 2026-12-08): nell'editor della carriera nuova il tasto giallo
   è **Prosegui** e va alla scheda dopo (stemma: Forma, Motivo, Simbolo; campione: Viso, Capelli, Divisa, Nome,
   Esultanza); nell'ultima (Esultanza) diventa **Conferma tutto e prosegui** e parte l'allenamento guidato
