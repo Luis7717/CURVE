@@ -38,6 +38,14 @@ func test_stoffa_pronta_uguale_al_codice() -> bool:
 	return done()
 
 
+# Luis 2026-12-29: "i pantaloncini nella zona del cavallo deve essere più basso, è innaturale"
+func test_cavallo_dei_calzoncini_basso() -> bool:
+	for pezzo in [18, 19]:
+		var y := Vestiti.cavallo(Vestiti.cuci(_mesh_corpo(), pezzo).surface_get_arrays(0)[Mesh.ARRAY_VERTEX])
+		check(absf(y - Vestiti.CAVALLO_Y) < 0.015, "pezzo %d: cavallo a %.3f m" % [pezzo, y])
+	return done()
+
+
 func test_ogni_taglio_si_costruisce() -> bool:
 	var corpo := _mesh_corpo()
 	for k in Vestiti.TAGLI:

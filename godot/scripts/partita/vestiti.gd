@@ -36,6 +36,13 @@ const COLLO_PIANO := Vector3(1.525, -0.11, 0.55)   # altezza dietro, z dietro, p
 const CALZ_VITA_Y := 0.975                # la vita sta sotto la maglia
 const CALZ_ORLO_Y := 0.625
 const CALZ_LUNGHI_Y := 0.545
+# cavallo basso come nei calzoncini veri, non all'inguine (Luis 2026-12-29, dalle foto: a metà tra l'orlo della maglia e
+# quello dei calzoncini, interno gamba di 11-12 cm)
+const CAVALLO_Y := 0.735
+const CAVALLO_ALTO := 0.95                # da qui in su la stoffa resta dov'era
+const CAVALLO_ORLO := 0.03                # vicino all'orlo pure
+const CAVALLO_X := Vector2(0.04, 0.19)    # quanto pesa: tutto in mezzo alle gambe, niente sui fianchi
+const CAVALLO_TESO := 14
 # ---- stoffa
 const LISCIA_PASSI := 14
 const GIOCO_MAGLIA := 0.013               # stacco dal corpo levigato
@@ -48,7 +55,7 @@ const PIEGHE_MAGLIA := 0.008
 const PIEGHE_CALZ := 0.008
 const MARGINE_PELLE := 0.05               # pelle che resta sotto la stoffa vicino agli orli
 const PELLE_GIU := 0.022
-const MARGINE_GAMBA := 0.11
+const MARGINE_GAMBA := 0.085
 const SPESSORE := 0.005
 const INTERNO := 0.13                     # fin qui dall'orlo si vede l'interno della stoffa (facce al rovescio)
 const COLLETTO_ALTO := 0.013
@@ -585,11 +592,70 @@ static func _drappeggia_calzoni(s: Stoffa) -> void:
 			s.p[i] += Vector3(n.x, 0.0, n.y)
 
 
+	_abbassa_cavallo(s)
 	# sotto la maglia si stringono: non spuntano dall'orlo quando la gamba si alza
 	for i in s.p.size():
 		var n := Vector2(s.p[i].x, s.p[i].z - BUSTO_Z)
 		n = n.normalized() * minf(0.024, n.length()) * smoothstep(MAGLIA_ORLO_Y - 0.015, MAGLIA_ORLO_Y + 0.025, s.p[i].y)
 		s.p[i] -= Vector3(n.x, 0.0, n.y)
+
+
+# punto più basso della stoffa tra le due gambe
+static func cavallo(punti: PackedVector3Array) -> float:
+	var y := INF
+	for p in punti:
+		if absf(p.x) < 0.003:
+			y = minf(y, p.y)
+	return y
+
+
+# la stoffa in mezzo alle gambe scende e fa da ponte; orlo e fianchi restano fermi
+static func _abbassa_cavallo(s: Stoffa) -> void:
+	var da := cavallo(s.p)
+	var orlo := _t.calz_y + CAVALLO_ORLO
+	if da == INF or da <= CAVALLO_Y:
+		return
+	var prima := s.p.duplicate()
+	var ossa := s.w.duplicate()
+	var peso := PackedFloat32Array()
+	peso.resize(s.p.size())
+	for i in s.p.size():
+		var p := s.p[i]
+		if p.y <= orlo or p.y >= CAVALLO_ALTO:
+			continue
+		peso[i] = 1.0 - smoothstep(CAVALLO_X.x, CAVALLO_X.y, absf(p.x))
+		var y := remap(p.y, orlo, da, orlo, CAVALLO_Y) if p.y < da else remap(p.y, da, CAVALLO_ALTO, CAVALLO_Y, CAVALLO_ALTO)
+		s.p[i].y = lerpf(p.y, y, peso[i])
+		peso[i] *= smoothstep(orlo, orlo + 0.03, s.p[i].y)
+	# il ponte si tende piatto (solo di lato e in profondità: l'altezza resta)
+	var vic := _vicini(s)
+	for passo in CAVALLO_TESO:
+		var q := s.p.duplicate()
+		for i in q.size():
+			if peso[i] <= 0.0 or vic[i].is_empty():
+				continue
+			var m := Vector3.ZERO
+			for j in vic[i]:
+				m += s.p[j]
+			m /= vic[i].size()
+			# riempie gli avvallamenti, mai verso la coscia (la pelle bucherebbe)
+			m.z = maxf(m.z, s.p[i].z) if s.p[i].z > GAMBA.y else minf(m.z, s.p[i].z)
+			q[i] = s.p[i].lerp(Vector3(m.x, s.p[i].y, m.z), 0.6 * peso[i])
+		s.p = q
+	# scesa sulla coscia, la stoffa segue la coscia (coi pesi di chi stava lì), non più il bacino: a gamba alzata bucava
+	for i in s.p.size():
+		var p := s.p[i]
+		var k := smoothstep(0.015, 0.06, absf(p.x))
+		if k <= 0.0 or prima[i].y - p.y < 0.004:
+			continue
+		var qui := i
+		var d := INF
+		for j in prima.size():
+			var dj := prima[j].distance_squared_to(p)
+			if dj < d and prima[j].x * p.x > 0.0:
+				d = dj
+				qui = j
+		s.w[i] = _mescola(ossa[i], ossa[qui], k)
 
 
 # ---------------------------------------------------------------- mesh finale

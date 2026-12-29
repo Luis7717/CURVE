@@ -1141,5 +1141,8 @@ void fragment() {
 	SPECULAR = SPECULAR_MAT;
 	float bordo = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), CONTORNO_ESP);
 	float k_bordo = classe.x > 0.5 ? CONTORNO_PELLE : (stoffa.x > 0.5 && stoffa.z > 0.9 ? 0.0 : 1.0);
+	if (stoffa.x > 1.5 && stoffa.x < 2.5) {
+		k_bordo *= sm(0.07, 0.14, ax);   // calzoncini: niente bordo chiaro in mezzo alle gambe (in corsa era una chiazza grigia)
+	}
 	EMISSION = contorno.rgb * (contorno.a * bordo * k_bordo) * (0.3 + 0.7 * c);   // il colore della stoffa tinge il bordo
 }
