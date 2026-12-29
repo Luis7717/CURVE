@@ -754,8 +754,9 @@ func dribShowStart(p: R.Player, o: R.Player, side: float, sk: Dictionary = {}) -
 	var ly: float = -dx / d * side
 	o.stun = show_t + DRIB_STUN
 	o.contact = 0.0
-	o.vx = lx * DRIB_LEAN_V
-	o.vy = ly * DRIB_LEAN_V
+	var lean: float = DRIB_LEAN_V * float(sk.get("lean", 1.0)) # (skill.gd `lean`: nel tunnel resta fermo a gambe larghe)
+	o.vx = lx * lean
+	o.vy = ly * lean
 	o.beat = o.stun + DRIB_BEAT
 	o.beatBy = p
 	if o.state == "prep":

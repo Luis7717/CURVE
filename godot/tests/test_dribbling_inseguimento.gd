@@ -5,6 +5,7 @@ extends "test_base.gd"
 
 const D := preload("../sim/duel.gd")
 const TD := preload("test_dribbling.gd")
+const MisuraTunnel := preload("../tools/misura_tunnel.gd")
 const IDS := ["tunnel", "sombrero", "bicicletta"]
 const RESPIRO := 0.9      # s di partita dopo la presa senza duelli nuovi (DUEL_CD meno un passo)
 
@@ -91,4 +92,20 @@ func test_i_giochetti_senza_pallone_staccato_restano_come_prima() -> bool:
 	var r := insegui(TD.first_ok_seed(), "finta", 0.0, 0.0)
 	check(r.go, "scatto dopo la finta")
 	check(not r.presa, "nessuna presa: il pallone non si è mai staccato")
+	return done()
+
+
+# Luis 2026-12-29, "Correggi il tunnel": il portatore superava il pallone e tornava indietro
+func test_tunnel_dritto_e_il_portatore_non_torna_indietro() -> bool:
+	var visti := 0
+	for sd in range(1, 9):
+		var r := MisuraTunnel.misura(sd, "tunnel")
+		if r.is_empty():
+			continue
+		visti += 1
+		check(r.diagonale < 20.0, "seme %d: pallone in diagonale di %.0f gradi" % [sd, r.diagonale])
+		check(r.svolta < 55.0, "seme %d: il portatore gira di %.0f gradi" % [sd, r.svolta])
+		check(r.indietro < 0.05, "seme %d: torna indietro di %.2f m" % [sd, r.indietro])
+		check(r.tempo < 1.5, "seme %d: riprende il pallone" % sd)
+	check(visti >= 3, "almeno 3 tunnel riusciti")
 	return done()

@@ -36,8 +36,10 @@ const LISTA := [
 	{"id": "pedalata", "name": "Pedalata", "show": 0.7, "dri": 55.0, "av": 1.0, "lat": 0.1, "vel": 1.0},
 	{"id": "giro_tocco", "name": "Giro e tocco", "show": 0.7, "dri": 58.0, "av": 0.9, "lat": -0.45, "vel": 0.7},
 	{"id": "elastico", "name": "Elastico", "show": 0.42, "dri": 60.0, "av": 0.7, "lat": 0.7, "vel": 0.8},
-	{"id": "tunnel", "name": "Tunnel", "show": 0.38, "dri": 60.0, "av": 0.8, "lat": -0.6, "vel": 0.85,
-		"palla": "terra", "tk": 0.38, "oltre": 3.4},
+	# (lat, lean, giro: Luis 2026-12-29, "Correggi il tunnel": i due si spostavano di lato, il pallone partiva in diagonale di
+	# 42° e il portatore lo superava e tornava indietro; ora 12°. Misura: tools/misura_tunnel.gd)
+	{"id": "tunnel", "name": "Tunnel", "show": 0.38, "dri": 60.0, "av": 0.8, "lat": 0.0, "vel": 0.85,
+		"lean": 0.0, "giro": 1.6, "palla": "terra", "tk": 0.38, "oltre": 8.5},
 	{"id": "waka", "name": "Trottola", "show": 0.7, "dri": 62.0, "av": 1.0, "lat": 0.15, "vel": 0.8},
 	{"id": "veronica", "name": "Veronica", "show": 0.65, "dri": 65.0, "av": 1.0, "lat": -0.45, "vel": 1.0},
 	{"id": "colpetto_giro", "name": "Colpetto e giro", "show": 0.6, "dri": 66.0, "av": 0.3, "lat": 1.0, "vel": 0.55},
