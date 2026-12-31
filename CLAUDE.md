@@ -8,7 +8,7 @@
 ## Ramo e push
 - **Dal 2026-12-11 il gioco si pubblica su `github.com/Luis7717/CURVE`** (repo pubblica creata da Luis, remote `curve`):
   push `git push curve gioco2:main` → partono le build IPA e APK (workflow su `main` e `tiro-a-giro`). Push solo
-  quando Luis lo dice.
+  quando Luis lo dice. Solo Android: `[solo apk]` nel messaggio dell'ultimo commit (la build IPA si salta).
 - Prima viveva sul ramo **`tiro-a-giro`** di `github.com/Luis7717/SETTORE-ZERO` (remote `origin`): lì non si pubblica
   più. **Mai toccare `main` di SETTORE-ZERO** (è Settore Zero, un altro gioco).
 - In locale si lavora nel worktree `C:\Users\forma\Documents\SETTORE-ZERO-gioco2`, ramo `gioco2`.
@@ -1085,6 +1085,14 @@ veloci", scelto da 5 video dal 10% al 50% più lento, "20% è perfetto"; i video
   `CAVALLO_Y` (Luis 2026-12-29, dalle foto vere: a metà tra maglia e orlo, `_abbassa_cavallo`, la stoffa abbassata prende
   i pesi della coscia sennò la pelle buca). Costo sul PC con 22 figure: +13% di GPU in partita, +31% nel dribbling; mai
   provato sui telefoni. Foto: `tools/foto_modelli.gd -- --divise=maniche.collo.larga.lunghi,...`.
+- **Giocatori invisibili su Android: versioni leggere degli shader** (Luis 2026-12-31, log di un telefono con Adreno 722,
+  "Giocatori invisibili", "fai solo in modo che il suo telefono usi una versione più leggera"): il compilatore del telefono
+  rifiuta `divisa.gdshader` (errore Vulkan -13, già dalla 0.1.33) e Godot salta il disegno. Lo stesso file ha `LIVELLO`
+  0 (completo, identico a prima, iPhone e PC), 1, 2, 3 (`#if LIVELLO`, `scripts/partita/shader_livelli.gd`; anche calotta e
+  ciocche, 0-1). Su Android prima del menu `prova_shader.gd` fotografa un giocatore fuori schermo e scende di livello
+  finché si vede; scelta in `user://shader_livelli.json` (telefono + versione), righe SHADER nel log. Chi tocca
+  `divisa.gdshader` deve tenere compilabili tutti i livelli: foto `tools/foto_modelli.gd -- --livello=N`, prova sul PC
+  `$G --path godot -- --prova-shader [--shader-rotto=2]`, test `tests/test_shader_livelli.gd`.
 - **Capelli, occhi e visi** (Luis 2026-12-28): calotta calcata sul cranio e chiusa sulla pelle, ciocche 3D solide per ogni
   taglio (`scripts/partita/ciocche.gd`, `shaders/capelli_ciocche.gdshader`; "proprio belli"), non disegnate da lontano;
   sei forme degli occhi con misure vere e sopracciglia a peli (`divisa.gdshader`); **16 forme del viso** scelte nella

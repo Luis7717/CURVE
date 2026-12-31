@@ -67,6 +67,10 @@ func _initialize() -> void:
 		if a.begins_with("--"):
 			var p := a.substr(2).split("=", true, 1)
 			opz[p[0]] = p[1] if p.size() > 1 else "1"
+	if opz.has("livello"):   # versione leggera degli shader (shader_livelli.gd)
+		var liv := preload("res://scripts/partita/shader_livelli.gd")
+		for k: String in liv.MASSIMO:
+			liv.livelli[k] = mini(int(opz.livello), liv.MASSIMO[k])
 	_giro.call_deferred(opz)
 
 

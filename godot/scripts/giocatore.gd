@@ -7,7 +7,7 @@ const Coord := preload("res://scripts/coord.gd")
 # modello, shader e texture caricati con load() quando servono, non con preload in una costante: una costante li
 # tiene vivi finché vive lo script, cioè fino a dopo lo spegnimento della grafica ("DummyShader leaked" sul Mac della build)
 const MODELLO_PATH := "res://assets/models/athlete.glb"
-const SHADER_DIVISA_PATH := "res://shaders/divisa.gdshader"
+const Livelli := preload("res://scripts/partita/shader_livelli.gd")   # shader completo o più leggero (telefoni deboli)
 const Capelli := preload("res://scripts/partita/capelli.gd")
 const Viso := preload("res://scripts/partita/viso.gd")
 const MASCHERE_VISO_PATH := "res://assets/textures/viso_maschere.png"
@@ -136,7 +136,7 @@ static func vesti(mi: MeshInstance3D, stile: Vector4, larga: float, lunghi: floa
 static func _prepara_condivisi(mi: MeshInstance3D, scheletro: Skeleton3D, player: AnimationPlayer) -> void:
 	_mesh_divisa = _mesh_con_riposo(mi.mesh as ArrayMesh, _nomi_ossa(mi.skin, scheletro))
 	_materiale = ShaderMaterial.new()
-	_materiale.shader = load(SHADER_DIVISA_PATH)
+	aggiorna_shader()
 	var osso := func(nome: String) -> Vector3:
 		var i := scheletro.find_bone(nome)
 		return scheletro.get_bone_global_rest(i).origin if i >= 0 else Vector3.ZERO
@@ -164,6 +164,12 @@ static func _prepara_condivisi(mi: MeshInstance3D, scheletro: Skeleton3D, player
 	_materiale.set_shader_parameter("viso_maschere", load(MASCHERE_VISO_PATH))
 	_materiale.set_shader_parameter("contorno", _contorno)
 	_albero = _costruisci_albero()
+
+
+## mette al materiale di tutti lo shader del livello scelto (prova_shader.gd)
+static func aggiorna_shader() -> void:
+	if _materiale != null:
+		_materiale.shader = Livelli.shader("divisa")
 
 
 static func _metti_loop(player: AnimationPlayer) -> void:

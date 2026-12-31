@@ -45,6 +45,7 @@ const Meteo := preload("res://scripts/partita/meteo.gd")
 const DiviseScript := preload("res://scripts/carriera/divise.gd")
 const NomiGiocatori := preload("res://scripts/partita/nomi_giocatori.gd")
 const ReteLan := preload("res://scripts/rete/rete_lan.gd")
+const ProvaShader := preload("res://scripts/partita/prova_shader.gd")
 const Musiche := preload("res://scripts/menu/musiche.gd")
 const Obiettivi := preload("res://scripts/carriera/obiettivi.gd")
 const MUSICA_VOLUME := 0.35     # come Sfx.music del web (gain 0,35)
@@ -117,7 +118,26 @@ func avvio() -> void:
 		return
 	if opzioni.has("stagione-bot") or opzioni.has("app-schermate") or opzioni.has("prova-uscite"):
 		add_child(ProveApp.new())
+	await _prova_shader()
 	vai(PRINCIPALE)
+
+
+# telefoni che rifiutano lo shader dei giocatori (invisibili): si sceglie la versione che si vede, prima del menu
+func _prova_shader() -> void:
+	if DisplayServer.get_name() == "headless" or not (OS.has_feature("android") or opzioni.has("prova-shader")):
+		return
+	if not opzioni.has("prova-shader") and ProvaShader.gia_fatta():
+		_segna("SHADER", "scelti prima: " + str(ProvaShader.Livelli.livelli))
+		return
+	var p := ProvaShader.new()
+	p.rotto_sotto = int(opzioni.get("shader-rotto", 0))
+	add_child(p)
+	await p.prova()
+	for r: String in p.righe:
+		_segna("SHADER", r)
+		if opzioni.has("prova-shader"):
+			print("shader: ", r)
+	p.queue_free()
 
 
 ## mostra una schermata del menu (scenes/menu/<nome>.tscn); se non esiste ancora, il segnaposto

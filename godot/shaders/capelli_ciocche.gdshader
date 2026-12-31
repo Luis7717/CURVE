@@ -2,6 +2,9 @@
 // UV.x = da un lato all'altro della ciocca, UV.y = dalla radice alla punta; COLOR.g = tono della ciocca,
 // COLOR.b = altezza sulla testa (per le punte colorate)
 shader_type spatial;
+#ifndef LIVELLO
+#define LIVELLO 0   // 1 = versione leggera (scripts/partita/shader_livelli.gd)
+#endif
 render_mode diffuse_lambert, specular_disabled, cull_disabled;   // niente riflesso vero: sulle punte sottili erano puntini bianchi
 
 instance uniform vec4 colore : source_color = vec4(0.11, 0.08, 0.06, 1.0);
@@ -17,6 +20,14 @@ float hash12(vec2 p) {
 	return fract((q.x + q.y) * q.z);
 }
 
+#if LIVELLO > 0
+void fragment() {
+	vec2 u = clamp(UV, 0.0, 1.0);
+	vec3 c = sqrt(colore.rgb) * mix(RADICE, 1.06, smoothstep(0.0, 0.55, u.y)) * (0.86 + 0.26 * clamp(COLOR.g, 0.0, 1.0));
+	ALBEDO = c * c;
+	ROUGHNESS = 1.0;
+}
+#else
 void fragment() {
 	// su una ciocca più sottile di un pixel i valori interpolati escono dal triangolo (col bordo morbido MSAA): senza
 	// limiti il colore diventava enorme, puntini bianchi nei capelli da lontano
@@ -38,3 +49,4 @@ void fragment() {
 	ALBEDO = c * c;
 	ROUGHNESS = 1.0;
 }
+#endif

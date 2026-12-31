@@ -14,6 +14,8 @@ const MOTIVO_DA := "Motivo:"                                 # .txt della 0.1.25
 ## i report della cartella, dal più nuovo: [{nome, file: [nomi], byte, quando, problema, titolo, risultato, versione}]
 static func elenco(cartella: String) -> Array:
 	var gruppi := {}
+	if not DirAccess.dir_exists_absolute(cartella):
+		return []   # nessun report ancora (sennò un errore nel log a ogni avvio)
 	for f: String in DirAccess.get_files_at(cartella):
 		var est := f.get_extension()
 		if not f.begins_with("report_") or not ESTENSIONI.has(est):

@@ -5,6 +5,9 @@
 // UV2 = uv della zona della tinta del web (0..1): l'elastico di coda e chignon sta in una fascia fissa.
 // Luce come la pelle del web (Lambert, opaco): niente trasparenze.
 shader_type spatial;
+#ifndef LIVELLO
+#define LIVELLO 0   // 1 = versione leggera (scripts/partita/shader_livelli.gd)
+#endif
 render_mode diffuse_lambert, specular_schlick_ggx;
 
 instance uniform vec4 colore : source_color = vec4(0.11, 0.08, 0.06, 1.0);
@@ -46,6 +49,17 @@ bool con_fade(float t) {
 	return t == 2.0 || t == 3.0 || t == 4.0 || t == 5.0 || t == 7.0 || t == 12.0 || t == 13.0 || t == 16.0;
 }
 
+#if LIVELLO > 0
+void fragment() {
+	vec3 hs = sqrt(colore.rgb);
+	if (UV2.x < EXTRA_U.x) {
+		hs *= mix(1.0 + VOLUME_CIMA, 1.0 - VOLUME_BORDO, smoothstep(0.1, 0.86, UV2.y));
+	}
+	ALBEDO = hs * hs;
+	ROUGHNESS = 0.78;
+	SPECULAR = 0.25;
+}
+#else
 void fragment() {
 	// il varying arriva interpolato (1,9999 invece di 2 su qualche pixel): si arrotonda, se no a puntini il taglio
 	// non viene riconosciuto e la sfumatura si spegne
@@ -121,3 +135,4 @@ void fragment() {
 	ROUGHNESS = 0.78;
 	SPECULAR = 0.25;
 }
+#endif

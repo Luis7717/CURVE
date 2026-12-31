@@ -29,6 +29,10 @@
 // 6 forme dell'editor (src/body/occhi.js) dipinti in millimetri dentro la parte del bulbo che si vede.
 // CUSTOM1.xyz = normale nella posa di riposo. I conti del viso si fanno in sRGB (circa: radice quadrata) come il web.
 shader_type spatial;
+// LIVELLO: versioni più leggere per i telefoni che rifiutano questa (scripts/partita/shader_livelli.gd): 0 = completa
+#ifndef LIVELLO
+#define LIVELLO 0
+#endif
 render_mode diffuse_lambert, specular_schlick_ggx;   // lambert: più leggero di burley sul telefono
 
 instance uniform vec4 maglia : source_color = vec4(0.78, 0.06, 0.18, 1.0);
@@ -114,7 +118,9 @@ const float NECK_RELAX = 0.75;
 const vec2 BEARD_UNDER = vec2(0.012, 0.034);   // m: sotto il mento la barba sfuma tra queste distanze
 const vec2 BEARD_UNDER_PIENA = vec2(0.03, 0.065); // barba piena: scende sul collo
 // barbe 1..6 (2026-11-22): x = quanti peli (1 = fitta, meno = si vede la pelle in mezzo), y = copertura massima
+#if LIVELLO < 2
 const vec2 BARBA_PELO[6] = vec2[6](vec2(0.5, 0.6), vec2(1.0, 0.95), vec2(1.0, 0.95), vec2(1.0, 0.95), vec2(0.62, 0.8), vec2(1.0, 1.0));
+#endif
 const vec2 LASH = vec2(0.0024, 0.3);          // linea delle ciglia: larghezza (m), intensità
 // maschere del viso (tools/make-godot-tex.mjs): zona FACE_CROP del web, celle 4 × 2
 const vec4 FACE_CROP = vec4(200.0, 150.0, 240.0, 260.0);
@@ -176,6 +182,7 @@ const float IRIDE_K = 1.32;       // occhi: iride più grande del web (la finest
 const float IRIDE_SU = 0.93;      // occhi: centro dell'iride sopra la palpebra di sotto (in raggi dell'iride)
 
 // tagli (HAIR di src/hair3d.js): attaccatura, 5 nodi [|az|, el] per taglio (per rasato e cresta: la nuca rasata)
+#if LIVELLO < 2
 const vec2 LINEE[85] = vec2[85](
 	vec2(0, 95), vec2(42, 98), vec2(66, 93), vec2(97, 13), vec2(180, 95),
 	vec2(0, 30), vec2(42, 27), vec2(66, 6), vec2(97, 13), vec2(180, -20),
@@ -195,31 +202,39 @@ const vec2 LINEE[85] = vec2[85](
 	vec2(0, 4), vec2(32, 6), vec2(64, -3), vec2(97, 13), vec2(180, -22),
 	vec2(0, 37), vec2(42, 33), vec2(66, 8), vec2(97, 13), vec2(180, -18)
 );
+#endif
 // 1 = attaccatura morbida, 2 = rasato dipinto (puntini), 6 = rasato + cresta
+#if LIVELLO < 2
 const int TIPO_TAGLIO[17] = int[17](0, 2, 1, 1, 1, 1, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);
+#endif
 const vec3 STRIP = vec3(17.0, 34.0, 200.0);   // cresta: semilarghezza (gradi), da, a (ph)
 // forme degli occhi (EYE_FORMS di src/body/occhi.js): (ci, co, yi, yo), (hu, hl, a, pu), (iride, piega)
 // rifatte il 2026-12-28 (Luis, "le forme degli occhi sono irrealistiche"): prima l'apertura era alta quasi il doppio di
 // un occhio vero e l'iride si vedeva tutta (sguardo sgranato). Misure vere: apertura ~30 × 10 mm, iride 12 mm coperta
 // di 1-2 mm dalla palpebra di sopra e appoggiata a quella di sotto, punto più alto un po' verso il naso, più basso un po'
 // in fuori, angolo esterno appena più alto. pu = dove sta il punto più alto (0 = naso)
+#if LIVELLO < 2
 const vec4 OCCHI_A[6] = vec4[6](vec4(0.9, 0.92, -0.12, 0.06), vec4(0.96, 1.0, -0.24, 0.26), vec4(0.92, 0.96, -0.1, 0.1),
 	vec4(0.98, 1.0, -0.12, 0.08), vec4(1.0, 1.06, -0.1, 0.16), vec4(0.95, 0.97, -0.06, -0.12));
 const vec4 OCCHI_B[6] = vec4[6](vec4(0.98, 0.7, 0.6, 0.45), vec4(0.84, 0.52, 0.78, 0.42), vec4(0.62, 0.44, 0.7, 0.45),
 	vec4(1.12, 0.76, 0.6, 0.46), vec4(0.78, 0.5, 0.7, 0.45), vec4(0.6, 0.64, 0.6, 0.52));
 const vec2 OCCHI_C[6] = vec2[6](vec2(0.74, 0.4), vec2(0.73, 0.3), vec2(0.72, 0.25), vec2(0.76, 0.45), vec2(0.73, 0.35), vec2(0.74, 0.6));
+#endif
 const float OCCHIO_SOTTO = 0.57;  // punto più basso della palpebra di sotto (0 = naso, 1 = angolo esterno)
 
 // sopracciglia (BROWS), rifatte il 2026-12-28: prima erano una macchia troppo in alto e più spessa in fuori. Dal naso
 // (ex SOPR_X.x) alla tempia (SOPR_X.y): (altezza dall'occhio dalla parte del naso, arco, quanto sale in fuori, spessore), m
 const vec2 SOPR_X = vec2(0.0145, 0.055);
+#if LIVELLO < 2
 const vec4 SOPR[6] = vec4[6](vec4(0.021, 0.0032, 0.0015, 0.0045), vec4(0.022, 0.0035, 0.0015, 0.0032), vec4(0.0205, 0.003, 0.0015, 0.006),
 	vec4(0.021, 0.0065, 0.0, 0.0042), vec4(0.0225, 0.0008, 0.0015, 0.0046), vec4(0.0185, 0.0035, 0.0055, 0.0052));
+#endif
 
 // forme del viso (2026-12-28, Luis: "cambia le forme dei visi"): di quanto la pelle esce (o rientra) lungo la normale,
 // in m. Solo sotto gli occhi: occhi, sopracciglia e attaccatura dei capelli restano dove sono.
 // VISO_A = angolo della mascella, mento, guance, zigomi; VISO_B = larghezza del naso, labbra;
 // VISO_C = punta del naso, dorso del naso, mento largo, sottomento
+#if LIVELLO < 2
 const vec4 VISO_A[16] = vec4[16](
 	vec4(0.0000, 0.0000, 0.0000, 0.0000),
 	vec4(0.0050, -0.0010, 0.0060, 0.0020),
@@ -271,6 +286,7 @@ const vec4 VISO_C[16] = vec4[16](
 	vec4(0.0000, 0.0000, -0.0030, 0.0010),
 	vec4(0.0055, 0.0030, 0.0000, 0.0000),
 	vec4(0.0025, 0.0055, 0.0000, 0.0000));
+#endif
 
 varying vec3 riposo;
 varying vec3 normale_riposo;
@@ -436,6 +452,7 @@ float massa_muscoli(vec3 p, float ax, bool braccio) {
 }
 
 // spostamento del viso lungo la normale nel punto p della posa di riposo
+#if LIVELLO < 2
 float forma_viso(vec3 p) {
 	int f = clamp(int(occhi_forma + 0.5) >> 3, 0, 15);
 	float ey = p.y - viso_proiezione.y;
@@ -461,6 +478,7 @@ float forma_viso(vec3 p) {
 	float sottomento = sm(0.05, 0.02, ax) * sm(-0.112, -0.126, ey) * sm(-0.165, -0.145, ey) * sm(0.0, 0.03, zf);
 	return c.x * punta + c.y * dorso + c.z * mento_largo + c.w * sottomento + a.x * mascella + a.y * mento + a.z * guance + a.w * zigomi + b.x * naso + b.y * labbra;
 }
+#endif
 
 void vertex() {
 	riposo = CUSTOM0.xyz;
@@ -474,6 +492,10 @@ void vertex() {
 		float libero = sm(0.3, 0.0, stoffa.z > 0.99 ? stoffa.z - 1.0 : stoffa.z);
 		VERTEX += NORMAL * corsa * 0.004 * libero * (sin(TIME * 13.0 + p.y * 30.0 + p.x * 21.0) + 0.5 * sin(TIME * 21.0 - p.y * 40.0));
 		VERTEX += NORMAL * massa_muscoli(p, abs(p.x), abs(p.x) > spalla_x - 0.02) * (stoffa.z > 0.9 ? -1.0 : 1.0);   // corporatura: come la pelle sotto
+#if LIVELLO > 0
+	} else if (classe.x < 0.5) {
+		VERTEX += NORMAL * massa_muscoli(p, abs(p.x), abs(p.x) > spalla_x - 0.02);
+#else
 	} else if (classe.x < 0.5) {   // la testa (e il mento) non si sposta mai
 		float larga = clamp(numero.w, 0.0, 1.0);
 		float ax = abs(p.x);
@@ -511,10 +533,13 @@ void vertex() {
 		}
 		off += massa_muscoli(p, ax, braccio);
 		VERTEX += NORMAL * off;
+#endif
 	}
+#if LIVELLO < 2
 	if (stoffa.x < 0.5) {
 		VERTEX += NORMAL * forma_viso(p);   // anche sul collo appena sotto il mento: niente scalino tra testa e collo
 	}
+#endif
 }
 
 float banda(float d, float meta) {
@@ -541,6 +566,7 @@ float motivo(int m, vec3 p, float zf, bool braccio) {
 	}
 	return 0.0;
 }
+#if LIVELLO == 0
 
 // distanza (con segno, > 0 dentro) del punto q dal lato a-b del triangolo abc
 float lato(vec2 q, vec2 a, vec2 b, vec2 c) {
@@ -662,8 +688,10 @@ vec3 busto(vec3 p, float zf, float pixel, float vl, inout float ruvido) {
 	}
 	return c;
 }
+#endif
 
 // attaccatura del taglio s nel giro az (prof di src/hair3d.js)
+#if LIVELLO < 2
 float prof(int s, float az) {
 	float a = min(180.0, abs(az));
 	for (int i = 0; i < 4; i++) {
@@ -675,8 +703,10 @@ float prof(int s, float az) {
 	}
 	return LINEE[s * 5 + 4].y;
 }
+#endif
 
 // tinta della cute sotto i capelli (scalpPaint di src/hair3d.js): l = punto nel riferimento dei capelli
+#if LIVELLO < 2
 float cute(int s, vec3 l, float rumore) {
 	int tipo = TIPO_TAGLIO[s];
 	if (tipo == 0) {
@@ -706,9 +736,11 @@ float cute(int s, vec3 l, float rumore) {
 	}
 	return a * (0.75 + 0.25 * rumore);
 }
+#endif
 
 // sfumatura ai lati dei tagli corti (Luis 2026-12-03, come nelle foto vere): stessa di shaders/capelli.gdshader, così
 // dove la testa tocca la calotta la cute ha il colore della calotta e non si vedono puntini scuri
+#if LIVELLO < 2
 float fade_cute(int s, vec3 l) {
 	if (!(s == 2 || s == 3 || s == 4 || s == 5 || s == 7 || s == 12 || s == 13 || s == 16)) {
 		return 0.0;
@@ -719,6 +751,7 @@ float fade_cute(int s, vec3 l) {
 	float v = clamp((el - pr) / max(90.0 - pr, 1.0), 0.0, 1.0);   // 0 all'attaccatura, 1 in cima (come la calotta)
 	return sm(40.0, 80.0, abs(az)) * sm(0.524, 0.0, v);
 }
+#endif
 
 // maschera del viso: cella k, canale ch, nel punto (u, v) della zona viso del web (0 fuori dalla zona)
 vec4 maschera(int k, vec2 uv) {
@@ -736,6 +769,7 @@ float gauss(float d2, float r) {
 
 // quanto è sopracciglio il punto (ex, ey dal centro degli occhi): spesso verso il naso, a punta verso la tempia, peli
 // inclinati (dritti in su dalla parte del naso, sdraiati in fuori)
+#if LIVELLO < 2
 float sopracciglio(int tipo, float ex, float ey, float dettaglio) {
 	vec4 s = SOPR[tipo];
 	float t = (ex - SOPR_X.x) / (SOPR_X.y - SOPR_X.x);
@@ -751,7 +785,9 @@ float sopracciglio(int tipo, float ex, float ey, float dettaglio) {
 	float peli = mix(0.8, sm(0.0, 0.55, riga + 0.35 * pelo), dettaglio);
 	return sm(1.0 + 0.35 * (pelo - 0.5) * dettaglio, 0.35, abs(d)) * peli * sm(-0.12, 0.16, t) * sm(1.05, 0.88, t) * 0.92;
 }
+#endif
 
+#if LIVELLO < 2
 // testa: pelle con i toni, ciglia, barba, sopracciglia, labbra, cute dei capelli (repaintHead di src/body/testa.js).
 // Colori in sRGB (circa); n = normale di riposo
 vec3 viso(vec3 p, vec3 n, float dettaglio, inout float ruvido) {
@@ -876,7 +912,11 @@ vec3 viso(vec3 p, vec3 n, float dettaglio, inout float ruvido) {
 }
 
 // occhio (paintEyeTile di src/body/occhi.js): bulbo, iride, palpebre della forma con ciglia; in sRGB (circa)
+#if LIVELLO == 0
 vec4 occhio(vec3 p) {   // rgb = colore, a = quanto è occhio aperto (0 = palpebra)
+#else
+vec4 occhio(vec3 p, vec3 lid) {   // lid = pelle del viso lì, già calcolata
+#endif
 	vec3 sk = sqrt(pelle.rgb);
 	int fi = clamp(int(occhi_forma + 0.5) & 7, 0, 5);
 	vec4 fa = OCCHI_A[fi];
@@ -890,8 +930,10 @@ vec4 occhio(vec3 p) {   // rgb = colore, a = quanto è occhio aperto (0 = palpeb
 	float x = (abs(p.x) - occhio_f.x) * 1000.0 - occhio_finestra.x;
 	float y = (p.y - occhio_f.y) * 1000.0 - occhio_finestra.y;
 	// la palpebra è pelle del viso come quella intorno (prima un colore a parte: macchie sotto l'occhio)
+#if LIVELLO == 0
 	float rv = 0.6;
 	vec3 lid = viso(p, normalize(normale_riposo), 0.0, rv);
+#endif
 	vec3 c = lid;
 	// palpebre alla colonna x
 	float xi = -fa.x * W;
@@ -953,9 +995,79 @@ vec4 occhio(vec3 p) {   // rgb = colore, a = quanto è occhio aperto (0 = palpeb
 	return vec4(c, aperto);
 }
 
+#elif LIVELLO == 2
+// viso semplice: pelle, sopracciglia, barba, labbra e ombra dei capelli, senza tabelle
+vec3 viso(vec3 p, vec3 n, float dettaglio, inout float ruvido) {
+	vec3 sk = sqrt(pelle.rgb);
+	vec3 hc = sqrt(capelli.rgb);
+	vec3 col = sk;
+	ruvido = 0.62;
+	vec3 d = p - cap_c;
+	vec3 l = vec3(dot(d, cap_right), dot(d, cap_up), dot(d, cap_fwd));
+	float nf = dot(n, cap_fwd);
+	float ex = abs(p.x - viso_proiezione.x);
+	float ey = p.y - viso_proiezione.y;
+	float fronte = clamp(nf * 2.0 + 0.2, 0.0, 1.0);
+	float orbita = gauss(pow(ex - viso_naso_orecchie.w * 0.75, 2.0) + pow(ey - 0.008, 2.0) * 2.5, 0.013);
+	float naso = gauss(pow(ex - 0.016, 2.0) * 3.0 + pow(ey + 0.022, 2.0) * 0.5, 0.012);
+	col = mix(col, sk * vec3(0.72, 0.64, 0.64), RILIEVO * clamp(0.55 * orbita + 0.4 * naso, 0.0, 1.0) * fronte);
+	vec2 uv = vec2(320.0 + (p.x - viso_proiezione.x) * viso_proiezione.z, 222.0 + (viso_proiezione.y - p.y) * viso_proiezione.w);
+	if (nf > -0.15 && l.z > -0.02) {
+		int tipo_barba = clamp(int(stile2.y + 0.5), 0, 6);
+		if (tipo_barba > 0) {
+			col = mix(col, barba.a > 0.5 ? sqrt(barba.rgb) : hc, 0.85 * maschera(tipo_barba - 1, uv).r * sm(-0.55, -0.2, nf));
+		}
+		float t = (ex - SOPR_X.x) / (SOPR_X.y - SOPR_X.x);
+		float mezzo = 0.021 + 0.0034 * sin(3.14159 * clamp(t, 0.0, 1.0));
+		float sop = sm(0.0042 * mix(1.0, 0.45, t), 0.0015, abs(ey - mezzo)) * sm(-0.12, 0.1, t) * sm(1.05, 0.88, t);
+		col = mix(col, sopracciglia.a > 0.5 ? sqrt(sopracciglia.rgb) : hc * 0.75, 0.9 * sop * fronte);
+		vec4 lb = maschera(6, uv);
+		col = mix(col, sk * vec3(0.88, 0.64, 0.62), lb.r * fronte);
+		col = mix(col, sk * vec3(0.6, 0.38, 0.38), lb.g * fronte);
+	}
+	// ombra dei capelli sotto la calotta: in cima, dietro più giù che davanti; le orecchie restano pelle
+	if (stile2.x > 0.5) {
+		float a = sm(0.0, 0.02, l.y - mix(0.052, -0.03, sm(-0.005, -0.045, l.z)));
+		a *= 1.0 - sm(viso_naso_orecchie.y - 0.002, viso_naso_orecchie.y + 0.002, abs(p.x)) * sm(0.05, 0.04, ey);
+		col = mix(col, hc * 0.75, a);
+	}
+	return col;
+}
+
+vec4 occhio(vec3 p, vec3 lid) {
+	float x = (abs(p.x) - occhio_f.x) * 1000.0 - occhio_finestra.x;
+	float y = (p.y - occhio_f.y) * 1000.0 - occhio_finestra.y;
+	float H = occhio_finestra.w * 0.62;
+	float dentro = 1.0 - pow(x / (occhio_finestra.z * 0.9), 2.0) - pow(y / H, 2.0);
+	float aperto = sm(0.0, 0.18, dentro);
+	float k = length(vec2(x, y)) / (H * 1.02);
+	vec3 e = mix(OCCHIO_BIANCO, sqrt(iride2.a > 0.5 && p.x > 0.0 ? iride2.rgb : iride.rgb), sm(1.05, 0.93, k));
+	e = mix(e, vec3(0.04, 0.03, 0.02), sm(0.5, 0.42, k));
+	vec3 c = mix(lid, e * mix(1.0, 0.7, sm(0.0, 1.0, y / H)), aperto);
+	c = mix(c, vec3(0.086, 0.059, 0.043), y > 0.0 ? 0.85 * sm(-0.3, -0.05, dentro) * sm(0.2, 0.05, dentro) : 0.0);   // ciglia
+	return vec4(c, aperto);
+}
+#else
+vec3 viso(vec3 p, vec3 n, float dettaglio, inout float ruvido) {
+	bool orecchio = abs(p.x) > viso_naso_orecchie.y && p.y < viso_proiezione.y + 0.045;
+	bool capo = stile2.x > 0.5 && !orecchio && p.y > cap_c.y + (dot(p - cap_c, cap_fwd) > -0.025 ? 0.055 : -0.02);
+	return sqrt(capo ? capelli.rgb : pelle.rgb);
+}
+
+vec4 occhio(vec3 p, vec3 lid) {
+	float d = length(vec2(abs(p.x) - occhio_f.x, p.y - occhio_f.y) * 1000.0 - occhio_finestra.xy);
+	float y = abs((p.y - occhio_f.y) * 1000.0 - occhio_finestra.y);
+	if (y > 3.0 || d > 9.0) {
+		return vec4(lid * (y < 4.2 && d < 9.0 ? 0.45 : 1.0), 0.0);
+	}
+	return vec4(d < 3.6 ? sqrt(iride.rgb) * 0.6 : OCCHIO_BIANCO, 1.0);
+}
+#endif
+
 // luce (2026-12-03, "facce di plastica"): lambert e GGX come prima (render_mode di sopra), ma sulla pelle la luce
 // "passa" un po' oltre il confine d'ombra e lo tinge di rosso (wrap lighting, finto subsurface scattering: la luce entra
 // nella pelle e ne esce più in là, rossa per il sangue sotto). Costo: qualche conto per luce, niente texture.
+#if LIVELLO < 2
 void light() {
 	float ndl = dot(NORMAL, LIGHT);
 	vec3 w = PELLE_WRAP * pelle_k;
@@ -979,6 +1091,7 @@ void light() {
 	float F = f0 + (1.0 - f0) * pow(1.0 - max(dot(LIGHT, h), 0.0), 5.0);
 	SPECULAR_LIGHT += nl * D * G * F * ATTENUATION * LIGHT_COLOR * SPECULAR_AMOUNT;
 }
+#endif
 
 // stoffa dei vestiti 3D: colori, motivo, bordini, cuciture, numero (niente scollo né orli da dipingere: sono tagliati)
 vec3 vestito(vec3 p, float zf, inout float ruvido) {
@@ -1035,8 +1148,31 @@ void fragment() {
 	vec3 c = pelle.rgb;
 	float ruvido = 0.62;
 	float occhio_a = 0.0;
+	bool nell_occhio = UV.x >= OCCHI_UV.x && UV.y >= OCCHI_UV.y;
 	if (stoffa.x > 0.5) {
+#if LIVELLO < 3
 		c = vestito(p, zf, ruvido);
+#else
+		c = stoffa.x > 2.5 ? bordino.rgb : (stoffa.x > 1.5 ? calzoncini.rgb : maglia.rgb);
+		ruvido = 0.85;
+#endif
+#if LIVELLO > 0
+	} else if (nell_occhio || classe.x > 0.5) {
+		// viso una volta sola: pelle della testa e palpebre insieme
+		float dettaglio = nell_occhio ? 0.0 : 1.0 - smoothstep(0.0007, 0.0025, length(fwidth(p)));
+		vec3 v = viso(p, normalize(normale_riposo), dettaglio, ruvido);
+		if (nell_occhio) {
+			vec4 e = occhio(p, v);
+			v = e.rgb;
+			ruvido = mix(0.62, 0.15, e.a);
+			occhio_a = e.a;
+		}
+		c = v * v * mix(1.0, COLLO_OMBRA, sm(viso_mento, viso_mento - 0.02, p.y));
+	} else if (classe.y > 0.5) {
+		c = pelle.rgb * mix(1.0, COLLO_OMBRA, sm(collo_y + 0.012, collo_y + 0.04, p.y));
+	} else if (p.y > calzettoni_alto) {
+		c = pelle.rgb;   // sotto i vestiti 3D
+#else
 	} else if (UV.x >= OCCHI_UV.x && UV.y >= OCCHI_UV.y) {
 		vec4 e = occhio(p);
 		c = e.rgb * e.rgb;
@@ -1074,6 +1210,7 @@ void fragment() {
 		c *= 1.0 - 0.35 * larga * sm(maglia_bassa - 0.035, maglia_bassa, p.y);   // ombra della maglia larga
 	} else if (p.y > calzettoni_alto) {
 		c = pelle.rgb;                           // ginocchia
+#endif
 	} else if (p.y > scarpa_alto) {
 		c = calzettoni.rgb;
 		ruvido = 0.85;
@@ -1089,6 +1226,7 @@ void fragment() {
 	} else {
 		c = scarpe.rgb;
 		ruvido = 0.4;
+#if LIVELLO < 3
 		vec3 contrasto = dot(scarpe.rgb, vec3(0.3, 0.59, 0.11)) > 0.6 ? vec3(0.1) : vec3(0.92);
 		float sx = ax - SCARPA_CX;
 		float sopra = normalize(normale_riposo).y;
@@ -1117,6 +1255,9 @@ void fragment() {
 		} else if (abs(fract((zf * 1.6 + p.y * 3.0) * 6.0) - 0.5) < 0.12 && p.y < scarpa_alto - 0.01 && ax > 0.125) {
 			c = contrasto;   // righe sul fianco
 		}
+#else
+		c = p.y < SUOLA_Y ? vec3(0.9) : c;
+#endif
 	}
 	if (numero.z > 1.5 && classe.x < 0.5 && p.x > spalla_x && p.y > anca_y) {
 		// fascia da capitano: segue il braccio perché è dipinta sulla posa di riposo (a T, braccio lungo x)

@@ -15,8 +15,7 @@ extends RefCounted
 
 # shader e texture caricati con load() quando servono, non con preload in una costante: una costante li tiene vivi
 # finché vive lo script, cioè fino a dopo lo spegnimento della grafica ("DummyShader leaked" sul Mac della build)
-const SHADER_PATH := "res://shaders/capelli.gdshader"
-const CIOCCHE_PATH := "res://shaders/capelli_ciocche.gdshader"
+const Livelli := preload("res://scripts/partita/shader_livelli.gd")
 # ciocche 3D da vicino (scripts/partita/ciocche.gd): oltre CIOCCHE_FINO m dalla telecamera resta solo la calotta (in
 # partita i giocatori sono quasi sempre più lontani: non costano)
 const Ciocche := preload("res://scripts/partita/ciocche.gd")
@@ -157,9 +156,8 @@ static func prepara(a: Array, testa_w: PackedFloat32Array) -> Dictionary:
 	_cache.clear()
 	_ciocche.clear()
 	_mat_ciocche = ShaderMaterial.new()
-	_mat_ciocche.shader = load(CIOCCHE_PATH)
 	_materiale = ShaderMaterial.new()
-	_materiale.shader = load(SHADER_PATH)
+	aggiorna_shader()
 	_materiale.set_shader_parameter("tinta", load(TINTA_PATH))
 	return {"c": c, "occhio_l": el, "occhio_r": er}
 
@@ -337,6 +335,13 @@ static func ciocche_per(taglio: int) -> ArrayMesh:
 		else:
 			_ciocche[taglio] = costruisci_ciocche(taglio)
 	return _ciocche[taglio]
+
+
+## shader del livello scelto per calotta e ciocche (shader_livelli.gd)
+static func aggiorna_shader() -> void:
+	if _materiale != null:
+		_materiale.shader = Livelli.shader("capelli")
+		_mat_ciocche.shader = Livelli.shader("ciocche")
 
 
 ## nodo da mettere sotto lo scheletro: BoneAttachment3D sull'osso della testa con dentro la mesh dei capelli

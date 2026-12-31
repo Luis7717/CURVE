@@ -10,6 +10,7 @@ extends Node
 signal pronto(chiave: String)
 
 const Figura := preload("res://scripts/partita/figura.gd")
+const Livelli := preload("res://scripts/partita/shader_livelli.gd")
 const TV := preload("res://scripts/partita/texture_vista.gd")
 const Coord := preload("res://scripts/coord.gd")
 const Asp := preload("res://scripts/carriera/aspetto.gd")
@@ -62,6 +63,8 @@ static func texture(albero: SceneTree, look: Dictionary, maglia: String, collett
 static func chiave_di(look: Dictionary, maglia: String, colletto: String, stile: Dictionary) -> String:
 	var l := Asp.normalizeLook(look)
 	var parti: Array = [str(VERSIONE), maglia, colletto]
+	if int(Livelli.livelli.divisa) > 0:   # versione leggera: le foto fatte prima su quel telefono erano vuote
+		parti.append(str(int(Livelli.livelli.divisa)))
 	for k: String in l.keys():
 		parti.append("%s%s" % [k, str(l[k])])
 	for k: String in stile.keys():
